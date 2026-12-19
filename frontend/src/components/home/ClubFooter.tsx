@@ -55,7 +55,7 @@ const DEFAULT_FOOTER: FooterCmsData = {
 };
 
 export default function ClubFooter() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const isBanquet = pathname === "/banquet";
   const { showToast } = useToast();
   const [footer, setFooter] = useState<FooterCmsData>(DEFAULT_FOOTER);

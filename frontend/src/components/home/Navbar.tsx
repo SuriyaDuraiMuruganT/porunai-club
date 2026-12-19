@@ -31,7 +31,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({ onOpenBooking }: NavbarProps) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const router = useRouter();
   const navRef = useRef<HTMLDivElement>(null);
   const facilitiesRef = useRef<HTMLDivElement>(null);

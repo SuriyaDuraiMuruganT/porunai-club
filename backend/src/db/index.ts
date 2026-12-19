@@ -1,12 +1,12 @@
 import path from "node:path";
 import dotenv from "dotenv";
 import { Pool, QueryResultRow } from "pg";
+import { BACKEND_ROOT } from "../paths";
 
-const envFile = process.env.APP_ENV === "test" ? ".env.test" : ".env";
-dotenv.config({ path: path.resolve(process.cwd(), envFile) });
+dotenv.config({ path: path.join(BACKEND_ROOT, ".env") });
 
 if (!process.env.DATABASE_URL) {
-  throw new Error(`DATABASE_URL is missing in ${envFile}`);
+  throw new Error("DATABASE_URL is missing in backend/.env");
 }
 
 export const pool = new Pool({

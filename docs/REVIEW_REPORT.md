@@ -17,7 +17,7 @@ Not tested: payments (Razorpay), WhatsApp/OTP sending, admin screens after login
 
 ## B. Content to correct
 
-1. **Founder name** shows "Selva Kumar" (seed default in `backend/src/db/init.ts:583` and fallback in `FounderSection.tsx:34`). You said it should be Ashok Thayal; spelling still to confirm, and the DB copy needs the same change.
+1. **Founder name** shows "Selva Kumar" (seed default in `backend/src/db/init.ts` and fallback in `FounderSection.tsx:34`). You said it should be Ashok Thayal; spelling still to confirm, and the DB copy needs the same change.
 2. **Browser tab title is the same on 14 of 16 pages** ("Porunai Sports & Recreation Club | Tirunelveli"). Only `/turf` has its own. Add a title and description per page (pool, coworking, banquet, cafe, passes, about).
 3. **Footer has no contact details.** It shows hours and "Porunai Riverfront, Tirunelveli" only: no phone, email, full address, map or social links. Customers cannot reach the club.
 4. **Policy pages are one sentence each** on `/about` (etiquette, cancellation/refund, privacy). Real refund and privacy terms are needed before taking payments.
