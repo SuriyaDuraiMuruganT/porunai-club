@@ -2,6 +2,12 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The API source lives in ../backend; trace files from the repo root so the server bundle
+  // on Vercel includes backend dependencies and the database schema file.
+  outputFileTracingRoot: path.join(__dirname, ".."),
+  outputFileTracingIncludes: {
+    "/api/[...path]": ["../backend/src/db/schema.sql"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
