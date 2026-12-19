@@ -3,6 +3,8 @@
   "private": true,
   "description": "Porunai Sports & Recreation Club: frontend and backend",
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "check": "node scripts/check.mjs",
     "install:all": "npm --prefix backend install && npm --prefix frontend install",
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",

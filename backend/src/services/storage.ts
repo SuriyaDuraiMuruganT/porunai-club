@@ -3,6 +3,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { UPLOADS_DIR } from "../paths";
 
+const UPLOAD_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif", ".mp4", ".webm"]);
 const MEDIA_EXT_REGEX = /\.(png|jpe?g|webp|avif|svg|mp4|webm)$/i;
 const VIDEO_EXT_REGEX = /\.(mp4|webm)$/i;
 
@@ -74,7 +75,11 @@ export async function uploadMediaFile(
   originalFilename: string,
   buffer: Buffer
 ): Promise<{ url: string; filename: string }> {
-  const ext = path.extname(String(originalFilename)).toLowerCase() || ".bin";
+  const ext = path.extname(String(originalFilename)).toLowerCase();
+  // Only raster images and video. SVG and HTML can run scripts when opened on our own domain.
+  if (!UPLOAD_EXTENSIONS.has(ext)) {
+    throw new Error("Unsupported file type. Upload PNG, JPG, WebP, AVIF, MP4 or WebM.");
+  }
   const safeBase = path
     .basename(String(originalFilename), ext)
     .toLowerCase()
