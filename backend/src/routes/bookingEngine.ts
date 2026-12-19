@@ -378,7 +378,13 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
       ];
     }
 
-    const serviceSlug = String(body.service_slug || "turf");
+    // Normalised and checked against the known services: "Turf" or an unknown name must not slip past
+    // the turf rules below.
+    const serviceSlug = String(body.service_slug || "turf").trim().toLowerCase();
+    if (!["turf", "pool", "coworking", "banquet", "cafe"].includes(serviceSlug)) {
+      res.status(400).json({ error: "Unknown service." });
+      return;
+    }
     const requestedPayMethod =
       String(body.payment_method || "RAZORPAY").toUpperCase() === "PAY_AT_VENUE"
         ? "PAY_AT_VENUE"

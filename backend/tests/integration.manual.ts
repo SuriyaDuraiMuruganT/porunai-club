@@ -70,6 +70,16 @@ async function main() {
     });
     if (refused.json?.booking?.id) created.push(refused.json.booking.id);
     check("pay at venue refused while switched off (403)", refused.status === 403 && refused.json?.code === "PAY_AT_VENUE_DISABLED", `status ${refused.status}`);
+    // Ways to dodge the turf rules by naming the service differently must not work either.
+    const turfBody = (slug: string) => ({
+      service_slug: slug, payment_method: "PAY_AT_VENUE", customer_name: "Integration Test",
+      customer_phone: "9876543210", slots: [pick(9)],
+    });
+    for (const [label, slug, want] of [["capitalised name", "Turf", 403], ["another service with the turf resource", "pool", 400], ["unknown service", "nonsense", 400]] as const) {
+      const r = await call("POST", "/api/bookings/initiate", turfBody(slug));
+      if (r.json?.booking?.id) created.push(r.json.booking.id);
+      check(`pay at venue not dodged by: ${label} (${want})`, r.status === want, `status ${r.status}`);
+    }
     await pool.query(`UPDATE turf_config SET pay_at_venue_enabled = TRUE`);
 
     const owner = await pool.query(`SELECT user_id FROM service_bookings WHERE id = $1`, [idA]);
