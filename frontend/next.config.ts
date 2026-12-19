@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     "/api/[...path]": ["../backend/src/db/schema.sql"],
   },
   cacheComponents: true,
+  // Development only: let phones and other computers on the same Wi-Fi/LAN open the dev server (live reload
+  // is otherwise blocked for any address except localhost). `*` matches one part of the address.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local"],
   partialPrefetching: true,
   turbopack: {
     // The API source lives in ../backend and is compiled into this app.
