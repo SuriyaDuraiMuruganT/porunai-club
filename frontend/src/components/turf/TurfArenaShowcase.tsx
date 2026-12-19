@@ -208,7 +208,7 @@ export default function TurfArenaShowcase({
                         : "opacity-90 hover:opacity-100"
                     }`}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={layer.img}
                       alt={layer.title}
                       className="w-full h-auto object-contain"

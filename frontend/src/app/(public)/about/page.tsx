@@ -1,30 +1,11 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
-import { FounderCmsData } from "@/types/homeCms";
-import { API_BASE_URL as API_BASE } from "@/lib/api";
+import { FounderCmsData, GlobalHomeCmsBundle } from "@/types/homeCms";
+import { fetchGlobalCms } from "@/lib/cms";
 
-
-export default function AboutPage() {
-  const [founder, setFounder] = useState<FounderCmsData | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch(`${API_BASE}/api/cms/global`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!active) return;
-        if (data?.sections?.founder_section) {
-          setFounder(data.sections.founder_section as FounderCmsData);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+export default async function AboutPage() {
+  const bundle = await fetchGlobalCms<GlobalHomeCmsBundle>();
+  const founder: FounderCmsData | null = bundle.founder_section ?? null;
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-12 sm:py-20 space-y-12">

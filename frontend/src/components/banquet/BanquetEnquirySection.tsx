@@ -297,7 +297,7 @@ export default function BanquetEnquirySection({
   const renderRsvpPass = () => (
     <div className="relative mx-auto w-full max-w-[440px] aspect-[640/860] text-[#122B21] drop-shadow-[0_28px_60px_rgba(7,19,14,0.65)]">
       {/* Supplied 06-enquiry/pass.svg Stationery Pass Background */}
-      <img
+      <img loading="lazy" decoding="async"
         src="/banquet/06-enquiry/pass.svg"
         alt=""
         aria-hidden="true"
@@ -492,7 +492,7 @@ export default function BanquetEnquirySection({
                           : "border-white/12 bg-[#122B21]/75 hover:border-white/30"
                       }`}
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={h.metadata_json?.image_url || "/banquet/02-occasions/reception-hall.png"}
                         alt={h.name}
                         className="h-14 w-16 rounded-xl object-cover shrink-0"
@@ -579,7 +579,7 @@ export default function BanquetEnquirySection({
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <img src="/banquet/06-enquiry/calendar.svg" alt="" className="h-5 w-5 object-contain" />
+                  <img loading="lazy" decoding="async" src="/banquet/06-enquiry/calendar.svg" alt="" className="h-5 w-5 object-contain" />
                   <span>Availability Calendar</span>
                 </h3>
                 <div className="flex items-center gap-2">

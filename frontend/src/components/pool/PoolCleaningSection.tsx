@@ -145,7 +145,7 @@ export default function PoolCleaningSection() {
           <div className="lg:col-span-6 lg:sticky lg:top-28">
             <div className="relative aspect-[16/11] w-full rounded-[24px] overflow-hidden border border-white/12 bg-[#142D27] shadow-2xl">
               {MAINTENANCE_STEPS.map((step, idx) => (
-                <img
+                <img loading="lazy" decoding="async"
                   key={step.id}
                   ref={(el) => {
                     imageRefs.current[idx] = el;

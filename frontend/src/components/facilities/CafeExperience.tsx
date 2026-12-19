@@ -107,13 +107,13 @@ export default function CafeExperience({
           <div className="lg:col-span-5">
             <div className="relative mx-auto max-w-md rounded-3xl border border-[#F5C724]/30 bg-[#081116]/80 p-3 shadow-2xl">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-                <img
+                <img loading="lazy" decoding="async"
                   src="/images/cafe.jpg"
                   alt="Porunai Club Cafe"
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081116]/80 via-transparent to-transparent" />
-                <img
+                <img loading="lazy" decoding="async"
                   src="/images/mascot-cafe.webp"
                   alt="Porunai Cafe Mascot"
                   className="absolute bottom-2 right-2 h-24 w-24 sm:h-28 sm:w-28 object-contain drop-shadow-xl"
