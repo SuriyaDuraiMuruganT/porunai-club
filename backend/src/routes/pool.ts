@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { Router } from "express";
 import { pool, query } from "../db";
 
@@ -101,24 +100,8 @@ router.get("/api/pool/bookings", async (_req, res) => {
   }
 });
 
-router.post("/api/pool/bookings", async (req, res) => {
-  try {
-    const { swimmer_name, phone, swimmers_count = 1, total_amount = 300, gst_amount = 0, whatsapp_delivery_mode = "AUTO" } = req.body ?? {};
-    const booking_ref = `POR-POO-${crypto.randomInt(100000, 1000000)}`;
-    const qr_code_token = `QR-POOL-${crypto.randomBytes(16).toString("base64url")}`;
-    const whatsapp_status = whatsapp_delivery_mode === "AUTO" ? "SENT" : "MANUAL_PENDING";
-    const { rows } = await query(
-      `INSERT INTO pool_bookings (booking_ref, swimmer_name, phone, swimmers_count, total_amount, gst_amount, qr_code_token, whatsapp_delivery_mode, whatsapp_status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING *`,
-      [booking_ref, swimmer_name, phone, swimmers_count, total_amount, gst_amount, qr_code_token, whatsapp_delivery_mode, whatsapp_status]
-    );
-    res.status(201).json({ booking: rows[0] });
-  } catch (err) {
-    console.error("POST /api/pool/bookings failed:", err);
-    res.status(500).json({ error: "Failed to create pool booking" });
-  }
-});
+// NOTE: the old public POST /api/pool/bookings was removed (client-chosen price, free QR tickets).
+// Pool bookings go through /api/bookings/initiate with service_slug "pool" (server-priced).
 
 router.post("/api/pool/bookings/:token/verify-qr", async (req, res) => {
   try {
