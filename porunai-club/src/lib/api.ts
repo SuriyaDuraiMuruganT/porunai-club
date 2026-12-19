@@ -41,13 +41,22 @@ export function clearStaffSession(): void {
   if (typeof window !== "undefined") window.localStorage.removeItem(SESSION_KEY);
 }
 
+/** True only when the URL points at exactly our API origin (not a look-alike host). */
+function isApiUrl(url: string): boolean {
+  try {
+    return new URL(url, window.location.href).origin === new URL(API_BASE_URL).origin;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * fetch() that adds the signed-in staff member's token to requests sent to our own API.
  * Other URLs, and requests that already set Authorization, are passed through untouched.
  */
 export function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-  const session = url.startsWith(API_BASE_URL) ? getStaffSession() : null;
+  const session = isApiUrl(url) ? getStaffSession() : null;
   if (!session) return fetch(input, init);
   const headers = new Headers(init.headers);
   if (!headers.has("Authorization")) headers.set("Authorization", `Bearer ${session.token}`);
