@@ -8,6 +8,9 @@ export const authRouter = Router();
 const OTP_SECRET = requireSecret("OTP_HMAC_SECRET", "porunai-dev-otp-secret");
 const JWT_SECRET = requireSecret("JWT_SECRET", OTP_SECRET);
 const SESSION_COOKIE_NAME = "porunai_session";
+// OTP codes may be printed or returned to the browser ONLY on a developer machine
+// (an explicit NODE_ENV=development), never on a deployed site.
+const IS_LOCAL_DEV = process.env.NODE_ENV === "development";
 
 function normalizeIndianMobile(raw: string): string | null {
   const digits = raw.replace(/\D/g, "");
@@ -211,7 +214,8 @@ async function dispatchOtp(rawPhone: string, fullNameHint = "") {
       }
     }
     if (!smsDispatched) {
-      console.log(`[SMS OTP Dev] To: ${normalizedPhone} | Msg: "${smsBody}" | OTP: ${otp}`);
+      if (IS_LOCAL_DEV) console.log(`[SMS OTP Dev] To: ${normalizedPhone} | Msg: "${smsBody}" | OTP: ${otp}`);
+      else console.error(`[SMS OTP] could not be delivered to ${normalizedPhone.slice(0, 5)}*****`);
     }
   }
 
@@ -243,7 +247,8 @@ async function dispatchOtp(rawPhone: string, fullNameHint = "") {
       }
     }
     if (!waDispatched) {
-      console.log(`[WhatsApp OTP Dev] To: ${normalizedPhone} | Msg: "${waBody}" | OTP: ${otp}`);
+      if (IS_LOCAL_DEV) console.log(`[WhatsApp OTP Dev] To: ${normalizedPhone} | Msg: "${waBody}" | OTP: ${otp}`);
+      else console.error(`[WhatsApp OTP] could not be delivered to ${normalizedPhone.slice(0, 5)}*****`);
     }
   }
 
@@ -257,7 +262,7 @@ async function dispatchOtp(rawPhone: string, fullNameHint = "") {
       whatsapp_phone: normalizedPhone,
       channels_sent: channelsSent,
       expires_in_seconds: 300,
-      ...(process.env.NODE_ENV !== "production" && !anyLiveDispatched ? { dev_otp: otp } : {}),
+      ...(IS_LOCAL_DEV && !anyLiveDispatched ? { dev_otp: otp } : {}),
     },
   };
 }
