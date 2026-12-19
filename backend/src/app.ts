@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import { query } from "./db";
 import { initDatabase } from "./db/init";
-import { requireStaff } from "./middleware/staffAuth";
+import { requireStaff, requireSuperAdmin } from "./middleware/staffAuth";
 import { ensureBootstrapAdmin } from "./services/bootstrapAdmin";
 import { authRouter } from "./routes/auth";
 import { bookingEngineRouter } from "./routes/bookingEngine";
@@ -37,13 +37,18 @@ app.use(
 );
 app.use(
   "/uploads",
-  express.static(UPLOADS_DIR)
+  express.static(UPLOADS_DIR, {
+    setHeaders: (res) => {
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+    },
+  })
 );
 
 // ---- Access control: everything under /api/admin, plus every staff-only or write route, needs a staff sign-in.
 app.use("/api/admin", requireStaff);
-app.get("/api/staff", requireStaff);
-app.post("/api/staff", requireStaff);
+app.get("/api/staff", requireSuperAdmin); // staff list: Super Admin only
+app.post("/api/staff", requireSuperAdmin); // creating accounts: Super Admin only
 app.get("/api/staff/me", requireStaff);
 app.get("/api/finance", requireStaff);
 app.get("/api/bookings", requireStaff);

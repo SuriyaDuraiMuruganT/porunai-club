@@ -14,6 +14,28 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Uploaded files must never run scripts on our domain, even if opened directly.
+  async headers() {
+    return [
+      {
+        // Basic hardening for every page.
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        source: "/uploads/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Content-Security-Policy", value: "default-src 'none'; sandbox" },
+        ],
+      },
+    ];
+  },
   // Legacy URLs. Old links stored in the CMS database still resolve.
   async redirects() {
     return [

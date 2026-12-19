@@ -160,7 +160,7 @@ export default function TurfCmsStudio() {
   const [publishedConfig, setPublishedConfig] = useState<TurfConfigData | null>(null);
   const [mascotVisible, setMascotVisible] = useState(true);
   const [mascotAnim, setMascotAnim] = useState(true);
-  const [mascotUrl, setMascotUrl] = useState("/images/mascot/turf-mascot.png");
+  const [mascotUrl, setMascotUrl] = useState("/images/turf%20mascot.png");
   const [uploadingMascot, setUploadingMascot] = useState(false);
 
   // WhatsApp Template
@@ -234,7 +234,7 @@ export default function TurfCmsStudio() {
           setPublishedConfig(pub);
           setMascotVisible(pub.mascot_visible);
           setMascotAnim(pub.mascot_animation_enabled);
-          setMascotUrl(pub.mascot_image_url || "/images/mascot/turf-mascot.png");
+          setMascotUrl(pub.mascot_image_url || "/images/turf%20mascot.png");
         }
       }
 
@@ -604,7 +604,7 @@ export default function TurfCmsStudio() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => setMascotUrl("/images/mascot/turf-mascot.png")}
+                    onClick={() => setMascotUrl("/images/turf%20mascot.png")}
                     className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#ADC6BC] hover:text-white"
                   >
                     Restore Default
