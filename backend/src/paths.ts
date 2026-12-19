@@ -27,4 +27,9 @@ export const FRONTEND_PUBLIC = firstWith(
 );
 
 export const SCHEMA_PATH = path.join(BACKEND_ROOT, "src", "db", "schema.sql");
-export const UPLOADS_DIR = path.join(FRONTEND_PUBLIC, "uploads");
+export const MIGRATIONS_DIR = path.join(BACKEND_ROOT, "src", "db", "migrations");
+// Where admin uploads are stored when Supabase Storage is not configured.
+// Set UPLOADS_DIR to a persistent, backed-up folder on a private server.
+export const UPLOADS_DIR = process.env.UPLOADS_DIR?.trim()
+  ? path.resolve(process.env.UPLOADS_DIR.trim())
+  : path.join(FRONTEND_PUBLIC, "uploads");

@@ -62,23 +62,27 @@ declare module "express-serve-static-core" {
   }
 }
 
-/** Requires a signed-in staff member (Bearer token) or the SUPER_ADMIN_KEY in the x-admin-key header. */
-export function requireStaff(req: Request, res: Response, next: NextFunction): void {
+/** Returns the staff identity on the request (admin key or staff Bearer token), or null. Never responds. */
+export function getStaffFromRequest(req: Request): { id: string; role: string; name: string } | null {
   const adminKey = process.env.SUPER_ADMIN_KEY;
   const providedKey = req.headers["x-admin-key"];
   if (adminKey && typeof providedKey === "string" && safeEqual(providedKey, adminKey)) {
-    req.staff = { id: "super-admin-key", role: "Super Admin", name: "Admin Key" };
-    next();
-    return;
+    return { id: "super-admin-key", role: "Super Admin", name: "Admin Key" };
   }
   const auth = req.headers.authorization;
   const token = auth && auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
   const payload = token ? verifyStaffToken(token) : null;
-  if (!payload) {
+  return payload ? { id: payload.sub, role: payload.role, name: payload.name } : null;
+}
+
+/** Requires a signed-in staff member (Bearer token) or the SUPER_ADMIN_KEY in the x-admin-key header. */
+export function requireStaff(req: Request, res: Response, next: NextFunction): void {
+  const staff = getStaffFromRequest(req);
+  if (!staff) {
     res.status(401).json({ error: "Staff sign-in required" });
     return;
   }
-  req.staff = { id: payload.sub, role: payload.role, name: payload.name };
+  req.staff = staff;
   next();
 }
 

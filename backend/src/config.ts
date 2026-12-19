@@ -12,6 +12,21 @@ dotenv.config({ path: path.join(BACKEND_ROOT, ".env") });
  */
 const isProd = process.env.NODE_ENV === "production";
 
+export const isProduction = isProd;
+
+/** True when the Razorpay API keys are present (online payments can run). */
+export function razorpayConfigured(): boolean {
+  return Boolean(process.env.RAZORPAY_KEY_ID?.trim() && process.env.RAZORPAY_KEY_SECRET?.trim());
+}
+
+/**
+ * Online payments are only allowed to run without real keys on a developer machine
+ * (test-mode fallback). In production, missing keys mean "online payment is off", never "free".
+ */
+export function allowTestPayments(): boolean {
+  return !isProd && !razorpayConfigured();
+}
+
 export function requireSecret(name: string, devFallback: string): string {
   const value = process.env[name];
   if (value && value.trim()) return value;
