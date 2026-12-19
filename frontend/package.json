@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test-account": "node scripts/test-account.mjs"
   },
   "dependencies": {
     "@types/three": "^0.187.0",

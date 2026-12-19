@@ -1,47 +1,11 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { asPayload, freeSlots, signIn, testDate } from "./helpers";
 
 /**
  * The booking journey through the real API and database: guest booking, double-booking guard,
  * sign-in with a one-time code, "my bookings", and cancellation rules.
  * Test bookings are named "E2E Test"; global-setup.ts removes them from the database afterwards.
  */
-interface Slot {
-  resource_id: string;
-  booking_date: string;
-  start_time: string;
-  end_time: string;
-  status: string;
-}
-
-// Bookings open 30 days ahead, so pick a day 3 to 27 days out; random so repeated runs do not collide.
-function testDate(): string {
-  const days = 3 + Math.floor(Math.random() * 25);
-  return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
-}
-
-async function freeSlots(request: APIRequestContext, date: string): Promise<Slot[]> {
-  const res = await request.get(`/api/services/turf/slots?date=${date}`);
-  expect(res.ok()).toBeTruthy();
-  const { slots } = (await res.json()) as { slots: Slot[] };
-  return slots.filter((s) => s.status === "AVAILABLE");
-}
-
-const asPayload = (s: Slot) => ({
-  resource_id: s.resource_id,
-  booking_date: s.booking_date,
-  start_time: s.start_time,
-  end_time: s.end_time,
-});
-
-async function signIn(request: APIRequestContext, phone: string) {
-  const send = await request.post("/api/auth/send-otp", { data: { phone, full_name: "E2E Test" } });
-  expect(send.ok(), "send-otp").toBeTruthy();
-  const { dev_otp } = (await send.json()) as { dev_otp?: string };
-  expect(dev_otp, "development mode returns the code").toBeTruthy();
-  const verify = await request.post("/api/auth/verify-otp", { data: { phone, otp: dev_otp, full_name: "E2E Test" } });
-  expect(verify.ok(), "verify-otp").toBeTruthy();
-}
-
 test("guest books pay-at-venue, the slot is then taken, and guests cannot cancel", async ({ request, playwright, baseURL }) => {
   const date = testDate();
   const [slot] = await freeSlots(request, date);

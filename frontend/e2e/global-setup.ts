@@ -1,4 +1,5 @@
 import { testPool } from "./db";
+import { ensureTestAccount } from "./testAccount";
 
 /**
  * Before the tests: reset the rate-limit counters (the login-code limit would otherwise stop repeated
@@ -17,6 +18,7 @@ export default async function globalSetup() {
     }
     await pool.query(`DELETE FROM rate_limits`);
     await pool.query(`UPDATE turf_config SET pay_at_venue_enabled = TRUE`);
+    await ensureTestAccount(pool);
   } finally {
     await pool.end();
   }
