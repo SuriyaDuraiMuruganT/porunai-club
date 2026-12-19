@@ -23,8 +23,8 @@ import {
   ServicesCmsData,
 } from "@/types/homeCms";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 type StepTab = "hero" | "services" | "membership" | "reels" | "founder" | "testimonials" | "footer";
 
@@ -88,7 +88,7 @@ function MediaUploadField({
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/admin/upload`, {
+        const res = await apiFetch(`${API_BASE}/api/admin/upload`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -206,9 +206,9 @@ export default function HomePageSettingsPanel() {
     setErrorMsg(null);
     try {
       const [cmsRes, tRes, subRes] = await Promise.all([
-        fetch(`${API_BASE}/api/cms/global`),
-        fetch(`${API_BASE}/api/admin/testimonials`),
-        fetch(`${API_BASE}/api/admin/subscribers`),
+        apiFetch(`${API_BASE}/api/cms/global`),
+        apiFetch(`${API_BASE}/api/admin/testimonials`),
+        apiFetch(`${API_BASE}/api/admin/subscribers`),
       ]);
 
       if (cmsRes.ok) {
@@ -258,7 +258,7 @@ export default function HomePageSettingsPanel() {
     setSaving(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(`${API_BASE}/api/cms/global/${sectionKey}`, {
+      const res = await apiFetch(`${API_BASE}/api/cms/global/${sectionKey}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content_json: payload, is_visible: true }),
@@ -279,7 +279,7 @@ export default function HomePageSettingsPanel() {
     setSaving(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/testimonials/settings`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/testimonials/settings`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(tSettings),
@@ -297,7 +297,7 @@ export default function HomePageSettingsPanel() {
     setSyncingGbp(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/testimonials/sync-google`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/testimonials/sync-google`, {
         method: "POST",
       });
       const data = await res.json();
@@ -314,7 +314,7 @@ export default function HomePageSettingsPanel() {
     e.preventDefault();
     if (!newRevName.trim() || !newRevQuote.trim()) return;
     try {
-      const res = await fetch(`${API_BASE}/api/admin/testimonials`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/testimonials`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -341,7 +341,7 @@ export default function HomePageSettingsPanel() {
 
   const patchReview = async (id: string, patch: Partial<AdminTestimonial>) => {
     try {
-      await fetch(`${API_BASE}/api/admin/testimonials/${id}`, {
+      await apiFetch(`${API_BASE}/api/admin/testimonials/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
@@ -355,7 +355,7 @@ export default function HomePageSettingsPanel() {
 
   const deleteReview = async (id: string) => {
     try {
-      await fetch(`${API_BASE}/api/admin/testimonials/${id}`, { method: "DELETE" });
+      await apiFetch(`${API_BASE}/api/admin/testimonials/${id}`, { method: "DELETE" });
       showNotice("Review deleted.");
       await loadAll();
     } catch {

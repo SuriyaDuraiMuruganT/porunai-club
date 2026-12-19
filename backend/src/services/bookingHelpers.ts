@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { PoolClient } from "pg";
 import { query } from "../db";
+import { requireSecret } from "../config";
 import {
   calculateFixedSlotPricePaise,
   calculateFlexiblePriceBreakdown,
@@ -18,7 +19,7 @@ import {
   MaintenanceBlockRow,
 } from "./turfEngine";
 
-export const QR_SECRET = process.env.QR_HMAC_SECRET || "porunai-dev-qr-secret";
+export const QR_SECRET = requireSecret("QR_HMAC_SECRET", "porunai-dev-qr-secret");
 
 export interface SlotRequestItem {
   resource_id: string;

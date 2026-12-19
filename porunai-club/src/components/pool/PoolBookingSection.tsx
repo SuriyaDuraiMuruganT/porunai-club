@@ -16,8 +16,8 @@ import BookingCheckoutModal, {
   CheckoutBookingDraft,
 } from "@/components/booking/BookingCheckoutModal";
 import { useAuth } from "@/components/auth/AuthContext";
+import { API_BASE_URL as API_BASE } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 type PoolStage = "date" | "lane" | "time" | "details" | "review";
 

@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { AlertTriangle, Plus, UserPlus, Users, X } from "lucide-react";
 import { INITIAL_OPEN_SPOTS, OpenSpotListing, SportId } from "./turfData";
+import { API_BASE_URL } from "@/lib/api";
 
 interface TeammateMatchSectionProps {
   onNotify?: (message: string) => void;
@@ -41,7 +42,7 @@ export default function TeammateMatchSection({
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [bannerError, setBannerError] = useState<string | null>(null);
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+  const apiBase = API_BASE_URL;
 
   const refreshOpenSpots = async () => {
     if (!apiBase) return;

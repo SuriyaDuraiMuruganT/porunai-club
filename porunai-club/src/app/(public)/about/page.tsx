@@ -4,8 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import { FounderCmsData } from "@/types/homeCms";
+import { API_BASE_URL as API_BASE } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function AboutPage() {
   const [founder, setFounder] = useState<FounderCmsData | null>(null);

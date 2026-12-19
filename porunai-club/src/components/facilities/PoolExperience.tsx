@@ -8,8 +8,8 @@ import PoolBookingSection from "@/components/pool/PoolBookingSection";
 import PoolAcademyEnquiry from "@/components/pool/PoolAcademyEnquiry";
 import PoolCoachesSection from "@/components/pool/PoolCoachesSection";
 import PoolFinalCta from "@/components/pool/PoolFinalCta";
+import { API_BASE_URL as API_BASE } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export interface PoolHeroData {
   eyebrow: string;

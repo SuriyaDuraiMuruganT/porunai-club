@@ -403,7 +403,7 @@ export async function initDatabase() {
       cards: [
         { id: "hc-1", title: "FIFA Eco Turf", imageUrl: "/uploads/turf-new-e6631c80.png", href: "/turf#book-slots" },
         { id: "hc-2", title: "Saltwater Pool", imageUrl: "/uploads/swim-new-7a069d31.png", href: "/pool#pool-booking" },
-        { id: "hc-3", title: "Tech Co-Work", imageUrl: "/uploads/co-work-new-050ae561.png", href: "/cowork#booking-panel" },
+        { id: "hc-3", title: "Tech Co-Work", imageUrl: "/uploads/co-work-new-050ae561.png", href: "/coworking#booking-panel" },
         { id: "hc-4", title: "Grand Banquet", imageUrl: "/uploads/banquet-new-147565eb.png", href: "/banquet#booking-panel" },
         { id: "hc-5", title: "Club Cafe", imageUrl: "/uploads/cafe--new-0673d017.png", href: "/cafe#booking-panel" },
       ],
@@ -478,7 +478,7 @@ export async function initDatabase() {
           bannerIcon: "Wifi",
           actionLabel: "Book",
           imageUrl: "/uploads/co-work-new-5f668ecc.png",
-          href: "/cowork#booking-panel",
+          href: "/coworking#booking-panel",
           spotlightRgb: "74, 222, 128",
           staggerDirection: "up",
           isVisible: true,
@@ -541,7 +541,7 @@ export async function initDatabase() {
           serviceTag: "Co-Working",
           videoUrl: "/coworking/hero-walkthrough.mp4",
           posterUrl: "/uploads/co-work-new-050ae561.png",
-          ctaHref: "/cowork#booking-panel",
+          ctaHref: "/coworking#booking-panel",
           isVisible: true,
           sortOrder: 3,
         },
@@ -579,7 +579,7 @@ export async function initDatabase() {
       aboutCtaLabel: "About Us",
       aboutCtaHref: "/about",
       secondaryCtaLabel: "Explore Memberships",
-      secondaryCtaHref: "/membership",
+      secondaryCtaHref: "/passes",
       founderName: "Selva Kumar",
       founderRole: "Founder & Managing Director",
       badgeTitle: "FOUNDER · PORUNAI CLUB",
@@ -605,7 +605,7 @@ export async function initDatabase() {
       milestones: [
         { id: "m1", title: "FIFA Eco Turf & Box Cricket", detail: "Glare-free LED floodlights", href: "/turf" },
         { id: "m2", title: "25m Saltwater 6-Lane Pool", detail: "UV + Ozone zero-chlorine sting", href: "/pool" },
-        { id: "m3", title: "Executive Co-Work & 4K Pods", detail: "1 Gbps dual-fiber workspace", href: "/cowork" },
+        { id: "m3", title: "Executive Co-Work & 4K Pods", detail: "1 Gbps dual-fiber workspace", href: "/coworking" },
         { id: "m4", title: "Grand Banquet & Club Cafe", detail: "250-guest hall & artisan dining", href: "/banquet" },
       ],
     },
@@ -623,7 +623,7 @@ export async function initDatabase() {
           price: "₹2,499",
           period: "/month",
           ctaLabel: "JOIN SILVER",
-          ctaHref: "/membership",
+          ctaHref: "/passes",
           featured: false,
           tone: "silver",
           perks: [
@@ -643,7 +643,7 @@ export async function initDatabase() {
           price: "₹4,999",
           period: "/month",
           ctaLabel: "JOIN GOLD",
-          ctaHref: "/membership",
+          ctaHref: "/passes",
           featured: true,
           tone: "gold",
           perks: [
@@ -664,7 +664,7 @@ export async function initDatabase() {
           price: "₹8,999",
           period: "/month",
           ctaLabel: "JOIN PLATINUM",
-          ctaHref: "/membership",
+          ctaHref: "/passes",
           featured: false,
           tone: "emerald",
           perks: [
@@ -685,7 +685,7 @@ export async function initDatabase() {
           price: "₹14,999",
           period: "/month",
           ctaLabel: "JOIN QUAD",
-          ctaHref: "/membership",
+          ctaHref: "/passes",
           featured: false,
           tone: "amber",
           perks: [
@@ -713,7 +713,7 @@ export async function initDatabase() {
           links: [
             { label: "FIFA Turf & Cricket", href: "/turf" },
             { label: "Saltwater Pool", href: "/pool" },
-            { label: "Tech Co-Work", href: "/cowork" },
+            { label: "Tech Co-Work", href: "/coworking" },
             { label: "Grand Banquet", href: "/banquet" },
             { label: "Club Cafe", href: "/cafe" },
           ],
@@ -721,7 +721,7 @@ export async function initDatabase() {
         {
           title: "Club",
           links: [
-            { label: "Memberships", href: "/membership" },
+            { label: "Memberships", href: "/passes" },
             { label: "All-Access Passes", href: "/passes" },
             { label: "My Bookings", href: "/my-bookings" },
             { label: "About Us", href: "/about" },

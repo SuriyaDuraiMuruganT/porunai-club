@@ -38,8 +38,8 @@ import {
 import CoworkingMediaPicker, { MediaAssetItem } from "./CoworkingMediaPicker";
 import FinanceGstPanel from "./FinanceGstPanel";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 type AdminModule =
   | "cms"
@@ -132,7 +132,7 @@ export default function CoworkingCmsStudio() {
 
   const loadMedia = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/admin/coworking/media`, { cache: "no-store" });
+      const res = await apiFetch(`${API_BASE}/api/admin/coworking/media`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       setMediaLibrary(Array.isArray(data.items) ? data.items : []);
@@ -142,7 +142,7 @@ export default function CoworkingCmsStudio() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/cms/coworking`, { cache: "no-store" });
+      const res = await apiFetch(`${API_BASE}/api/admin/cms/coworking`, { cache: "no-store" });
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       const d = data.draft || {};
@@ -176,7 +176,7 @@ export default function CoworkingCmsStudio() {
 
   useEffect(() => {
     if (module !== "availability") return;
-    fetch(`${API_BASE}/api/coworking/availability?date=${encodeURIComponent(availDate)}`, {
+    apiFetch(`${API_BASE}/api/coworking/availability?date=${encodeURIComponent(availDate)}`, {
       cache: "no-store",
     })
       .then((r) => (r.ok ? r.json() : null))
@@ -200,7 +200,7 @@ export default function CoworkingCmsStudio() {
       const clean = { ...payload };
       delete clean.is_visible;
       delete clean.updated_at;
-      const res = await fetch(`${API_BASE}/api/admin/cms/coworking/draft/${sectionKey}`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/cms/coworking/draft/${sectionKey}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content_json: clean, is_visible: isVisible }),
@@ -219,7 +219,7 @@ export default function CoworkingCmsStudio() {
   const publishAllDrafts = async () => {
     setPublishing(true);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/cms/coworking/publish`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/cms/coworking/publish`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
@@ -238,7 +238,7 @@ export default function CoworkingCmsStudio() {
   const resetDraft = async () => {
     if (!window.confirm("Discard all unpublished draft changes and restore from live?")) return;
     try {
-      const res = await fetch(`${API_BASE}/api/admin/cms/coworking/reset-draft`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/cms/coworking/reset-draft`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
@@ -1468,7 +1468,7 @@ export default function CoworkingCmsStudio() {
                   type="button"
                   onClick={async () => {
                     if (!newResName.trim()) return;
-                    const res = await fetch(`${API_BASE}/api/admin/coworking/resources`, {
+                    const res = await apiFetch(`${API_BASE}/api/admin/coworking/resources`, {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({
@@ -1507,7 +1507,7 @@ export default function CoworkingCmsStudio() {
                     <button
                       type="button"
                       onClick={async () => {
-                        await fetch(`${API_BASE}/api/admin/coworking/resources/${r.id}`, {
+                        await apiFetch(`${API_BASE}/api/admin/coworking/resources/${r.id}`, {
                           method: "PUT",
                           headers: { "Content-Type": "application/json" },
                           body: JSON.stringify({ is_active: !r.is_active }),
@@ -1653,7 +1653,7 @@ export default function CoworkingCmsStudio() {
               <button
                 type="button"
                 onClick={async () => {
-                  const res = await fetch(`${API_BASE}/api/admin/pricing/coworking`, {
+                  const res = await apiFetch(`${API_BASE}/api/admin/pricing/coworking`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(pricing),
@@ -1707,7 +1707,7 @@ export default function CoworkingCmsStudio() {
                     <button
                       type="button"
                       onClick={async () => {
-                        await fetch(`${API_BASE}/api/admin/testimonials/${t.id}`, {
+                        await apiFetch(`${API_BASE}/api/admin/testimonials/${t.id}`, {
                           method: "PATCH",
                           headers: { "Content-Type": "application/json" },
                           body: JSON.stringify({ is_visible: t.is_visible === false }),
@@ -1763,7 +1763,7 @@ export default function CoworkingCmsStudio() {
                         <button
                           type="button"
                           onClick={async () => {
-                            const res = await fetch(
+                            const res = await apiFetch(
                               `${API_BASE}/api/admin/coworking/media?url=${encodeURIComponent(m.url)}`,
                               { method: "DELETE" }
                             );

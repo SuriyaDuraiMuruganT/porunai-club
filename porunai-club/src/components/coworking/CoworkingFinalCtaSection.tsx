@@ -7,10 +7,10 @@ import { ArrowRight, Clock, Loader2, MapPin, MessageCircle, Phone, X } from "luc
 import EditorialHeading from "./EditorialHeading";
 import { FinalCtaData } from "./coworkingTypes";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE } from "@/lib/api";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface CoworkingFinalCtaSectionProps {
   data: FinalCtaData | null;

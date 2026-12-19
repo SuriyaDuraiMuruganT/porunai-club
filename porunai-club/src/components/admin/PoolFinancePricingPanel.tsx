@@ -2,10 +2,10 @@
 
 import React, { useMemo, useState } from "react";
 import { IndianRupee, Plus } from "lucide-react";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
 type GstMode = "inclusive" | "exclusive" | "without";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 export default function PoolFinancePricingPanel() {
   const [gstMode, setGstMode] = useState<GstMode>("inclusive");
@@ -69,7 +69,7 @@ export default function PoolFinancePricingPanel() {
             if (!cat.trim() || !Number(amt)) return;
             setLedger((prev) => [{ id: Date.now(), type, cat, note: "Manual entry", amt: Number(amt) }, ...prev]);
             if (API_BASE) {
-              void fetch(`${API_BASE}/api/pool/ledger`, {
+              void apiFetch(`${API_BASE}/api/pool/ledger`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ entry_type: type.toUpperCase(), category: cat, amount: Number(amt), notes: "Manual entry" }),

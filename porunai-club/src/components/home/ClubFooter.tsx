@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { ArrowRight, Camera, CheckCircle2, Loader2, MapPin, MessageCircle, Play } from "lucide-react";
 import { FooterCmsData } from "@/types/homeCms";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 const DEFAULT_FOOTER: FooterCmsData = {
   tagline: "நம்ம நெல்லை, நம்ம கெத்து — Play. Work. Celebrate. Unwind.",
@@ -31,7 +31,7 @@ const DEFAULT_FOOTER: FooterCmsData = {
     {
       title: "Club",
       links: [
-        { label: "Memberships", href: "/membership" },
+        { label: "Memberships", href: "/passes" },
         { label: "All-Access Passes", href: "/passes" },
         { label: "My Bookings", href: "/my-bookings" },
         { label: "About Us", href: "/about" },
@@ -56,7 +56,7 @@ const DEFAULT_FOOTER: FooterCmsData = {
 
 export default function ClubFooter() {
   const pathname = usePathname();
-  const isBanquet = pathname === "/banquet" || pathname === "/banquet-hall";
+  const isBanquet = pathname === "/banquet";
   const { showToast } = useToast();
   const [footer, setFooter] = useState<FooterCmsData>(DEFAULT_FOOTER);
   const [contact, setContact] = useState("");

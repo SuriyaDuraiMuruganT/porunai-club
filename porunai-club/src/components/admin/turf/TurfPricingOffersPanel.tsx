@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { TurfConfigData } from "@/components/turf/turfData";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface OverrideRule {
   id: string;
@@ -88,8 +88,8 @@ export default function TurfPricingOffersPanel({
   const loadRulesAndCoupons = useCallback(async () => {
     try {
       const [ovRes, cRes] = await Promise.all([
-        fetch(`${API_BASE}/api/admin/turf/overrides`),
-        fetch(`${API_BASE}/api/admin/coupons`),
+        apiFetch(`${API_BASE}/api/admin/turf/overrides`),
+        apiFetch(`${API_BASE}/api/admin/coupons`),
       ]);
       if (ovRes.ok) {
         const d = await ovRes.json();
@@ -115,7 +115,7 @@ export default function TurfPricingOffersPanel({
   const handleSaveGstAndBase = async () => {
     setSaving(true);
     try {
-      await fetch(`${API_BASE}/api/admin/pricing/turf`, {
+      await apiFetch(`${API_BASE}/api/admin/pricing/turf`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -138,7 +138,7 @@ export default function TurfPricingOffersPanel({
   const handleCreateRule = async (e: React.FormEvent, force = false) => {
     e.preventDefault();
     if (!newRule.rule_name.trim()) return;
-    const res = await fetch(`${API_BASE}/api/admin/turf/overrides`, {
+    const res = await apiFetch(`${API_BASE}/api/admin/turf/overrides`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -172,7 +172,7 @@ export default function TurfPricingOffersPanel({
   };
 
   const handleDeleteRule = async (id: string) => {
-    await fetch(`${API_BASE}/api/admin/turf/overrides/${id}`, { method: "DELETE" });
+    await apiFetch(`${API_BASE}/api/admin/turf/overrides/${id}`, { method: "DELETE" });
     showToast("Rule removed.", "info");
     await loadRulesAndCoupons();
   };
@@ -180,7 +180,7 @@ export default function TurfPricingOffersPanel({
   const handleAddCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCoupon.code.trim()) return;
-    const res = await fetch(`${API_BASE}/api/admin/coupons`, {
+    const res = await apiFetch(`${API_BASE}/api/admin/coupons`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...newCoupon, service_slug: "turf", is_active: true }),
@@ -193,7 +193,7 @@ export default function TurfPricingOffersPanel({
   };
 
   const handleDeleteCoupon = async (id: string) => {
-    await fetch(`${API_BASE}/api/admin/coupons/${id}`, { method: "DELETE" });
+    await apiFetch(`${API_BASE}/api/admin/coupons/${id}`, { method: "DELETE" });
     await loadRulesAndCoupons();
   };
 

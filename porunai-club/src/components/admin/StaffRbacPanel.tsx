@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Plus, Shield, UserCheck } from "lucide-react";
+import { Check, Plus, Shield } from "lucide-react";
 import { StaffUser } from "./AdminTypes";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 const PERMISSION_KEYS = [
   { key: "overview", label: "Dashboard Overview" },
@@ -23,12 +23,10 @@ const PERMISSION_KEYS = [
 
 export default function StaffRbacPanel({
   staffList,
-  onAddStaff,
-  onImpersonate,
+  onChanged,
 }: {
   staffList: StaffUser[];
-  onAddStaff: (user: StaffUser) => void;
-  onImpersonate: (user: StaffUser) => void;
+  onChanged: () => void;
 }) {
   const { showToast } = useToast();
   const [fullName, setFullName] = useState("");
@@ -49,41 +47,38 @@ export default function StaffRbacPanel({
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newUser: StaffUser = {
-      id: Date.now(),
-      staff_code: staffCode,
-      full_name: fullName,
-      username,
-      role,
-      status: "Active",
-      permissions_json: perms,
-    };
-    onAddStaff(newUser);
-
+    if (password.length < 10) {
+      showToast("Password must be at least 10 characters.", "error");
+      return;
+    }
     try {
-      await fetch(`${API_BASE}/api/staff`, {
+      const res = await apiFetch(`${API_BASE}/api/staff`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           staff_code: staffCode,
           full_name: fullName,
           username,
-          password: password || "Porunai@123",
+          password,
           role,
           status: "Active",
           permissions_json: perms,
         }),
       });
-      setStatusMsg(`Created ${fullName} (${staffCode}) in PostgreSQL`);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        showToast(data.error || "Could not create the staff account.", "error");
+        return;
+      }
+      setStatusMsg(`Created ${fullName} (${staffCode})`);
       showToast(`Created staff account: ${fullName}`, "success");
+      setFullName("");
+      setUsername("");
+      setPassword("");
+      onChanged();
     } catch {
-      setStatusMsg(`Created ${fullName} locally (connect backend :4000 to persist)`);
-      showToast(`Created ${fullName} locally`, "info");
+      showToast("Cannot reach the server. The account was not created.", "error");
     }
-
-    setFullName("");
-    setUsername("");
-    setPassword("");
     setTimeout(() => setStatusMsg(null), 3000);
   };
 
@@ -222,14 +217,6 @@ export default function StaffRbacPanel({
                 <span className="rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
                   {user.status}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onImpersonate(user)}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#F5C724]/35 bg-[#0f1e26] px-3 py-1 text-[11px] font-semibold text-[#F5C724] hover:bg-[#17362A] cursor-pointer"
-                >
-                  <UserCheck className="h-3 w-3" />
-                  Preview Sidebar
-                </button>
               </div>
             </div>
           ))}

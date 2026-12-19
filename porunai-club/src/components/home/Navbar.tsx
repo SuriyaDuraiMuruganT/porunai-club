@@ -15,7 +15,7 @@ const FACILITY_ITEMS = [
   { label: "Cafe", desc: "Artisan Coffee, Bowls & Match Platters", href: "/cafe" },
 ];
 
-const FACILITY_PATHS = new Set([...FACILITY_ITEMS.map((f) => f.href), "/cowork"]);
+const FACILITY_PATHS = new Set(FACILITY_ITEMS.map((f) => f.href));
 
 type NavKey = "home" | "facilities" | "membership" | "events" | "about";
 
@@ -93,7 +93,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
     }
   };
 
-  const isBanquet = pathname === "/banquet" || pathname === "/banquet-hall";
+  const isBanquet = pathname === "/banquet";
   const isMergedHeroTop = pathname === "/" && !scrolled;
 
   const activeNavKey: NavKey =
@@ -101,7 +101,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
       ? "home"
       : FACILITY_PATHS.has(pathname)
       ? "facilities"
-      : pathname === "/membership" || pathname === "/passes"
+      : pathname === "/passes"
       ? "membership"
       : pathname === "/about"
       ? "about"
@@ -154,7 +154,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                 [
                   { key: "home", label: "Home", href: "/" },
                   { key: "facilities", label: "Facilities", isDropdown: true },
-                  { key: "membership", label: "Membership", href: "/membership" },
+                  { key: "membership", label: "Membership", href: "/passes" },
                   { key: "events", label: "Events", href: "/banquet" },
                   { key: "about", label: "About Us", href: "/about" },
                 ] as Array<{ key: NavKey; label: string; href?: string; isDropdown?: boolean }>
@@ -410,7 +410,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
 
             <div className="grid grid-cols-3 gap-2">
               <Link
-                href="/membership"
+                href="/passes"
                 onClick={() => setMobileOpen(false)}
                 className="rounded-2xl bg-[#0f1e26] px-3 py-2.5 text-center text-xs font-semibold text-[#F4F6F5] hover:text-[#F5C724]"
               >

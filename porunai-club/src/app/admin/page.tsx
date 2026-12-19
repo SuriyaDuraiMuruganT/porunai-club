@@ -1,5 +1,5 @@
-import AdminCommandStudio from "@/components/admin/AdminCommandStudio";
+import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminPage() {
-  return <AdminCommandStudio />;
+  return <AdminGate />;
 }

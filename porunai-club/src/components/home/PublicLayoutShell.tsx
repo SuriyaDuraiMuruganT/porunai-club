@@ -13,8 +13,7 @@ export default function PublicLayoutShell({
   const isFullBleedHero =
     pathname === "/" ||
     pathname === "/coworking" ||
-    pathname === "/banquet" ||
-    pathname === "/banquet-hall";
+    pathname === "/banquet";
 
   return (
     <div className="min-h-screen bg-[#122B21] text-[#F4F6F5] flex flex-col">
