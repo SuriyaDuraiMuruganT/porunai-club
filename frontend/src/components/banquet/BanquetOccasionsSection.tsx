@@ -179,7 +179,7 @@ export default function BanquetOccasionsSection({
                         : "border-white/20 hover:border-[#F5C724]/60"
                     }`}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={item.artworkUrl}
                       alt={`${item.title} Invitation`}
                       className="absolute inset-0 h-full w-full object-cover opacity-[0.9]"
@@ -202,7 +202,7 @@ export default function BanquetOccasionsSection({
                             </p>
                           ) : null}
                         </div>
-                        <img
+                        <img loading="lazy" decoding="async"
                           src="/banquet/01-hero/goat.svg"
                           alt=""
                           className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 object-contain opacity-90"

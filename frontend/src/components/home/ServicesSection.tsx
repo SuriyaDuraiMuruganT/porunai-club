@@ -133,7 +133,7 @@ function ScrollServiceCard({
           <div className="relative">
             <div className="relative h-48 xl:h-52 w-full rounded-[18px] bg-[#0e221a] overflow-hidden border border-white/10">
               {service.imageUrl ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={encodeURI(service.imageUrl)}
                   alt={service.title}
                   onError={handleImageError}

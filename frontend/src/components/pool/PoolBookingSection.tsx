@@ -382,7 +382,7 @@ export default function PoolBookingSection({
               ref={mascotRef}
               className="relative w-[140px] sm:w-[170px] lg:w-[240px] select-none transition-transform duration-200 hover:scale-[1.025] hover:rotate-1"
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={mascotImage}
                 alt="Porunai Swimming Goat Mascot with goggles and kickboard"
                 className="w-full h-auto bg-transparent object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"

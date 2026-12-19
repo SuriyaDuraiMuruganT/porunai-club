@@ -226,7 +226,7 @@ export default function PoolAcademyEnquiry() {
             {PROGRAMMES.map((prog) => {
               const isCurrent = prog.id === activeProg.id;
               return (
-                <img
+                <img loading="lazy" decoding="async"
                   key={prog.id}
                   src={prog.image}
                   alt={prog.alt}

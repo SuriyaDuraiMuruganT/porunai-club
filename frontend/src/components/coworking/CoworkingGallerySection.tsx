@@ -270,7 +270,7 @@ export default function CoworkingGallerySection({
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <img
+                <img loading="lazy" decoding="async"
                   src={activeItem.imageUrl}
                   alt={activeItem.alt || activeItem.title}
                   className="h-full w-full object-contain"

@@ -166,7 +166,7 @@ export default function BanquetGallerySection({
               }}
               className="relative mx-auto w-full max-w-4xl pt-10 sm:pt-14 pb-6 px-4 sm:px-10 rounded-3xl border border-[#F5C724] bg-[#122B21]/90 shadow-[0_28px_70px_rgba(7,19,14,0.65)] overflow-hidden"
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src="/banquet/05-gallery/pocket-back.svg"
                 alt=""
                 aria-hidden="true"
@@ -237,7 +237,7 @@ export default function BanquetGallerySection({
               {/* Frosted Front Pocket Lip + Goat Crest */}
               <div className="relative z-40 -mx-4 sm:-mx-10 -mb-6 mt-2 border-t border-[#F5C724]/40 bg-[#0B1B14]/85 backdrop-blur-md px-5 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/banquet/01-hero/goat.svg"
                     alt=""
                     className="h-8 w-8 object-contain shrink-0 mt-0.5"
@@ -323,7 +323,7 @@ export default function BanquetGallerySection({
               </button>
             </div>
             <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#122B21] aspect-[16/10]">
-              <img
+              <img loading="lazy" decoding="async"
                 src={activeItem.imageUrl}
                 alt={activeItem.altText || activeItem.title}
                 className="h-full w-full object-contain opacity-[0.92]"

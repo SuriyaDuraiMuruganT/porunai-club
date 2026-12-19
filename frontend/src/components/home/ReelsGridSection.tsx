@@ -139,7 +139,7 @@ export default function ReelsGridSection({
 
     if (reel.posterUrl) {
       return (
-        <img
+        <img loading="lazy" decoding="async"
           src={reel.posterUrl}
           alt={reel.title}
           className="h-full w-full object-cover"
@@ -149,7 +149,7 @@ export default function ReelsGridSection({
 
     if (ytId) {
       return (
-        <img
+        <img loading="lazy" decoding="async"
           src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`}
           alt={reel.title}
           className="h-full w-full object-cover scale-[1.35]"
@@ -355,7 +355,7 @@ export default function ReelsGridSection({
                 }
                 if (lightboxReel.posterUrl) {
                   return (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={lightboxReel.posterUrl}
                       alt={lightboxReel.title}
                       className="h-full w-full object-cover"

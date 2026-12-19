@@ -275,7 +275,7 @@ export default function PoolTrustSection() {
                 className="relative w-[clamp(240px,75vw,340px)] lg:w-[clamp(320px,28vw,420px)] aspect-square rounded-full overflow-hidden isolate border border-white/15 bg-[#142D27] shadow-2xl"
               >
                 {/* Static Fallback */}
-                <img
+                <img loading="lazy" decoding="async"
                   src="/images/lanes.jpg"
                   alt="Porunai 25m swimming pool lanes"
                   className="absolute inset-0 h-full w-full object-cover object-center"
@@ -308,7 +308,7 @@ export default function PoolTrustSection() {
                 {TRUST_FEATURES.map((feat, idx) => {
                   const isShown = activeIdx === idx;
                   return (
-                    <img
+                    <img loading="lazy" decoding="async"
                       key={feat.id}
                       src={feat.image}
                       alt={feat.alt}

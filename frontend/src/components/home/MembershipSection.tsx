@@ -273,7 +273,7 @@ export default function MembershipSection({
       {/* Optional Admin-Uploaded Background Image */}
       {data?.backgroundImageUrl && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-          <img
+          <img loading="lazy" decoding="async"
             src={data.backgroundImageUrl}
             alt=""
             className="h-full w-full object-cover object-center opacity-100"

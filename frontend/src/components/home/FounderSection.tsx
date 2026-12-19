@@ -83,7 +83,7 @@ export default function FounderSection({
             >
               {data.portraitUrl ? (
                 <div className="relative w-64 sm:w-80 aspect-[3/4] -my-10 sm:-my-20 overflow-hidden rounded-2xl">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={data.portraitUrl}
                     alt={founderName}
                     className="h-full w-full object-cover object-top"

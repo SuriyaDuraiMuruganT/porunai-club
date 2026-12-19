@@ -49,3 +49,26 @@ export async function fetchCmsSection<T extends object>(
     return fallback;
   }
 }
+
+/**
+ * Home-page and About-page content (hero, services, reels, membership, founder...).
+ * Loaded on the server so the HTML already contains the text, which search engines and
+ * slow phones see immediately. Falls back to {} (each section then shows its built-in defaults).
+ */
+export async function fetchGlobalCms<T extends object>(): Promise<T> {
+  "use cache";
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 1800);
+    const res = await fetch(`${API_BASE_URL}/api/cms/global`, {
+      signal: controller.signal,
+      next: { revalidate: 30 },
+    });
+    clearTimeout(timeout);
+    if (!res.ok) return {} as T;
+    const json = await res.json();
+    return (json?.sections ?? {}) as T;
+  } catch {
+    return {} as T;
+  }
+}

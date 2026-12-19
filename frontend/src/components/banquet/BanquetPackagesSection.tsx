@@ -112,7 +112,7 @@ export default function BanquetPackagesSection({
                   style={{ perspective: "1200px" }}
                 >
                   {/* Layer 01: Envelope Back */}
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/banquet/04-packages/back.svg"
                     alt=""
                     className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_22px_45px_rgba(7,19,14,0.65)]"
@@ -127,7 +127,7 @@ export default function BanquetPackagesSection({
                     }}
                     className="absolute inset-x-[6%] top-[6%] bottom-[10%] rounded-lg overflow-hidden shadow-xl"
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src="/banquet/04-packages/insert.svg"
                       alt=""
                       className="h-full w-full object-cover"
@@ -154,7 +154,7 @@ export default function BanquetPackagesSection({
                   </div>
 
                   {/* Layer 03: Envelope Front Pocket */}
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={frontSvg}
                     alt=""
                     style={{ zIndex: 30 }}
@@ -172,7 +172,7 @@ export default function BanquetPackagesSection({
                     }}
                     className="absolute inset-x-0 top-0 h-[55%] pointer-events-none"
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src="/banquet/04-packages/flap.svg"
                       alt=""
                       className="h-full w-full object-contain object-top"
@@ -180,7 +180,7 @@ export default function BanquetPackagesSection({
                   </div>
 
                   {/* Layer 05: Golden Goat Crest Seal */}
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/banquet/04-packages/seal.svg"
                     alt=""
                     style={{
