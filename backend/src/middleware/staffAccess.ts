@@ -56,6 +56,34 @@ export function moduleForRequest(method: string, rawPath: string): string | null
 /** Strict mode: a permission must be explicitly `true`. Default mirrors the admin screens: only `false` blocks. */
 const strict = () => process.env.STRICT_PERMISSIONS === "true";
 
+/** Module (permission key) that owns a booking's service. */
+export function moduleForService(serviceSlug: string): string | null {
+  const m: Record<string, string> = { turf: "turf", pool: "pool", coworking: "cowork", banquet: "banquet" };
+  return m[String(serviceSlug || "").toLowerCase()] ?? null;
+}
+
+export type StaffCheck = { ok: true } | { ok: false; status: number; error: string };
+
+/**
+ * The one place that decides whether a staff identity may act: the account must still exist and be
+ * Active, and (unless Super Admin) the module permission must allow it. Also used by routes that are
+ * public for customers but accept staff too (booking cancel).
+ */
+export async function checkStaffAccess(
+  staff: { id: string; role: string; name: string },
+  mod: string | null
+): Promise<StaffCheck> {
+  if (staff.id === "super-admin-key") return { ok: true };
+  const rec = await loadStaff(Number(staff.id));
+  if (!rec || rec.status !== "Active") return { ok: false, status: 401, error: "This staff account is not active." };
+  staff.role = rec.role; // trust the database, not the role written in an old token
+  if (rec.role !== "Super Admin" && mod) {
+    const allowed = strict() ? rec.permissions[mod] === true : rec.permissions[mod] !== false;
+    if (!allowed) return { ok: false, status: 403, error: `You do not have access to the ${mod} module.` };
+  }
+  return { ok: true };
+}
+
 export async function enforceStaffAccess(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const staff = req.staff;
@@ -69,21 +97,10 @@ export async function enforceStaffAccess(req: Request, res: Response, next: Next
       next();
       return;
     }
-    const rec = await loadStaff(Number(staff.id));
-    if (!rec || rec.status !== "Active") {
-      res.status(401).json({ error: "This staff account is not active." });
+    const check = await checkStaffAccess(staff, moduleForRequest(req.method, req.path));
+    if (!check.ok) {
+      res.status(check.status).json({ error: check.error });
       return;
-    }
-    staff.role = rec.role; // trust the database, not the role written in an old token
-    if (rec.role !== "Super Admin") {
-      const mod = moduleForRequest(req.method, req.path);
-      if (mod) {
-        const allowed = strict() ? rec.permissions[mod] === true : rec.permissions[mod] !== false;
-        if (!allowed) {
-          res.status(403).json({ error: `You do not have access to the ${mod} module.` });
-          return;
-        }
-      }
     }
     next();
   } catch (err) {

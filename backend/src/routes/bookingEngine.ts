@@ -3,6 +3,7 @@ import { Request, Response, Router } from "express";
 import { pool, query } from "../db";
 import { getAuthenticatedUserId } from "./auth";
 import { allowTestPayments, isProduction, razorpayConfigured } from "../config";
+import { checkStaffAccess, moduleForService } from "../middleware/staffAccess";
 import { getStaffFromRequest } from "../middleware/staffAuth";
 import {
   BookingConflictError,
@@ -1490,7 +1491,16 @@ bookingEngineRouter.post("/bookings/:id/cancel", async (req: Request, res: Respo
     }
     const booking = bRows[0];
 
-    if (!staff && (!booking.user_id || booking.user_id !== authUserId)) {
+    if (staff) {
+      // This route is public for customers, so the global staff check did not run: do it here
+      // (account still Active, and allowed to manage this booking's service).
+      const check = await checkStaffAccess(staff, moduleForService(booking.service_slug));
+      if (!check.ok) {
+        await client.query("ROLLBACK");
+        res.status(check.status).json({ error: check.error });
+        return;
+      }
+    } else if (!booking.user_id || booking.user_id !== authUserId) {
       await client.query("ROLLBACK");
       res.status(403).json({ error: "You are not authorized to cancel this booking." });
       return;
