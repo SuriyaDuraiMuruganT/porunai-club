@@ -106,10 +106,11 @@ export default function MembershipsSection({
     return filteredTiers.find((t) => t.id === selectedTierId) || filteredTiers[0] || null;
   }, [filteredTiers, selectedTierId]);
 
+  const configuredCycles = data?.cycles;
   const availableCyclesForTier = useMemo(() => {
     if (!selectedTier) return [];
-    const configuredOrder = data?.cycles?.length
-      ? data.cycles
+    const configuredOrder = configuredCycles?.length
+      ? configuredCycles
       : ["Day Pass", "Daily", "Weekly", "Monthly", "Quarterly", "Annual"];
     const tierPriceKeys = Object.entries(selectedTier.prices || {})
       .filter(([, val]) => Number(val) > 0)
@@ -120,7 +121,7 @@ export default function MembershipsSection({
       if (!ordered.includes(k)) ordered.push(k);
     }
     return ordered;
-  }, [selectedTier, data?.cycles]);
+  }, [selectedTier, configuredCycles]);
 
   const [selectedCycle, setSelectedCycle] = useState<string>("");
   const activeCycle = useMemo(() => {

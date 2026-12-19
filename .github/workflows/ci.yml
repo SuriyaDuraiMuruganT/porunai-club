@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (typecheck, unit tests, database checks)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: porunai_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci -d porunai_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://ci:ci@localhost:5432/porunai_ci
+      JWT_SECRET: ci-only-jwt-secret
+      OTP_HMAC_SECRET: ci-only-otp-secret
+      QR_HMAC_SECRET: ci-only-qr-secret
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Migrate the empty database
+        run: npm run migrate
+      - name: Attack checks against a real database (payments, permissions, rate limits)
+        run: |
+          npm run test:integration
+          npm run test:integration:phase2
+      - run: npm audit --audit-level=high
+
+  frontend:
+    name: Frontend (typecheck, lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - run: npm ci
+      # The API lives in backend/ and is compiled by the frontend (typecheck and build), so its packages are needed too.
+      - run: npm ci
+        working-directory: backend
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run build
+        env:
+          JWT_SECRET: ci-only-jwt-secret
+          OTP_HMAC_SECRET: ci-only-otp-secret
+          QR_HMAC_SECRET: ci-only-qr-secret
+      - run: npm audit --omit=dev --audit-level=high
