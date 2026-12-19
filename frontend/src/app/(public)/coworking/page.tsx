@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import CoworkingExperience from "@/components/coworking/CoworkingExperience";
 import { CoworkingBundle } from "@/components/coworking/coworkingTypes";
 import { API_BASE_URL } from "@/lib/cms";
+
+export const metadata: Metadata = {
+  title: "Co-Working Space with Gigabit Internet",
+  description:
+    "Day passes and monthly memberships for the Porunai Club co-working space in Tirunelveli. Book a desk online.",
+};
 
 async function fetchInitialCoworkingBundle(): Promise<CoworkingBundle | null> {
   "use cache";

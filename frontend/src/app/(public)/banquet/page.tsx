@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import BanquetExperience from "@/components/banquet/BanquetExperience";
 import { BanquetBundle } from "@/components/banquet/banquetTypes";
 import { API_BASE_URL } from "@/lib/cms";
+
+export const metadata: Metadata = {
+  title: "Mini Banquet & Events in Tirunelveli",
+  description:
+    "Host birthdays, corporate meets and celebrations at the Porunai Club mini banquet hall. See packages and send an enquiry.",
+};
 
 async function fetchInitialBanquetBundle(): Promise<BanquetBundle | null> {
   "use cache";

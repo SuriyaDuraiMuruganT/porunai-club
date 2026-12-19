@@ -1,11 +1,56 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Noto_Sans_Tamil, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastContext";
 
+// Fonts are downloaded at build time and served from our own domain (no render-blocking request to Google).
+const display = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+const tamil = Noto_Sans_Tamil({
+  subsets: ["tamil"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-noto-tamil",
+  display: "swap",
+});
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
+const description =
+  "FIFA-standard turf, saltwater pool, co-working space, mini banquet, and refuel cafe in Tirunelveli.";
+
 export const metadata: Metadata = {
-  title: "Porunai Sports & Recreation Club | Tirunelveli",
-  description:
-    "FIFA-standard turf, saltwater pool, co-working space, mini banquet, and refuel cafe in Tirunelveli.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Porunai Sports & Recreation Club | Tirunelveli",
+    template: "%s | Porunai Club",
+  },
+  description,
+  applicationName: "Porunai Sports & Recreation Club",
+  openGraph: {
+    type: "website",
+    siteName: "Porunai Sports & Recreation Club",
+    locale: "en_IN",
+    title: "Porunai Sports & Recreation Club | Tirunelveli",
+    description,
+  },
+  twitter: { card: "summary_large_image", title: "Porunai Sports & Recreation Club", description },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#122B21",
 };
 
 export default function RootLayout({
@@ -14,15 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        />
-      </head>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${tamil.variable}`}>
       <body className="bg-[#122B21] text-[#F4F6F5] antialiased">
         <ToastProvider>
           <div className="min-h-screen w-full overflow-x-clip">{children}</div>
