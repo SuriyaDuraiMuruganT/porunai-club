@@ -4,12 +4,13 @@ A real browser (Chromium, driven by Playwright) and the real API with a real dat
 
 Run them: `npm run test:e2e` inside `frontend/`. The first time on a machine, also run `npx playwright install chromium`.
 
-## What they cover (18 tests)
+## What they cover (23 tests)
 
 | File | What it checks |
 |---|---|
 | `smoke.spec.ts` | Home, turf, pool, coworking, banquet, cafe, passes and about load without script errors; private pages carry `noindex`; `robots.txt` and `sitemap.xml` are served; the API answers health checks and refuses staff routes without sign-in. |
 | `booking-api.spec.ts` | A guest books pay-at-venue and the slot is then taken (a second try gets 409); a guest cannot cancel; a signed-in customer books, sees it in My Bookings and cancels it, and a different customer cannot cancel it (403); wrong login codes are rejected. |
+| `booking-all-services.spec.ts` | For each of turf, pool, coworking, banquet and cafe, the permanent test customer books, sees the booking under My Bookings, and cancels it so the slot is free again. Turf is confirmed at once (pay at venue); the other four are paid online, so they are created as a 10-minute PENDING hold. Whole-venue slots (turf, banquet) disappear from the free list while booked. |
 | `booking-ui.spec.ts` | Clicks through the turf booking page: sport, date, slot, details, Pay at Venue, confirm, "Booking Confirmed!". A guest is asked to sign in before the booking is placed. The page will not continue when the club rules are unticked. |
 
 ## How they run
@@ -38,3 +39,16 @@ The club can switch **Pay at venue** off for the turf (it is off by default) and
 
 - Only Chromium, desktop size. No phone-size layout and no Razorpay checkout (there are no payment keys yet).
 - The booking page test depends on the turf using fixed 75-minute slots (the club's current setting). If the club switches to flexible timing, `reachReviewStep` in `booking-ui.spec.ts` needs the start-time-then-end-time version.
+
+## The permanent test account
+
+A normal customer row in the local / CI database: **name** "Permanent Test Account", **phone** `9000000000` (change it with `E2E_TEST_PHONE`). It has no password and no shortcut: signing in still uses the one-time code, which the development site shows on screen ("Dev Test OTP ... Tap to fill").
+
+- The tests create it if it is missing and never delete it (cleanup only removes rows named "E2E Test...").
+- To use it by hand on the local site: `npm run test-account` inside `frontend/` (creates it if needed), then sign in with the number above.
+- It is never created in production: `frontend/scripts/test-account.mjs` and the tests refuse any database that is not on this machine.
+- Its bookings are named "E2E Test ...", so a test run removes them. If you book by hand with it, use another name to keep the booking.
+
+## Finding: only the turf can be confirmed without online payment
+
+Pay at venue is honoured for the turf only. For pool, coworking, banquet and cafe the server creates a PENDING booking that expires after 10 minutes unless it is paid online. Until the Razorpay keys are added, those four services cannot complete a booking (the tests therefore stop at the hold). If the club wants pay-at-venue for them too, that is a separate decision.
