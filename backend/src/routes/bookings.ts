@@ -16,21 +16,8 @@ router.get("/api/bookings", async (_req, res) => {
   }
 });
 
-router.post("/api/bookings", async (req, res) => {
-  try {
-    const { ref_code, facility, item_title, customer_name, phone, date_label, slot_label, amount = 0, status = "Confirmed" } = req.body ?? {};
-    const { rows } = await query(
-      `INSERT INTO bookings (ref_code, facility, item_title, customer_name, phone, date_label, slot_label, amount, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING *`,
-      [ref_code, facility, item_title, customer_name, phone, date_label, slot_label, amount, status]
-    );
-    res.status(201).json({ booking: rows[0] });
-  } catch (err) {
-    console.error("POST /api/bookings failed:", err);
-    res.status(500).json({ error: "Failed to create booking" });
-  }
-});
+// NOTE: the old public POST /api/bookings was removed (it let anyone create "Confirmed" bookings
+// with any amount). Bookings are created only through /api/bookings/initiate and the admin desk.
 
 // Idempotent Split-Bill Creation
 router.post("/api/splits", async (req, res) => {
@@ -43,7 +30,13 @@ router.post("/api/splits", async (req, res) => {
       paid_count = 0,
     } = req.body ?? {};
 
-    if (!idempotency_key || typeof total_fee !== "number" || typeof player_count !== "number" || player_count < 1) {
+    if (
+      typeof idempotency_key !== "string" || !idempotency_key || idempotency_key.length > 100 ||
+      typeof sport !== "string" || sport.length > 40 ||
+      typeof total_fee !== "number" || !Number.isFinite(total_fee) || total_fee < 0 || total_fee > 1_000_000 ||
+      !Number.isInteger(player_count) || player_count < 1 || player_count > 50 ||
+      !Number.isInteger(paid_count) || paid_count < 0 || paid_count > player_count
+    ) {
       res.status(400).json({ error: "Invalid split payload" });
       return;
     }
@@ -94,8 +87,20 @@ router.post("/api/open-spots", async (req, res) => {
       note = "",
     } = req.body ?? {};
 
-    if (!match_title || !sport || !host_name || !needed_role) {
-      res.status(400).json({ error: "Missing required open-spot fields" });
+    const short = (v: unknown, max: number) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
+    if (!short(match_title, 120) || !short(sport, 40) || !short(host_name, 80) || !short(needed_role, 60)) {
+      res.status(400).json({ error: "Missing or invalid open-spot fields" });
+      return;
+    }
+    if (
+      (per_head_fee !== undefined && per_head_fee !== null && (typeof per_head_fee !== "number" || !Number.isFinite(per_head_fee) || per_head_fee < 0 || per_head_fee > 100_000)) ||
+      !Number.isInteger(spots_open) || spots_open < 1 || spots_open > 50 ||
+      typeof note !== "string" || note.length > 500 ||
+      typeof skill_level !== "string" || skill_level.length > 40 ||
+      (time_slot !== undefined && time_slot !== null && (typeof time_slot !== "string" || time_slot.length > 80)) ||
+      (idempotency_key !== undefined && idempotency_key !== null && (typeof idempotency_key !== "string" || idempotency_key.length > 100))
+    ) {
+      res.status(400).json({ error: "Invalid open-spot values" });
       return;
     }
 

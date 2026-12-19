@@ -2,6 +2,9 @@ import crypto from "node:crypto";
 import { Request, Response, Router } from "express";
 import { pool, query } from "../db";
 import { getAuthenticatedUserId } from "./auth";
+import { allowTestPayments, isProduction, razorpayConfigured } from "../config";
+import { checkStaffAccess, moduleForService } from "../middleware/staffAccess";
+import { getStaffFromRequest } from "../middleware/staffAuth";
 import {
   BookingConflictError,
   SlotRequestItem,
@@ -324,11 +327,23 @@ bookingEngineRouter.post("/coupons/validate", async (req: Request, res: Response
 
 // 3. Website Online Booking Initiation (Slot Lock + Coupon + GST + Razorpay Order)
 bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Response) => {
+  // Fail closed: without Razorpay keys, online payment is simply unavailable in production
+  // (developer machines keep a test-mode fallback). Pay-at-venue keeps working.
+  const wantsOnlinePayment = String(req.body?.payment_method || "RAZORPAY").toUpperCase() !== "PAY_AT_VENUE";
+  if (wantsOnlinePayment && !razorpayConfigured() && !allowTestPayments()) {
+    res.status(503).json({
+      error: "Online payment is not available yet. Please choose Pay at venue.",
+      code: "ONLINE_PAYMENT_UNAVAILABLE",
+    });
+    return;
+  }
   const client = await pool.connect();
   try {
     const body = req.body ?? {};
+    // Only the signed-in session decides which account a booking belongs to; a user_id
+    // sent in the request body is ignored (it could name somebody else's account).
     const authUserId = getAuthenticatedUserId(req);
-    const userId = body.user_id || authUserId || null;
+    const userId = authUserId || null;
 
     let customerPhone = String(body.customer_phone || "").trim();
     let customerName = String(body.customer_name || "").trim();
@@ -387,11 +402,12 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
     });
 
     const totalAmount = Number(result.booking.total_amount);
+    // Placeholder id only for pay-at-venue and local test mode; real orders overwrite it below.
     let razorpayOrderId = `order_test_${crypto.randomBytes(6).toString("hex")}`;
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
-    if (keyId && keySecret && totalAmount > 0) {
+    if (keyId && keySecret && totalAmount > 0 && requestedPayMethod === "RAZORPAY") {
       const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
       const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
@@ -409,10 +425,15 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
           },
         }),
       });
-      if (rzpRes.ok) {
-        const rzpData = (await rzpRes.json()) as { id?: string };
-        if (rzpData.id) razorpayOrderId = rzpData.id;
+      const rzpData = rzpRes.ok ? ((await rzpRes.json()) as { id?: string }) : null;
+      if (!rzpData?.id) {
+        // Never fall back to a fake order when real keys are set: the customer would "pay" nothing.
+        await client.query("ROLLBACK").catch(() => {});
+        console.error("Razorpay order creation failed with status", rzpRes.status);
+        res.status(502).json({ error: "Could not start the payment. Please try again." });
+        return;
       }
+      razorpayOrderId = rzpData.id;
     }
 
     const { rows: updatedRows } = await client.query(
@@ -478,32 +499,53 @@ bookingEngineRouter.post("/bookings/release-lock", async (req: Request, res: Res
 
 // 5. Verify Razorpay Payment + Confirm Booking + QR Pass + WhatsApp + PlaySpots Block Push
 bookingEngineRouter.post("/payments/razorpay/verify", async (req: Request, res: Response) => {
+  const { booking_id, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body ?? {};
+
+  if (!booking_id || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    res.status(400).json({ error: "Missing Razorpay payment verification parameters." });
+    return;
+  }
+
+  const secret = process.env.RAZORPAY_KEY_SECRET;
+  if (secret) {
+    const expected = crypto
+      .createHmac("sha256", secret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+    const valid =
+      expected.length === String(razorpay_signature).length &&
+      crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(razorpay_signature)));
+    if (!valid) {
+      res.status(400).json({ error: "Invalid Razorpay payment signature." });
+      return;
+    }
+  } else if (!allowTestPayments()) {
+    // No secret means the signature cannot be checked. Never confirm a booking on trust.
+    res.status(503).json({ error: "Online payment is not available yet." });
+    return;
+  }
+
   const client = await pool.connect();
   try {
-    const { booking_id, razorpay_order_id, razorpay_payment_id, razorpay_signature } =
-      req.body ?? {};
+    await client.query("BEGIN");
 
-    if (!booking_id || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      res.status(400).json({ error: "Missing Razorpay payment verification parameters." });
+    // The paid order must be the order created for THIS booking. Without this check a cheap
+    // booking's payment could be replayed to confirm an expensive one.
+    const { rows: ownRows } = await client.query(
+      `SELECT razorpay_order_id FROM service_bookings WHERE id = $1`,
+      [booking_id]
+    );
+    if (ownRows.length === 0) {
+      await client.query("ROLLBACK");
+      res.status(404).json({ error: "Booking not found." });
+      return;
+    }
+    if (!ownRows[0].razorpay_order_id || ownRows[0].razorpay_order_id !== String(razorpay_order_id)) {
+      await client.query("ROLLBACK");
+      res.status(400).json({ error: "This payment does not belong to this booking." });
       return;
     }
 
-    const secret = process.env.RAZORPAY_KEY_SECRET;
-    if (secret) {
-      const expected = crypto
-        .createHmac("sha256", secret)
-        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-        .digest("hex");
-      const valid =
-        expected.length === String(razorpay_signature).length &&
-        crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(razorpay_signature)));
-      if (!valid) {
-        res.status(400).json({ error: "Invalid Razorpay payment signature." });
-        return;
-      }
-    }
-
-    await client.query("BEGIN");
     const confirmed = await confirmBookingAndIssueQr(client, booking_id, {
       razorpay_payment_id,
       razorpay_signature,
@@ -592,6 +634,10 @@ bookingEngineRouter.post("/webhooks/razorpay", async (req: Request, res: Respons
       res.status(400).json({ error: "Invalid Razorpay webhook signature." });
       return;
     }
+  } else if (!allowTestPayments()) {
+    // Cannot verify the sender: refuse instead of trusting an unsigned "payment captured" message.
+    res.status(503).json({ error: "Razorpay webhook is not configured." });
+    return;
   }
 
   const client = await pool.connect();
@@ -621,12 +667,20 @@ bookingEngineRouter.post("/webhooks/razorpay", async (req: Request, res: Respons
     }
 
     const { rows: bRows } = await client.query(
-      `SELECT id FROM service_bookings WHERE razorpay_order_id = $1 LIMIT 1`,
+      `SELECT id, total_amount, total_amount_paise FROM service_bookings WHERE razorpay_order_id = $1 LIMIT 1`,
       [orderId]
     );
     if (bRows.length === 0) {
       await client.query("COMMIT");
       res.json({ ok: true, not_found: true });
+      return;
+    }
+    // The money captured must equal the booking total (both in paise).
+    const expectedPaise = Number(bRows[0].total_amount_paise ?? Math.round(Number(bRows[0].total_amount) * 100));
+    if (paymentEntity.amount !== undefined && Number(paymentEntity.amount) !== expectedPaise) {
+      await client.query("COMMIT");
+      console.error(`Razorpay webhook amount mismatch for order ${orderId}: got ${paymentEntity.amount}, expected ${expectedPaise}`);
+      res.json({ ok: true, ignored: true, reason: "amount_mismatch" });
       return;
     }
 
@@ -795,6 +849,10 @@ bookingEngineRouter.post("/webhooks/playspots", async (req: Request, res: Respon
       res.status(401).json({ error: "Invalid PlaySpots webhook signature." });
       return;
     }
+  } else if (isProduction) {
+    // No secret configured: anyone could post fake external bookings. Refuse in production.
+    res.status(503).json({ error: "PlaySpots webhook is not configured." });
+    return;
   }
 
   const client = await pool.connect();
@@ -1408,11 +1466,18 @@ bookingEngineRouter.post("/admin/slots/unblock", async (req: Request, res: Respo
 
 // 11. Cancellation + Refund Policy + Razorpay Refund + PlaySpots Unblock Push
 bookingEngineRouter.post("/bookings/:id/cancel", async (req: Request, res: Response) => {
+  // Who is asking is decided by the server (staff token or customer session), never by a
+  // flag in the request body.
+  const staff = getStaffFromRequest(req);
+  const authUserId = getAuthenticatedUserId(req);
+  if (!staff && !authUserId) {
+    res.status(401).json({ error: "Sign in to cancel a booking." });
+    return;
+  }
   const client = await pool.connect();
   try {
     const { id } = req.params;
-    const { reason = "Cancelled by customer", is_admin = false } = req.body ?? {};
-    const authUserId = getAuthenticatedUserId(req);
+    const reason = String(req.body?.reason || "Cancelled by customer").slice(0, 200);
 
     await client.query("BEGIN");
     const { rows: bRows } = await client.query(
@@ -1426,7 +1491,16 @@ bookingEngineRouter.post("/bookings/:id/cancel", async (req: Request, res: Respo
     }
     const booking = bRows[0];
 
-    if (!is_admin && authUserId && booking.user_id && booking.user_id !== authUserId) {
+    if (staff) {
+      // This route is public for customers, so the global staff check did not run: do it here
+      // (account still Active, and allowed to manage this booking's service).
+      const check = await checkStaffAccess(staff, moduleForService(booking.service_slug));
+      if (!check.ok) {
+        await client.query("ROLLBACK");
+        res.status(check.status).json({ error: check.error });
+        return;
+      }
+    } else if (!booking.user_id || booking.user_id !== authUserId) {
       await client.query("ROLLBACK");
       res.status(403).json({ error: "You are not authorized to cancel this booking." });
       return;
@@ -1471,34 +1545,22 @@ bookingEngineRouter.post("/bookings/:id/cancel", async (req: Request, res: Respo
     const refundAmount = Math.round((paidAmount * refundPct) / 100);
     let refundStatus = refundAmount > 0 ? "PENDING" : paidAmount > 0 ? "NOT_ELIGIBLE" : "NONE";
     let razorpayRefundId: string | null = null;
+    let gatewayRefund: { paymentId: string; amountPaise: number } | null = null;
 
     if (refundAmount > 0 && booking.payment_method === "RAZORPAY" && booking.razorpay_payment_id) {
       const keyId = process.env.RAZORPAY_KEY_ID;
       const keySecret = process.env.RAZORPAY_KEY_SECRET;
-      if (keyId && keySecret && !String(booking.razorpay_payment_id).startsWith("pay_test_")) {
-        try {
-          const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-          const rRes = await fetch(
-            `https://api.razorpay.com/v1/payments/${booking.razorpay_payment_id}/refund`,
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Basic ${authHeader}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({ amount: Math.round(refundAmount * 100) }),
-            }
-          );
-          if (rRes.ok) {
-            const rData = (await rRes.json()) as { id?: string };
-            razorpayRefundId = rData.id || null;
-            refundStatus = "PROCESSED";
-          } else {
-            refundStatus = "FAILED";
-          }
-        } catch {
-          refundStatus = "FAILED";
-        }
+      const isTestPayment = String(booking.razorpay_payment_id).startsWith("pay_test_");
+      if (!keyId || !keySecret) {
+        // Cannot refund online without keys. Never record a fake "PROCESSED" refund in production.
+        refundStatus = allowTestPayments() || isTestPayment ? "PROCESSED" : "PENDING";
+        if (refundStatus === "PROCESSED") razorpayRefundId = `rfnd_test_${crypto.randomBytes(5).toString("hex")}`;
+      } else if (!isTestPayment) {
+        // Do NOT call Razorpay inside the database transaction: if the commit failed afterwards
+        // the money would be refunded while the booking still looked paid. Record the intent as
+        // PENDING now; the gateway call happens right after the commit (see below).
+        gatewayRefund = { paymentId: String(booking.razorpay_payment_id), amountPaise: Math.round(refundAmount * 100) };
+        refundStatus = "PENDING";
       } else {
         razorpayRefundId = `rfnd_test_${crypto.randomBytes(5).toString("hex")}`;
         refundStatus = "PROCESSED";
@@ -1539,6 +1601,39 @@ bookingEngineRouter.post("/bookings/:id/cancel", async (req: Request, res: Respo
 
     await client.query("COMMIT");
 
+    // Now that the cancellation is safely saved, ask Razorpay for the refund and record the result.
+    // A crash between the two steps leaves refund_status = PENDING, which staff can see and settle.
+    let finalBooking = updated[0];
+    if (gatewayRefund) {
+      try {
+        const authHeader = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
+        const rRes = await fetch(`https://api.razorpay.com/v1/payments/${gatewayRefund.paymentId}/refund`, {
+          method: "POST",
+          headers: { Authorization: `Basic ${authHeader}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: gatewayRefund.amountPaise,
+            receipt: String(booking.booking_reference || booking.id).slice(0, 40),
+          }),
+        });
+        if (rRes.ok) {
+          const rData = (await rRes.json()) as { id?: string };
+          razorpayRefundId = rData.id || null;
+          refundStatus = "PROCESSED";
+        } else {
+          console.error("Razorpay refund rejected:", rRes.status, booking.booking_reference);
+          refundStatus = "FAILED";
+        }
+      } catch (e) {
+        console.error("Razorpay refund call failed:", (e as Error).message, booking.booking_reference);
+        refundStatus = "FAILED";
+      }
+      const { rows: settled } = await pool.query(
+        `UPDATE service_bookings SET refund_status = $2, razorpay_refund_id = $3 WHERE id = $1 RETURNING *`,
+        [booking.id, refundStatus, razorpayRefundId]
+      );
+      if (settled[0]) finalBooking = settled[0];
+    }
+
     const resName = resRows[0]?.name || booking.service_slug;
     const summary = slotRows
       .map((s) => `${formatTime12h(s.start_time)}–${formatTime12h(s.end_time)}`)
@@ -1561,7 +1656,7 @@ bookingEngineRouter.post("/bookings/:id/cancel", async (req: Request, res: Respo
 
     res.json({
       ok: true,
-      booking: updated[0],
+      booking: finalBooking,
       refund_percent: refundPct,
       refund_amount: refundAmount,
       refund_status: refundStatus,
