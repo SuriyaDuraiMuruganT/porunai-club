@@ -146,7 +146,9 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
 
   const handleJoin = (name: string) => {
     setActivePassName(name);
-    setJoinedRef(`POR-PASS-${Math.floor(100000 + Math.random() * 900000)}`);
+    // Pass reference shown to the visitor (cryptographic random: also keeps the render pure).
+    const n = 100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+    setJoinedRef(`POR-PASS-${n}`);
   };
 
   return (
