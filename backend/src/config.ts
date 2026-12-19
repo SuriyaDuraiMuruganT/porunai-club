@@ -1,10 +1,10 @@
 import path from "node:path";
 import dotenv from "dotenv";
+import { BACKEND_ROOT } from "./paths";
 
 // Load .env before any module reads process.env at import time.
-dotenv.config({
-  path: path.resolve(process.cwd(), process.env.APP_ENV === "test" ? ".env.test" : ".env"),
-});
+// Real environment variables win; this only fills the gaps from backend/.env.
+dotenv.config({ path: path.join(BACKEND_ROOT, ".env") });
 
 /**
  * Central place for secrets. In production a missing secret is a startup

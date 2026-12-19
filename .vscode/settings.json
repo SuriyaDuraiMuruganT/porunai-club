@@ -1,0 +1,10 @@
+{
+  "files.exclude": {
+    "**/.agent": true,
+    "**/.agents": true,
+    "**/.impeccable": true,
+    "**/skills-lock.json": true,
+    "**/.next": true,
+    "**/tsconfig.tsbuildinfo": true
+  }
+}

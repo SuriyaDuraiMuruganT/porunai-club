@@ -1,10 +1,20 @@
 /**
- * Single source of truth for the backend API base URL.
- * Set NEXT_PUBLIC_API_URL in production; it falls back to the local backend.
+ * Base URL of the REST API.
+ *
+ * The API is served by this same Next.js app under /api, so by default it is the
+ * site's own address. Set NEXT_PUBLIC_API_URL only to point at a separate API server.
  */
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
-).replace(/\/$/, "");
+function resolveApiBase(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL;
+  if (configured) return configured.replace(/\/$/, "");
+  if (typeof window !== "undefined") return window.location.origin;
+  // Server-side rendering and builds call the API in-process over HTTP.
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  if (host) return `https://${host}`;
+  return `http://localhost:${process.env.PORT || 3000}`;
+}
+
+export const API_BASE_URL = resolveApiBase();
 
 const SESSION_KEY = "porunai_staff_session";
 

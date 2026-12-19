@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { query } from "../db";
+import { query } from "./index";
+import { SCHEMA_PATH } from "../paths";
 
 export async function initDatabase() {
-  const schemaPath = path.resolve(process.cwd(), "src/db/schema.sql");
+  const schemaPath = SCHEMA_PATH;
   if (!fs.existsSync(schemaPath)) {
     console.warn("[db/init] schema.sql not found at", schemaPath);
     return;

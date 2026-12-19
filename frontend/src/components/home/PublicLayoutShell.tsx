@@ -9,7 +9,7 @@ export default function PublicLayoutShell({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const isFullBleedHero =
     pathname === "/" ||
     pathname === "/coworking" ||

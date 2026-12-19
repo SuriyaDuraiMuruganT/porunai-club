@@ -508,12 +508,13 @@ import {
   isDeletableUploadUrl,
   listUploadedMedia,
 } from "../services/storage";
+import { FRONTEND_PUBLIC } from "../paths";
 
 // Admin: Media Library (list & reference-safe delete)
 coworkingCmsRouter.get("/admin/coworking/media", async (_req: Request, res: Response) => {
   try {
-    const coworkingDir = path.resolve(process.cwd(), "../porunai-club/public/coworking");
-    const specsDir = path.resolve(process.cwd(), "../porunai-club/public/coworking/specs");
+    const coworkingDir = path.join(FRONTEND_PUBLIC, "coworking");
+    const specsDir = path.join(FRONTEND_PUBLIC, "coworking", "specs");
 
     const listDir = (dir: string, prefix: string) => {
       if (!fs.existsSync(dir)) return [];
