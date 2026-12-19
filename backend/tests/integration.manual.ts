@@ -35,8 +35,12 @@ async function main() {
     crypto.createHmac("sha256", "integration-test-secret").update(`${order}|${pay}`).digest("hex");
 
   const created: string[] = [];
+  let payAtVenueBefore: Array<{ config_scope: string; pay_at_venue_enabled: boolean }> = [];
   try {
     await new Promise((r) => setTimeout(r, 4000)); // let initDatabase finish
+    // These bookings use "Pay at venue", which the server only accepts when the turf setting is on.
+    payAtVenueBefore = (await pool.query(`SELECT config_scope, pay_at_venue_enabled FROM turf_config`)).rows;
+    await pool.query(`UPDATE turf_config SET pay_at_venue_enabled = TRUE`);
     const date = new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10);
     const slotsRes = await call("GET", `/api/services/turf/slots?date=${date}`);
     const free = (slotsRes.json.slots as any[]).filter((s) => !s.is_booked && !s.is_blocked && s.available !== false);
@@ -57,6 +61,26 @@ async function main() {
     const A = await make(0), B = await make(3), C = await make(6);
     check("bookings A, B, C created", [A, B, C].every((x) => x.status === 201), [A, B, C].map((x) => x.status).join(","));
     const idA = A.json.booking.id, idB = B.json.booking.id, idC = C.json.booking.id;
+
+    // Pay at venue is refused while the club has it switched off, and works again when it is on.
+    await pool.query(`UPDATE turf_config SET pay_at_venue_enabled = FALSE`);
+    const refused = await call("POST", "/api/bookings/initiate", {
+      service_slug: "turf", payment_method: "PAY_AT_VENUE", customer_name: "Integration Test",
+      customer_phone: "9876543210", slots: [pick(9)],
+    });
+    if (refused.json?.booking?.id) created.push(refused.json.booking.id);
+    check("pay at venue refused while switched off (403)", refused.status === 403 && refused.json?.code === "PAY_AT_VENUE_DISABLED", `status ${refused.status}`);
+    // Ways to dodge the turf rules by naming the service differently must not work either.
+    const turfBody = (slug: string) => ({
+      service_slug: slug, payment_method: "PAY_AT_VENUE", customer_name: "Integration Test",
+      customer_phone: "9876543210", slots: [pick(9)],
+    });
+    for (const [label, slug, want] of [["capitalised name", "Turf", 403], ["another service with the turf resource", "pool", 400], ["unknown service", "nonsense", 400]] as const) {
+      const r = await call("POST", "/api/bookings/initiate", turfBody(slug));
+      if (r.json?.booking?.id) created.push(r.json.booking.id);
+      check(`pay at venue not dodged by: ${label} (${want})`, r.status === want, `status ${r.status}`);
+    }
+    await pool.query(`UPDATE turf_config SET pay_at_venue_enabled = TRUE`);
 
     const owner = await pool.query(`SELECT user_id FROM service_bookings WHERE id = $1`, [idA]);
     check("C5: user_id sent in the body is ignored (not the spoofed account)", owner.rows[0].user_id !== ghostUser, String(owner.rows[0].user_id));
@@ -106,6 +130,9 @@ async function main() {
     const staffCancel = await call("POST", `/api/bookings/${idB}/cancel`, {}, { "x-admin-key": "integration-admin-key" });
     check("staff can cancel (200)", staffCancel.status === 200, `status ${staffCancel.status}`);
   } finally {
+    for (const r of payAtVenueBefore) {
+      await pool.query(`UPDATE turf_config SET pay_at_venue_enabled = $2 WHERE config_scope = $1`, [r.config_scope, r.pay_at_venue_enabled]).catch(() => {});
+    }
     if (created.length) {
       await pool.query(`DELETE FROM booking_qr_passes WHERE booking_id = ANY($1::uuid[])`, [created]).catch(() => {});
       await pool.query(`DELETE FROM booking_slots WHERE booking_id = ANY($1::uuid[])`, [created]).catch(() => {});

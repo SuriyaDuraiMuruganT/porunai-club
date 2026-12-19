@@ -1103,6 +1103,11 @@ export async function createUnifiedBookingTransaction(
       throw new BookingConflictError("Selected facility resource was not found.", 404);
     }
     const resource = resRows[0];
+    // A resource only belongs to its own service: otherwise a request naming another service could
+    // book it through that service's rules (for example, a turf slot through the generic path).
+    if (resource.service_slug !== params.service_slug) {
+      throw new BookingConflictError("Selected facility does not belong to this service.", 400);
+    }
     const capacity = Number(resource.capacity || 1);
     const meta = (resource.metadata_json || {}) as Record<string, unknown>;
     const isExclusive =

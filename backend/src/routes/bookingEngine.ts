@@ -23,6 +23,7 @@ import {
   pushPlaySpotsSync,
   toDateIso,
 } from "../services/bookingHelpers";
+import { getTurfConfig } from "../services/turfEngine";
 
 export const bookingEngineRouter = Router();
 
@@ -377,11 +378,31 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
       ];
     }
 
-    const serviceSlug = String(body.service_slug || "turf");
+    // Normalised and checked against the known services: "Turf" or an unknown name must not slip past
+    // the turf rules below.
+    const serviceSlug = String(body.service_slug || "turf").trim().toLowerCase();
+    if (!["turf", "pool", "coworking", "banquet", "cafe"].includes(serviceSlug)) {
+      res.status(400).json({ error: "Unknown service." });
+      return;
+    }
     const requestedPayMethod =
       String(body.payment_method || "RAZORPAY").toUpperCase() === "PAY_AT_VENUE"
         ? "PAY_AT_VENUE"
         : "RAZORPAY";
+
+    // The club decides in the turf settings whether "Pay at venue" is offered (off by default).
+    // The booking page hides the button, but a direct request must be refused here too, or anyone
+    // could get a confirmed booking without paying.
+    if (requestedPayMethod === "PAY_AT_VENUE" && serviceSlug === "turf") {
+      const turfConfig = await getTurfConfig("PUBLISHED", client);
+      if (!turfConfig.pay_at_venue_enabled) {
+        res.status(403).json({
+          error: "Pay at venue is not available for the turf. Please pay online.",
+          code: "PAY_AT_VENUE_DISABLED",
+        });
+        return;
+      }
+    }
 
     await client.query("BEGIN");
 
