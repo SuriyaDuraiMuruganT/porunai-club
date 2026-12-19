@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import PoolExperience, {
   PoolHeroData,
   PoolOverviewData,
 } from "@/components/facilities/PoolExperience";
 import { fetchCmsSection } from "@/lib/cms";
+
+export const metadata: Metadata = {
+  title: "Saltwater Swimming Pool",
+  description:
+    "Book lane slots at the Porunai Club saltwater pool in Tirunelveli. Check timings, pricing and academy batches.",
+};
 
 const DEFAULT_HERO: PoolHeroData = {
   eyebrow: "25m 6-Lane Saltwater Pool",

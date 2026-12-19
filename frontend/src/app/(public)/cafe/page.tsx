@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import CafeExperience, {
   CafeHeroData,
   CafeOverviewData,
 } from "@/components/facilities/CafeExperience";
 import { fetchCmsSection } from "@/lib/cms";
+
+export const metadata: Metadata = {
+  title: "Refuel Cafe",
+  description:
+    "Fresh food, coffee and post-game refuels at the Porunai Club cafe in Tirunelveli.",
+};
 
 const DEFAULT_HERO: CafeHeroData = {
   eyebrow: "Artisan Club Cafe",
