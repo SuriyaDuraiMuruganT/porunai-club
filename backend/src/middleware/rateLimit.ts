@@ -14,7 +14,7 @@ export interface RateLimitOptions {
   limit: number;
   windowSec: number;
   /** Returns the thing being limited (IP, phone...). Return null to skip this limiter. */
-  key: (req: Request) => string | null;
+  key: (req: Request) => string | string[] | null;
   message?: string;
 }
 
@@ -22,11 +22,18 @@ export function clientIp(req: Request): string {
   return req.ip || req.socket.remoteAddress || "unknown";
 }
 
-/** Last 10 digits of a phone number found in the body, or null. */
-export function phoneKey(req: Request): string | null {
-  const raw = String(req.body?.phone ?? req.body?.whatsapp_phone ?? req.body?.customer_phone ?? "");
-  const digits = raw.replace(/\D/g, "").slice(-10);
-  return digits.length === 10 ? digits : null;
+/** Last 10 digits of EVERY phone-like field in the body. The OTP handlers pick `phone` or
+ *  `whatsapp_phone` (in different orders), so counting only one would let an attacker keep one
+ *  field fixed and rotate the other to dodge the limit. Each distinct number gets counted. */
+export function phoneKey(req: Request): string[] | null {
+  const found = new Set<string>();
+  for (const f of ["phone", "whatsapp_phone", "customer_phone"]) {
+    const v = req.body?.[f];
+    if (v == null) continue;
+    const digits = String(v).replace(/\D/g, "").slice(-10);
+    if (digits.length === 10) found.add(digits);
+  }
+  return found.size ? [...found] : null;
 }
 
 /** Counts one hit. Returns how many seconds to wait when over the limit, else 0. */
@@ -52,8 +59,8 @@ export function rateLimit(opts: RateLimitOptions): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const k = opts.key(req);
-      if (k) {
-        const wait = await consumeRateLimit(`${opts.name}:${k}`, opts.limit, opts.windowSec);
+      for (const one of Array.isArray(k) ? k : k ? [k] : []) {
+        const wait = await consumeRateLimit(`${opts.name}:${one}`, opts.limit, opts.windowSec);
         if (wait > 0) {
           res.setHeader("Retry-After", String(wait));
           res.status(429).json({

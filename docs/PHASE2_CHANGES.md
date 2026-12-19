@@ -57,6 +57,9 @@ If the database cannot be reached the limiter lets the request through and logs 
 | E2 | Unit tests printed `rate-limit check failed, letting the request through` many times. | Unit tests run with an unreachable database on purpose. | Expected (fail-open path); the count of tests is unaffected. |
 | E3 | Wanted to run `scripts/migrate.ts` under `tsc`. | `tsconfig` only included `src/`. | Added `scripts/` to `include`. |
 | E5 | An automated security review found that the permission check matched paths case-sensitively, while Express routes case-insensitively, so `/POOL/...` or `//pool/...` would skip the permission check. | Path was compared as written. | `moduleForRequest` now lower-cases the path and collapses repeated slashes; 4 regression assertions added. |
+| E6 | Review: the per-phone OTP limit counted `phone` first, but some OTP handlers read `whatsapp_phone` first, so rotating the second field dodged the limit. | Limiter and handler picked different fields. | The limiter now counts every phone field present (`phone`, `whatsapp_phone`, `customer_phone`). |
+| E7 | Review: `requireSuperAdmin` re-read the role from the token and overwrote the database role, so a demoted account with an old "Super Admin" token still passed. | `requireStaff` always re-parsed the token. | `requireStaff` now keeps the identity already resolved by the global guard. |
+| E8 | Review: the booking-cancel route is public for customers, so a suspended staff token (or one without the module permission) skipped the staff checks there. | The global staff check does not run on public routes. | Shared `checkStaffAccess()` (active account + module permission for the booking's service) is called from cancel. |
 | E4 | Possible double-run of the schema from `initDatabase()` at import. | Old code started it at import time. | Replaced by `runMigrations()` (locked); `AUTO_MIGRATE=false` skips it. |
 
 ## 5. Tests

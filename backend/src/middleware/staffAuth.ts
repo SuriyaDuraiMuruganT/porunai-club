@@ -77,6 +77,12 @@ export function getStaffFromRequest(req: Request): { id: string; role: string; n
 
 /** Requires a signed-in staff member (Bearer token) or the SUPER_ADMIN_KEY in the x-admin-key header. */
 export function requireStaff(req: Request, res: Response, next: NextFunction): void {
+  // The global /api guard already resolved the identity (and enforceStaffAccess replaced the
+  // token's role with the database role). Do not re-read the token and overwrite that.
+  if (req.staff) {
+    next();
+    return;
+  }
   const staff = getStaffFromRequest(req);
   if (!staff) {
     res.status(401).json({ error: "Staff sign-in required" });

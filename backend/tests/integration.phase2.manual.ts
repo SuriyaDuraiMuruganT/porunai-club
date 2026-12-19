@@ -82,6 +82,25 @@ async function main() {
     for (let i = 0; i < 10; i++) ls.push((await call("POST", "/api/staff/login", { identifier: ident, password: "wrong-password" })).status);
     check("staff login: 9th+ wrong try for one username is 429", ls.slice(0, 8).every((s) => s === 401) && ls[9] === 429, ls.join(","));
 
+    // review fix: rotating the second phone field must not dodge the per-phone limit
+    const fixed = "7" + String(Date.now()).slice(-9);
+    let rot = 0;
+    for (let i = 0; i < 12; i++) rot = (await call("POST", "/api/auth/verify-otp", { phone: fixed, whatsapp_phone: "6" + String(1000000000 + i).slice(-9), otp: "000000" })).status;
+    check("rotating whatsapp_phone cannot dodge the per-phone OTP limit", rot === 429, String(rot));
+
+    // review fix: a stale "Super Admin" token for a demoted account must not pass requireSuperAdmin
+    const demoted = await mk("demoted", {}, "Active", "Manager");
+    clearStaffCache();
+    check("token claiming Super Admin for a demoted account gets 403", (await call("GET", "/api/staff", undefined, { authorization: tok(demoted, "Super Admin") })).status === 403);
+
+    // review fix: public cancel route applies the same staff checks
+    const { checkStaffAccess, moduleForService } = await import("../src/middleware/staffAccess");
+    clearStaffCache();
+    const sus = await checkStaffAccess({ id: String(susp), role: "Manager", name: "x" }, moduleForService("turf"));
+    check("suspended staff fails the shared check used by cancel (401)", !sus.ok && sus.status === 401);
+    const np = await checkStaffAccess({ id: String(noPool), role: "Manager", name: "x" }, moduleForService("pool"));
+    check("staff without pool permission fails the check for a pool booking (403)", !np.ok && np.status === 403);
+
     // different phone is unaffected
     const other = await call("POST", "/api/auth/verify-otp", { phone: "8" + String(Date.now()).slice(-9), otp: "000000" });
     check("another phone number is not blocked", other.status !== 429);
