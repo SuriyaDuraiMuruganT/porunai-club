@@ -30,9 +30,9 @@ Run them: `npm run test:e2e` inside `frontend/`. The first time on a machine, al
 | "Empty name" test could not work | For a signed-in customer the name field refills itself | Replaced by the "rules not accepted" check |
 | Heading text lookups failed | Titles come from the CMS and can change; the heading also appeared as a toast | Tests anchor on form fields and roles |
 
-## Known gap found by the tests (not fixed here)
+## Gap found by the tests, now fixed
 
-The club can switch **Pay at venue** off for the turf (it is off by default), and the booking page then hides the button. The server does not check that setting: anyone who sends the request directly, with only a phone number, gets a CONFIRMED booking without paying. The test `server refuses pay-at-venue bookings when the club has switched it off` documents this. It is marked `test.fail`, so the suite is green today and turns red the day the server starts refusing; then remove that one line.
+The club can switch **Pay at venue** off for the turf (it is off by default) and the booking page hides the button, but the server did not check the setting: anyone sending the request directly, with only a phone number, got a CONFIRMED booking without paying. The server now answers 403 with code `PAY_AT_VENUE_DISABLED` (turf only; the other services have no such setting). Covered by `server refuses pay-at-venue bookings when the club has switched it off` here and by a check in `backend/tests/integration.manual.ts`.
 
 ## Limits
 

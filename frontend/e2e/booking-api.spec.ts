@@ -108,12 +108,9 @@ test("wrong one-time codes are rejected", async ({ request }) => {
   expect((await request.get("/api/auth/me")).status()).toBeGreaterThanOrEqual(200);
 });
 
-// KNOWN GAP (found by these tests): the club can switch "Pay at venue" off in the turf settings, and the
-// booking page then hides the button, but the server still accepts such bookings from anyone with a phone
-// number. Marked test.fail so the suite stays green today and turns red the day the server starts refusing
-// them: then delete the test.fail line.
+// The club can switch "Pay at venue" off in the turf settings; the server must then refuse such bookings
+// even when the request is sent directly (the booking page only hides the button).
 test("server refuses pay-at-venue bookings when the club has switched it off", async ({ request }) => {
-  test.fail(true, "Server does not check turf_config.pay_at_venue_enabled yet");
   const { testPool } = await import("./db");
   const pool = testPool();
   try {
@@ -122,7 +119,8 @@ test("server refuses pay-at-venue bookings when the club has switched it off", a
     const res = await request.post("/api/bookings/initiate", {
       data: { service_slug: "turf", payment_method: "PAY_AT_VENUE", customer_name: "E2E Test Off", customer_phone: "9000000005", slots: [asPayload(slot)] },
     });
-    expect(res.status()).toBeGreaterThanOrEqual(400);
+    expect(res.status()).toBe(403);
+    expect(((await res.json()) as { code?: string }).code).toBe("PAY_AT_VENUE_DISABLED");
   } finally {
     await pool.query(`UPDATE turf_config SET pay_at_venue_enabled = TRUE`);
     await pool.end();
