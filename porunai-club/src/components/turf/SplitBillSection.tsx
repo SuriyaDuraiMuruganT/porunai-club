@@ -3,6 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Calculator, Check, Copy, MessageCircle, Wallet } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api";
 
 interface SplitBillSectionProps {
   syncedFee?: number | null;
@@ -47,7 +48,7 @@ export default function SplitBillSection({ syncedFee }: SplitBillSectionProps) {
   const [splitError, setSplitError] = useState<string | null>(null);
   const [paymentFeedback, setPaymentFeedback] = useState<string | null>(null);
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+  const apiBase = API_BASE_URL;
 
   React.useEffect(() => {
     if (syncedFee && syncedFee > 0) {

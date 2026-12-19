@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import { CheckCircle2, Eye, EyeOff, Save, Sparkles } from "lucide-react";
 import { CmsSectionItem } from "./AdminTypes";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function CmsStudioPanel({
   sections,
@@ -41,7 +41,7 @@ export default function CmsStudioPanel({
     onUpdateSections(updated);
 
     try {
-      await fetch(
+      await apiFetch(
         `${API_BASE}/api/cms/${target.page_key}/${target.section_key}/visibility`,
         {
           method: "PATCH",
@@ -74,7 +74,7 @@ export default function CmsStudioPanel({
     onUpdateSections(updated);
 
     try {
-      await fetch(
+      await apiFetch(
         `${API_BASE}/api/cms/${active.page_key}/${active.section_key}`,
         {
           method: "PUT",

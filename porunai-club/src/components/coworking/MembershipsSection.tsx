@@ -5,8 +5,8 @@ import { ArrowRight, CheckCircle2, Loader2, X } from "lucide-react";
 import EditorialHeading from "./EditorialHeading";
 import { MembershipsData, MembershipTier } from "./coworkingTypes";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface MembershipsSectionProps {
   data: MembershipsData | null;

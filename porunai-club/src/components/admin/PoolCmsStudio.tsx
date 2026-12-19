@@ -17,8 +17,8 @@ import {
   Video,
 } from "lucide-react";
 import { compressImageFile, formatBytes } from "@/lib/mediaCompress";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 type PoolCmsSectionId =
   | "hero"
@@ -320,7 +320,7 @@ export default function PoolCmsStudio() {
 
     if (API_BASE) {
       try {
-        const res = await fetch(`${API_BASE}/api/pool/cms/${activeSection}`, {
+        const res = await apiFetch(`${API_BASE}/api/pool/cms/${activeSection}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),

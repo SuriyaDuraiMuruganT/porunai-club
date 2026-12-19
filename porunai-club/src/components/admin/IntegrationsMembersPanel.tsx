@@ -13,8 +13,8 @@ import {
   Users,
 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface IntegrationSettings {
   sms_otp_enabled: boolean;
@@ -84,9 +84,9 @@ export default function IntegrationsMembersPanel() {
     setErrorMsg(null);
     try {
       const [intRes, usersRes, bookingsRes] = await Promise.all([
-        fetch(`${API_BASE}/api/admin/integrations`),
-        fetch(`${API_BASE}/api/admin/users`),
-        fetch(`${API_BASE}/api/admin/bookings`),
+        apiFetch(`${API_BASE}/api/admin/integrations`),
+        apiFetch(`${API_BASE}/api/admin/users`),
+        apiFetch(`${API_BASE}/api/admin/bookings`),
       ]);
 
       if (intRes.ok) {
@@ -133,7 +133,7 @@ export default function IntegrationsMembersPanel() {
     setSaveNotice(null);
     setErrorMsg(null);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/integrations`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/integrations`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(settings),

@@ -46,3 +46,9 @@ public/uploads/
 node_modules/
 .next/
 *.tsbuildinfo
+
+# AI tooling (local only)
+.agent/
+.agents/
+.impeccable/
+skills-lock.json

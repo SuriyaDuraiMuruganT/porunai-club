@@ -8,8 +8,8 @@ import MembershipSection from "@/components/home/MembershipSection";
 import FounderSection from "@/components/home/FounderSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import { GlobalHomeCmsBundle } from "@/types/homeCms";
+import { API_BASE_URL as API_BASE } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function HomePage() {
   const [bundle, setBundle] = useState<GlobalHomeCmsBundle>({});

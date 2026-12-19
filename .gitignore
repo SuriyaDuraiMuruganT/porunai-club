@@ -17,3 +17,9 @@ backend/src/**/*.js
 *.log
 .DS_Store
 Thumbs.db
+
+# AI tooling (local only)
+.agent/
+.agents/
+.impeccable/
+skills-lock.json

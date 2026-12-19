@@ -29,8 +29,8 @@ import {
 import CoworkingMediaPicker, { MediaAssetItem } from "./CoworkingMediaPicker";
 import FinanceGstPanel from "./FinanceGstPanel";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 type BanquetAdminModule =
   | "cms"
@@ -112,7 +112,7 @@ export default function BanquetCmsStudio() {
 
   const loadMedia = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/admin/banquet/media`, { cache: "no-store" });
+      const res = await apiFetch(`${API_BASE}/api/admin/banquet/media`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       setMediaLibrary(Array.isArray(data.items) ? data.items : []);
@@ -122,7 +122,7 @@ export default function BanquetCmsStudio() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/cms/banquet`, { cache: "no-store" });
+      const res = await apiFetch(`${API_BASE}/api/admin/cms/banquet`, { cache: "no-store" });
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       const d = data.draft || {};
@@ -150,7 +150,7 @@ export default function BanquetCmsStudio() {
 
   useEffect(() => {
     if (module !== "calendar") return;
-    fetch(`${API_BASE}/api/banquet/availability?month=${encodeURIComponent(availMonth)}`, {
+    apiFetch(`${API_BASE}/api/banquet/availability?month=${encodeURIComponent(availMonth)}`, {
       cache: "no-store",
     })
       .then((r) => (r.ok ? r.json() : null))
@@ -170,7 +170,7 @@ export default function BanquetCmsStudio() {
       const clean = { ...payload };
       delete clean.is_visible;
       delete clean.updated_at;
-      const res = await fetch(`${API_BASE}/api/admin/cms/banquet/draft/${sectionKey}`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/cms/banquet/draft/${sectionKey}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content_json: clean, is_visible: isVisible }),
@@ -188,7 +188,7 @@ export default function BanquetCmsStudio() {
   const publishDraft = async () => {
     setPublishing(true);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/cms/banquet/publish`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/cms/banquet/publish`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
@@ -205,7 +205,7 @@ export default function BanquetCmsStudio() {
 
   const resetDraft = async () => {
     if (!window.confirm("Discard unpublished banquet draft changes?")) return;
-    await fetch(`${API_BASE}/api/admin/cms/banquet/reset-draft`, { method: "POST" });
+    await apiFetch(`${API_BASE}/api/admin/cms/banquet/reset-draft`, { method: "POST" });
     await loadAll();
     showToast("Draft reset to published content.", "success");
   };
@@ -562,7 +562,7 @@ export default function BanquetCmsStudio() {
                   type="button"
                   onClick={async () => {
                     if (!newHallName.trim()) return;
-                    const res = await fetch(`${API_BASE}/api/admin/banquet/resources`, {
+                    const res = await apiFetch(`${API_BASE}/api/admin/banquet/resources`, {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ name: newHallName.trim(), capacity: newHallCap }),
@@ -633,7 +633,7 @@ export default function BanquetCmsStudio() {
                       <select
                         value={eq.status}
                         onChange={async (e) => {
-                          await fetch(`${API_BASE}/api/admin/banquet/enquiries/${eq.id}`, {
+                          await apiFetch(`${API_BASE}/api/admin/banquet/enquiries/${eq.id}`, {
                             method: "PATCH",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ status: e.target.value }),

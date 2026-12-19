@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +10,16 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Legacy URLs. Old links stored in the CMS database still resolve.
+  async redirects() {
+    return [
+      { source: "/cowork", destination: "/coworking", permanent: true },
+      { source: "/co-working", destination: "/coworking", permanent: true },
+      { source: "/swimming-pool", destination: "/pool", permanent: true },
+      { source: "/banquet-hall", destination: "/banquet", permanent: true },
+      { source: "/membership", destination: "/passes", permanent: true },
+    ];
   },
 };
 

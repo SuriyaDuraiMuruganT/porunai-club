@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
 import { Request, Response, Router } from "express";
 import { query } from "../db";
+import { requireSecret } from "../config";
 
 export const authRouter = Router();
 
-const OTP_SECRET = process.env.OTP_HMAC_SECRET || "porunai-dev-otp-secret";
-const JWT_SECRET = process.env.JWT_SECRET || OTP_SECRET;
+const OTP_SECRET = requireSecret("OTP_HMAC_SECRET", "porunai-dev-otp-secret");
+const JWT_SECRET = requireSecret("JWT_SECRET", OTP_SECRET);
 const SESSION_COOKIE_NAME = "porunai_session";
 
 function normalizeIndianMobile(raw: string): string | null {

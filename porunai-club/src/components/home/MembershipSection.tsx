@@ -239,7 +239,7 @@ function MetallicTierCard({ tier }: { tier: MembershipTierItem }) {
 
             <div className="px-4 pt-4 pb-4 flex justify-center relative z-30">
               <Link
-                href={tier.ctaHref || "/membership"}
+                href={tier.ctaHref || "/passes"}
                 onClick={() => showToast(`Selected ${tier.title}`, "success")}
                 style={{ background: style.buttonGradient }}
                 className={`relative w-4/5 rounded-full py-2 px-4 text-xs sm:text-[11px] font-black uppercase tracking-wider ${style.buttonText} shadow-[0_6px_16px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.85)] hover:brightness-105 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-1`}

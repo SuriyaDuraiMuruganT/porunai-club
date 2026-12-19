@@ -24,8 +24,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 const SERVICES = [
   { slug: "turf", label: "FIFA Turf & Cricket" },
@@ -198,7 +198,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
   const loadSlots = useCallback(async () => {
     setLoadingSlots(true);
     try {
-      const res = await fetch(`${API_BASE}/api/services/${serviceSlug}/slots?date=${selectedDate}`, {
+      const res = await apiFetch(`${API_BASE}/api/services/${serviceSlug}/slots?date=${selectedDate}`, {
         cache: "no-store",
       });
       if (res.ok) {
@@ -220,11 +220,11 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
   const loadAdminData = useCallback(async () => {
     try {
       const [bRes, logRes, intRes, cRes, sRes] = await Promise.all([
-        fetch(`${API_BASE}/api/admin/bookings`),
-        fetch(`${API_BASE}/api/admin/playspots/logs`),
-        fetch(`${API_BASE}/api/admin/integrations`),
-        fetch(`${API_BASE}/api/admin/coupons`),
-        fetch(`${API_BASE}/api/admin/schedules`),
+        apiFetch(`${API_BASE}/api/admin/bookings`),
+        apiFetch(`${API_BASE}/api/admin/playspots/logs`),
+        apiFetch(`${API_BASE}/api/admin/integrations`),
+        apiFetch(`${API_BASE}/api/admin/coupons`),
+        apiFetch(`${API_BASE}/api/admin/schedules`),
       ]);
       if (bRes.ok) {
         const bd = await bRes.json();
@@ -308,7 +308,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
         walkInMode === "PLAYSPOTS_MANUAL"
           ? `${API_BASE}/api/admin/playspots/manual-booking`
           : `${API_BASE}/api/admin/bookings/walk-in`;
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -360,7 +360,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
     setGateLoading(true);
     setGateCheckedResult(null);
     try {
-      const res = await fetch(`${API_BASE}/api/gate/lookup?q=${encodeURIComponent(gateQuery.trim())}`);
+      const res = await apiFetch(`${API_BASE}/api/gate/lookup?q=${encodeURIComponent(gateQuery.trim())}`);
       const data = await res.json();
       if (res.ok) {
         setGateMatches(Array.isArray(data.matches) ? data.matches : []);
@@ -380,7 +380,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
   const handleGateCheckIn = async (bookingId: string) => {
     setGateLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/gate/check-in`, {
+      const res = await apiFetch(`${API_BASE}/api/gate/check-in`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ booking_id: bookingId, staff_name: staffName }),
@@ -407,7 +407,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
     setBlockingId(slot.id);
     try {
       const isBlocked = slot.status === "BLOCKED_ADMIN";
-      const res = await fetch(
+      const res = await apiFetch(
         `${API_BASE}/api/admin/slots/${isBlocked ? "unblock" : "block"}`,
         {
           method: "POST",
@@ -444,7 +444,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
 
   const handleCancelAdminBooking = async (booking: AdminBooking) => {
     try {
-      const res = await fetch(`${API_BASE}/api/bookings/${booking.id}/cancel`, {
+      const res = await apiFetch(`${API_BASE}/api/bookings/${booking.id}/cancel`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reason: `Cancelled by ${staffName}`, is_admin: true }),
@@ -466,7 +466,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
 
   const handleSavePlaySpotsSettings = async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/admin/integrations`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/integrations`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(playspotsSettings),
@@ -483,7 +483,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
 
   const handleResolveSyncLog = async (logId: string) => {
     try {
-      const res = await fetch(`${API_BASE}/api/admin/playspots/logs/${logId}/resolve`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/playspots/logs/${logId}/resolve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ resolved_by: staffName }),
@@ -499,7 +499,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
 
   const handleSaveSchedule = async (sched: ScheduleItem) => {
     try {
-      const res = await fetch(`${API_BASE}/api/admin/schedules/${sched.service_slug}`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/schedules/${sched.service_slug}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(sched),
@@ -517,7 +517,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
     e.preventDefault();
     if (!newCoupon.code.trim()) return;
     try {
-      const res = await fetch(`${API_BASE}/api/admin/coupons`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/coupons`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newCoupon),
@@ -533,7 +533,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
   };
 
   const handleDeleteCoupon = async (id: string) => {
-    await fetch(`${API_BASE}/api/admin/coupons/${id}`, { method: "DELETE" });
+    await apiFetch(`${API_BASE}/api/admin/coupons/${id}`, { method: "DELETE" });
     await loadAdminData();
   };
 

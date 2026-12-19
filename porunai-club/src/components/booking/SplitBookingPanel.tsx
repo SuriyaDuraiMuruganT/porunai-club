@@ -15,6 +15,7 @@ import {
 import { useTray, TrayItem } from "./TrayContext";
 import { useAuth } from "@/components/auth/AuthContext";
 import BookingCheckoutModal, { CheckoutBookingDraft } from "./BookingCheckoutModal";
+import { API_BASE_URL } from "@/lib/api";
 
 export interface BookingOption {
   id: string;
@@ -200,7 +201,7 @@ export default function SplitBookingPanel({
         ? "pool"
         : "turf";
 
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    const apiBase = API_BASE_URL;
     let matchedSlots: CheckoutBookingDraft["slots"] | undefined;
     try {
       const res = await fetch(`${apiBase}/api/services/${mappedService}/slots?date=${startDate}`, {

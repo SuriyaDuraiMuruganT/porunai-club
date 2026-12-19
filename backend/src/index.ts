@@ -11,6 +11,10 @@ import { homeCmsRouter } from "./routes/homeCms";
 import { turfAdminRouter } from "./routes/turfAdmin";
 import { coworkingCmsRouter } from "./routes/coworkingCms";
 import { banquetCmsRouter } from "./routes/banquetCms";
+import { requireStaff } from "./middleware/staffAuth";
+import { signStaffToken } from "./middleware/staffAuth";
+import { hashPassword, verifyPassword } from "./services/passwords";
+import { ensureBootstrapAdmin } from "./services/bootstrapAdmin";
 
 const envFile = process.env.APP_ENV === "test" ? ".env.test" : ".env";
 dotenv.config({ path: path.resolve(process.cwd(), envFile) });
@@ -36,26 +40,43 @@ app.use(
   "/uploads",
   express.static(path.resolve(process.cwd(), "../porunai-club/public/uploads"))
 );
+// ---- Access control: everything under /api/admin, plus every staff-only or write route, needs a staff sign-in.
+app.use("/api/admin", requireStaff);
+app.get("/api/staff", requireStaff);
+app.post("/api/staff", requireStaff);
+app.get("/api/staff/me", requireStaff);
+app.get("/api/finance", requireStaff);
+app.get("/api/bookings", requireStaff);
+app.put("/api/cms/:pageKey/:sectionKey", requireStaff);
+app.patch("/api/cms/:pageKey/:sectionKey/visibility", requireStaff);
+app.put("/api/facilities/:id", requireStaff);
+app.put("/api/pool/cms/:sectionKey", requireStaff);
+app.post("/api/pool/academy-blocks", requireStaff);
+app.put("/api/pool/pricing", requireStaff);
+app.get("/api/pool/bookings", requireStaff);
+app.post("/api/pool/bookings/:token/verify-qr", requireStaff);
+app.get("/api/pool/members", requireStaff);
+app.get("/api/pool/ledger", requireStaff);
+app.post("/api/pool/ledger", requireStaff);
+app.get("/api/gate/lookup", requireStaff);
+app.post("/api/gate/check-in", requireStaff);
+app.post("/api/qr/verify", requireStaff);
+// The public turf endpoints accept ?admin=1 for draft previews; only honour it for signed-in staff.
+app.use("/api/turf", (req, res, next) => {
+  const flag = String(req.query.admin ?? "");
+  if (flag === "1" || flag === "true") return requireStaff(req, res, next);
+  next();
+});
+
 app.use("/api/auth", authRouter);
 app.use("/api", homeCmsRouter);
 app.use("/api", bookingEngineRouter);
 app.use("/api", turfAdminRouter);
 app.use("/api", coworkingCmsRouter);
 app.use("/api", banquetCmsRouter);
-void initDatabase().catch((err) => console.error("initDatabase error:", err));
-
-function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${derived}`;
-}
-
-function verifyPassword(password: string, stored: string): boolean {
-  const [salt, key] = stored.split(":");
-  if (!salt || !key) return false;
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return crypto.timingSafeEqual(Buffer.from(key, "hex"), Buffer.from(derived, "hex"));
-}
+void initDatabase()
+  .then(() => ensureBootstrapAdmin())
+  .catch((err) => console.error("initDatabase error:", err));
 
 app.get("/api/health", async (_req, res) => {
   try {
@@ -230,6 +251,29 @@ app.post("/api/staff", async (req, res) => {
   }
 });
 
+app.get("/api/staff/me", async (req, res) => {
+  try {
+    const id = Number(req.staff?.id);
+    if (!Number.isFinite(id)) {
+      // Signed in with the admin key rather than a staff account.
+      res.json({ user: { id: 0, staff_code: "ADMIN-KEY", full_name: "Admin Key", username: "admin-key", role: "Super Admin", status: "Active", permissions_json: {} } });
+      return;
+    }
+    const { rows } = await query(
+      `SELECT id, staff_code, full_name, username, role, status, permissions_json FROM staff_users WHERE id = $1`,
+      [id]
+    );
+    if (!rows[0] || rows[0].status !== "Active") {
+      res.status(401).json({ error: "Account not available" });
+      return;
+    }
+    res.json({ user: rows[0] });
+  } catch (err) {
+    console.error("GET /api/staff/me failed:", err);
+    res.status(500).json({ error: "Failed to load profile" });
+  }
+});
+
 app.post("/api/staff/login", async (req, res) => {
   try {
     const { identifier, password } = req.body ?? {};
@@ -246,7 +290,12 @@ app.post("/api/staff/login", async (req, res) => {
       res.status(401).json({ error: "Invalid credentials" });
       return;
     }
+    if (user.status !== "Active") {
+      res.status(403).json({ error: "This account is suspended" });
+      return;
+    }
     res.json({
+      token: signStaffToken({ id: user.id, role: user.role, full_name: user.full_name }),
       user: {
         id: user.id,
         staff_code: user.staff_code,

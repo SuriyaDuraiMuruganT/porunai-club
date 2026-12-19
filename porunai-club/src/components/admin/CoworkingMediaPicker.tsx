@@ -3,8 +3,8 @@
 import React, { useRef, useState } from "react";
 import { Image as ImageIcon, Loader2, Trash2, Upload, Video, X } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export interface MediaAssetItem {
   name: string;
@@ -60,7 +60,7 @@ export default function CoworkingMediaPicker({
         reader.readAsDataURL(file);
       });
 
-      const res = await fetch(`${API_BASE}/api/admin/upload`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/upload`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -25,8 +25,8 @@ import TurfSettingsModePanel from "./turf/TurfSettingsModePanel";
 import TurfPricingOffersPanel from "./turf/TurfPricingOffersPanel";
 import TurfCalendarSuitePanel from "./turf/TurfCalendarSuitePanel";
 import TurfOpsDeskPanel, { OpsDeskTab } from "./turf/TurfOpsDeskPanel";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export type TurfAdminSection =
   | "dashboard"
@@ -105,9 +105,9 @@ export default function TurfManagementStudio({
     setLoading(true);
     try {
       const [cfgRes, calRes, repRes] = await Promise.all([
-        fetch(`${API_BASE}/api/admin/turf/config`),
-        fetch(`${API_BASE}/api/admin/turf/calendar?month=${getTodayIstMonth()}`),
-        fetch(`${API_BASE}/api/admin/turf/reports`),
+        apiFetch(`${API_BASE}/api/admin/turf/config`),
+        apiFetch(`${API_BASE}/api/admin/turf/calendar?month=${getTodayIstMonth()}`),
+        apiFetch(`${API_BASE}/api/admin/turf/reports`),
       ]);
       const cfgData = await cfgRes.json();
       if (cfgRes.ok && cfgData.published && cfgData.draft) {
@@ -147,7 +147,7 @@ export default function TurfManagementStudio({
   const handleSavePricingAndPublish = async () => {
     if (!draft) return;
     try {
-      const draftRes = await fetch(`${API_BASE}/api/admin/turf/config/draft`, {
+      const draftRes = await apiFetch(`${API_BASE}/api/admin/turf/config/draft`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(draft),
@@ -156,7 +156,7 @@ export default function TurfManagementStudio({
         const err = await draftRes.json().catch(() => ({}));
         throw new Error(err.error || "Failed to save draft pricing.");
       }
-      const pubRes = await fetch(`${API_BASE}/api/admin/turf/config/publish`, {
+      const pubRes = await apiFetch(`${API_BASE}/api/admin/turf/config/publish`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -179,7 +179,7 @@ export default function TurfManagementStudio({
   const handleSaveSport = async (sport: TurfSportItem) => {
     setSavingSport(sport.slug);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/turf/sports/${sport.slug}`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/turf/sports/${sport.slug}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(sport),
@@ -204,7 +204,7 @@ export default function TurfManagementStudio({
         reader.onerror = () => reject(new Error("File read failed"));
         reader.readAsDataURL(file);
       });
-      const upRes = await fetch(`${API_BASE}/api/admin/upload`, {
+      const upRes = await apiFetch(`${API_BASE}/api/admin/upload`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ filename: file.name, dataBase64 }),
@@ -216,7 +216,7 @@ export default function TurfManagementStudio({
       setSports((prev) =>
         prev.map((s) => (s.slug === slug ? { ...s, image_url: fullUrl } : s))
       );
-      await fetch(`${API_BASE}/api/admin/turf/media`, {
+      await apiFetch(`${API_BASE}/api/admin/turf/media`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

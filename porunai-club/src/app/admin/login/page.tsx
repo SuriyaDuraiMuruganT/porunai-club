@@ -1,33 +1,55 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+import {
+  API_BASE_URL,
+  StaffProfile,
+  getStaffSession,
+  setStaffSession,
+} from "@/lib/api";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (getStaffSession()) router.replace("/admin");
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setBusy(true);
     try {
-      const res = await fetch(`${API_BASE}/api/staff/login`, {
+      const res = await fetch(`${API_BASE_URL}/api/staff/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier, password }),
       });
-      if (!res.ok) {
-        setError("Invalid Username / Staff ID or Password");
+      const data = (await res.json().catch(() => ({}))) as {
+        token?: string;
+        user?: StaffProfile;
+        error?: string;
+      };
+      if (!res.ok || !data.token || !data.user) {
+        setError(
+          res.status === 401
+            ? "Invalid Username / Staff ID or Password"
+            : data.error || "Sign-in failed. Please try again."
+        );
         return;
       }
+      setStaffSession({ token: data.token, user: data.user });
       router.push("/admin");
     } catch {
-      router.push("/admin");
+      setError("Cannot reach the server. Check that the backend is running.");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -52,7 +74,10 @@ export default function AdminLoginPage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-xs text-red-300">
+          <div
+            role="alert"
+            className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-xs text-red-300"
+          >
             {error}
           </div>
         )}
@@ -61,6 +86,7 @@ export default function AdminLoginPage() {
           <input
             type="text"
             required
+            autoComplete="username"
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
             placeholder="Username or Staff ID (e.g. PSC-STF-014)"
@@ -69,6 +95,7 @@ export default function AdminLoginPage() {
           <input
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
@@ -78,9 +105,10 @@ export default function AdminLoginPage() {
 
         <button
           type="submit"
-          className="w-full rounded-full bg-[#F5C724] hover:bg-[#ffd644] py-3 text-xs font-bold text-[#081116] transition cursor-pointer"
+          disabled={busy}
+          className="w-full rounded-full bg-[#F5C724] hover:bg-[#ffd644] disabled:opacity-60 py-3 text-xs font-bold text-[#081116] transition cursor-pointer"
         >
-          Sign In to Command Studio
+          {busy ? "Signing in…" : "Sign In to Command Studio"}
         </button>
       </form>
     </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -34,6 +34,7 @@ import IntegrationsMembersPanel from "./IntegrationsMembersPanel";
 import HomePageSettingsPanel from "./HomePageSettingsPanel";
 import UnifiedDeskPanel from "./UnifiedDeskPanel";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL, apiFetch } from "@/lib/api";
 import {
   AdminModuleId,
   CmsSectionItem,
@@ -41,70 +42,42 @@ import {
   StaffUser,
 } from "./AdminTypes";
 
-const INITIAL_STAFF: StaffUser[] = [
-  {
-    id: 1,
-    staff_code: "PSC-ADM-001",
-    full_name: "Selva (Super Admin)",
-    username: "selva.admin",
-    role: "Super Admin",
-    status: "Active",
-    permissions_json: {
-      overview: true,
-      activity: true,
-      cms: true,
-      turf: true,
-      pool: true,
-      cowork: true,
-      banquet: true,
-      cafe: true,
-      passes: true,
-      finance: true,
-      staff: true,
-    },
-  },
-  {
-    id: 2,
-    staff_code: "PSC-STF-008",
-    full_name: "Karthik Turf Lead",
-    username: "karthik.turf",
-    role: "Turf Operator",
-    status: "Active",
-    permissions_json: {
-      overview: true,
-      activity: true,
-      turf: true,
-    },
-  },
-  {
-    id: 3,
-    staff_code: "PSC-STF-011",
-    full_name: "Priya Cafe KDS",
-    username: "priya.kds",
-    role: "Cafe KDS Staff",
-    status: "Active",
-    permissions_json: {
-      overview: true,
-      cafe: true,
-    },
-  },
-];
-
 const KDS_ORDERS = [
   { id: "KDS-104", table: "Team Booth #2", items: "4× Recovery Bowls, 4× Filter Coffee", status: "Preparing" },
   { id: "KDS-105", table: "Turf Deck #1", items: "2× Hydration Pitchers, 6× Sliders", status: "Queued" },
   { id: "KDS-106", table: "Co-Work Pod A", items: "3× Cold Brew, 2× Protein Wraps", status: "Ready" },
 ];
 
-export default function AdminCommandStudio() {
+export default function AdminCommandStudio({
+  sessionUser,
+  onSignOut,
+}: {
+  sessionUser: StaffUser;
+  onSignOut: () => void;
+}) {
   const { showToast } = useToast();
   const [activeModule, setActiveModule] = useState<AdminModuleId>("overview");
   const [searchQuery, setSearchQuery] = useState("");
   const [highContrast, setHighContrast] = useState(false);
   const [cmsSections, setCmsSections] =
     useState<CmsSectionItem[]>(INITIAL_CMS_SECTIONS);
-  const [staffList, setStaffList] = useState<StaffUser[]>(INITIAL_STAFF);
-  const [currentUser, setCurrentUser] = useState<StaffUser>(INITIAL_STAFF[0]);
+  const [staffList, setStaffList] = useState<StaffUser[]>([]);
+  const currentUser = sessionUser;
+
+  const loadStaff = useCallback(async () => {
+    try {
+      const res = await apiFetch(`${API_BASE_URL}/api/staff`);
+      if (!res.ok) return;
+      const data = (await res.json()) as { staff?: StaffUser[] };
+      setStaffList(data.staff ?? []);
+    } catch {
+      /* the staff panel shows an empty list if the backend is unreachable */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (currentUser.role === "Super Admin") void loadStaff();
+  }, [currentUser.role, loadStaff]);
 
   const [facilityVisibility, setFacilityVisibility] = useState<
     Record<string, boolean>
@@ -161,7 +134,7 @@ export default function AdminCommandStudio() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="rounded-full border border-[#F5C724]/50 bg-[#F5C724]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#F5C724]">
-                    SUPER ADMIN
+                    {currentUser.role}
                   </span>
                   <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B5C7BF]">
                     Porunai Crystal &amp; Gold Studio
@@ -237,6 +210,13 @@ export default function AdminCommandStudio() {
                 <span>View Live Turf Page</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </Link>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="inline-flex items-center gap-1.5 rounded-full border border-red-400/40 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-200 hover:border-red-300 cursor-pointer"
+              >
+                <span>Sign out</span>
+              </button>
             </div>
           </div>
 
@@ -476,14 +456,7 @@ export default function AdminCommandStudio() {
               {activeModule === "integrations" && <IntegrationsMembersPanel />}
 
               {activeModule === "staff" && (
-                <StaffRbacPanel
-                  staffList={staffList}
-                  onAddStaff={(u) => setStaffList((prev) => [u, ...prev])}
-                  onImpersonate={(u) => {
-                    setCurrentUser(u);
-                    setActiveModule("overview");
-                  }}
-                />
+                <StaffRbacPanel staffList={staffList} onChanged={loadStaff} />
               )}
             </motion.div>
           </AnimatePresence>

@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import { TurfConfigData } from "@/components/turf/turfData";
 import { useToast } from "@/components/ui/ToastContext";
+import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface TurfSettingsModePanelProps {
   published: TurfConfigData;
@@ -99,7 +99,7 @@ export default function TurfSettingsModePanel({
     }
     setSavingDraft(true);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/turf/config/draft`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/turf/config/draft`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(draft),
@@ -125,7 +125,7 @@ export default function TurfSettingsModePanel({
     setPublishing(true);
     setSaveError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/turf/config/publish`, {
+      const res = await apiFetch(`${API_BASE}/api/admin/turf/config/publish`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -150,7 +150,7 @@ export default function TurfSettingsModePanel({
 
   const handleResetUnsaved = async () => {
     try {
-      await fetch(`${API_BASE}/api/admin/turf/config/reset-draft`, { method: "POST" });
+      await apiFetch(`${API_BASE}/api/admin/turf/config/reset-draft`, { method: "POST" });
       await onRefresh();
       setSaveError(null);
       showToast("Unsaved draft changes reset to published settings.", "info");
