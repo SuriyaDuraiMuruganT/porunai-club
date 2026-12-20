@@ -528,6 +528,50 @@ authRouter.post("/login", async (req, res) => {
   }
 });
 
+// Google sign-in: the browser sends the ID token Google gave it; Google itself checks the signature and expiry.
+// Matched by Google's account id only, never by email, so a typed-in email can't hand over someone else's account.
+authRouter.post("/google", async (req, res) => {
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      res.status(503).json({ error: "Google sign-in is not set up yet." });
+      return;
+    }
+    const credential = String(req.body?.credential || "");
+    if (!credential) {
+      res.status(400).json({ error: "Missing Google sign-in token." });
+      return;
+    }
+    const g = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    const info = (await g.json().catch(() => ({}))) as {
+      aud?: string; sub?: string; email?: string; email_verified?: string | boolean; name?: string;
+    };
+    if (!g.ok || info.aud !== clientId || !info.sub) {
+      res.status(401).json({ error: "Google sign-in could not be verified." });
+      return;
+    }
+
+    const { rows: found } = await query(`SELECT ${USER_COLUMNS} FROM users WHERE google_sub = $1 LIMIT 1`, [info.sub]);
+    let user = found[0];
+    if (!user) {
+      const email = String(info.email_verified) === "true" && info.email ? info.email.slice(0, 160) : null;
+      const name = (info.name || "").trim().slice(0, 140) || "Porunai Member";
+      const { rows } = await query(
+        `INSERT INTO users (full_name, email, google_sub, is_profile_complete, is_verified)
+         VALUES ($1, $2, $3, FALSE, FALSE)
+         RETURNING ${USER_COLUMNS}`,
+        [name, email, info.sub]
+      );
+      user = rows[0];
+    }
+    const token = issueSession(res, user as { id: string; phone: string | null; whatsapp_phone: string | null });
+    res.json({ ok: true, isNewUser: !user.is_profile_complete || !user.club_handle, user, token });
+  } catch (err) {
+    console.error("POST /api/auth/google failed:", err);
+    res.status(500).json({ error: "Google sign-in failed." });
+  }
+});
+
 // Backwards-compatible WhatsApp endpoints
 authRouter.post("/whatsapp/send-otp", async (req, res) => {
   try {

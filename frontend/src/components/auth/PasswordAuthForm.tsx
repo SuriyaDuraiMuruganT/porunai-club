@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Check, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
 import type { AuthUser } from "./AuthContext";
+import GoogleSignInButton from "./GoogleSignInButton";
 
 export interface PasswordAuthResult {
   user: AuthUser;
@@ -259,6 +260,8 @@ export default function PasswordAuthForm({ onDone }: { onDone: (r: PasswordAuthR
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "login" ? "Log in" : "Create account"}
       </button>
+
+      <GoogleSignInButton onDone={onDone} />
 
       {mode === "login" && (
         <p className="text-center text-xs text-[#d4e0da]">
