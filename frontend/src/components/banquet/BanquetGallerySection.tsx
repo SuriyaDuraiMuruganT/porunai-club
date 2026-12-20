@@ -305,7 +305,7 @@ export default function BanquetGallerySection({
             if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
             touchStartX.current = null;
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B14]/95 backdrop-blur-xl p-4 sm:p-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B14]/95 p-4 sm:p-8"
         >
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-5xl space-y-4">
             <div className="flex items-center justify-between">

@@ -235,7 +235,7 @@ export default function WorkspaceSpecsSection({
         {/* LEFT STICKY COLUMN: Compact Heading + Single Dynamic 16:10 Image + Counter & Progress + CTA */}
         <div
           ref={stickyHeaderRef}
-          className="lg:col-span-5 sticky top-16 lg:top-20 z-20 bg-[#0B1B14]/95 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none pb-3 lg:pb-0 space-y-2.5 sm:space-y-4"
+          className="lg:col-span-5 sticky top-16 lg:top-20 z-20 bg-[#0B1B14]/95 lg:bg-transparent lg: pb-3 lg:pb-0 space-y-2.5 sm:space-y-4"
         >
           <EditorialHeading
             prefix={data.heading || "Built for Deep Focus"}
@@ -325,7 +325,7 @@ export default function WorkspaceSpecsSection({
                 style={{
                   top: `calc(var(--spec-stack-base, ${mobileStackTop}px) + ${Math.min(idx, 7) * 8}px)`,
                 }}
-                className={`sticky lg:[--spec-stack-base:5.5rem] rounded-2xl border p-5 sm:p-7 backdrop-blur-xl transition-colors duration-300 shadow-[0_-12px_36px_rgba(7,19,14,0.58)] ${
+                className={`sticky lg:[--spec-stack-base:5.5rem] rounded-2xl border p-5 sm:p-7 transition-colors duration-300 shadow-[0_-12px_36px_rgba(7,19,14,0.58)] ${
                   isActive
                     ? "border-[#F5C724]/80 bg-[#122B21]"
                     : "border-white/12 bg-[#122B21]/92 hover:border-[#F5C724]/45"

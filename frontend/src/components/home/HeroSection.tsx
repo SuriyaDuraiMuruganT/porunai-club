@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { HeroCmsData } from "@/types/homeCms";
 import { handleImageError } from "@/lib/imageFallback";
+import AutoVideo from "@/components/ui/AutoVideo";
 
 export default function HeroSection({
   data,
@@ -60,10 +61,16 @@ export default function HeroSection({
     positionCards(angleRef.current);
     if (prefersReduced) return;
 
+    // Skip the per-frame work while the hero is scrolled out of view.
+    let visible = true;
+    const host = cardRefs.current[0]?.parentElement ?? null;
+    const io = host ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; }) : null;
+    if (host) io?.observe(host);
+
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
-      if (!pausedRef.current) {
+      if (visible && !pausedRef.current) {
         angleRef.current += (dt * Math.PI * 2) / durationSec;
         positionCards(angleRef.current);
       }
@@ -71,7 +78,10 @@ export default function HeroSection({
     };
 
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      io?.disconnect();
+    };
   }, [cards.length, durationSec]);
 
   if (loading || !data) {
@@ -97,17 +107,14 @@ export default function HeroSection({
     <section className="relative min-h-[94vh] w-full overflow-hidden bg-gradient-to-b from-[#081116] via-[#0b1b14] to-[#122B21] flex items-center pt-32 pb-20 sm:pt-36 sm:pb-28">
       {/* Full-Bleed Background Video (Zero opacity overlay / zero greenish veil / zero glow) */}
       {data.videoUrl && (
-        <video
+        <AutoVideo
           key={data.videoUrl}
-          autoPlay
-          muted
+          src={data.videoUrl}
           loop
-          playsInline
+          preload="auto"
           poster={data.posterUrl || undefined}
           className="absolute inset-0 h-full w-full object-cover opacity-100"
-        >
-          <source src={data.videoUrl} />
-        </video>
+        />
       )}
 
       <div className="relative z-10 mx-auto max-w-7xl w-full px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10 items-center">
@@ -141,7 +148,7 @@ export default function HeroSection({
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
               <Link
                 href={data.aboutHref || "/about"}
-                className="inline-flex items-center gap-2 rounded-full border border-[#F5C724]/55 bg-[#081116]/75 hover:bg-[#122B21] px-7 py-3.5 text-sm font-bold text-[#F7F4EB] backdrop-blur-md transition"
+                className="inline-flex items-center gap-2 rounded-full border border-[#F5C724]/55 bg-[#081116]/75 hover:bg-[#122B21] px-7 py-3.5 text-sm font-bold text-[#F7F4EB] transition"
               >
                 <span>{data.aboutLabel || "About Us"}</span>
                 <ArrowRight className="h-4 w-4 text-[#F5C724]" />
@@ -206,7 +213,7 @@ export default function HeroSection({
                   className="h-44 sm:h-56 w-auto object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.75)]"
                 />
               ) : (
-                <div className="h-36 w-36 sm:h-44 sm:w-44 rounded-full border border-[#F5C724]/45 bg-[#081116]/85 backdrop-blur-md flex items-center justify-center shadow-2xl">
+                <div className="h-36 w-36 sm:h-44 sm:w-44 rounded-full border border-[#F5C724]/45 bg-[#081116]/85 flex items-center justify-center shadow-2xl">
                   <span className="text-4xl font-black text-[#F5C724]">P</span>
                 </div>
               )}

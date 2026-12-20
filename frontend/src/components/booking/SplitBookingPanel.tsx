@@ -316,7 +316,7 @@ export default function SplitBookingPanel({
           {/* Left / Main Panel */}
           <form
             onSubmit={handleConfirm}
-            className={`lg:col-span-7 xl:col-span-8 space-y-6 rounded-3xl border border-[#F5C724]/20 ${formSurface} p-5 sm:p-7 shadow-2xl backdrop-blur-xl`}
+            className={`lg:col-span-7 xl:col-span-8 space-y-6 rounded-3xl border border-[#F5C724]/20 ${formSurface} p-5 sm:p-7 shadow-2xl`}
           >
             {/* Date Controls Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
@@ -668,7 +668,7 @@ export default function SplitBookingPanel({
           </form>
 
           {/* Right Sticky Summary Card */}
-          <aside className={`lg:col-span-5 xl:col-span-4 lg:sticky lg:top-28 rounded-3xl border border-[#F5C724]/30 ${summaryAsideSurface} p-6 shadow-2xl backdrop-blur-xl space-y-5`}>
+          <aside className={`lg:col-span-5 xl:col-span-4 lg:sticky lg:top-28 rounded-3xl border border-[#F5C724]/30 ${summaryAsideSurface} p-6 shadow-2xl space-y-5`}>
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-widest text-[#F5C724]">

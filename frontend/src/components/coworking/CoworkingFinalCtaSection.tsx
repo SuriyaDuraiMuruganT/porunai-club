@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import AutoVideo from "@/components/ui/AutoVideo";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Clock, Loader2, MapPin, MessageCircle, Phone, X } from "lucide-react";
@@ -102,13 +103,10 @@ export default function CoworkingFinalCtaSection({ data }: CoworkingFinalCtaSect
       {/* Background Architectural Image / Video with Slow Scroll Scale */}
       <div ref={bgRef} className="pointer-events-none absolute inset-0 will-change-transform">
         {data.videoUrl ? (
-          <video
+          <AutoVideo
             src={data.videoUrl}
             poster={data.posterUrl || data.backgroundImageUrl || "/coworking/1-exterior.png"}
-            autoPlay
-            muted
             loop
-            playsInline
             className="h-full w-full object-cover"
           />
         ) : (
@@ -201,7 +199,7 @@ export default function CoworkingFinalCtaSection({ data }: CoworkingFinalCtaSect
           aria-modal="true"
           aria-label="Schedule a Workspace Visit"
           onClick={() => setVisitOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B14]/85 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B14]/85 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}

@@ -496,7 +496,7 @@ export default function BookingCheckoutModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#05100C]/80 backdrop-blur-md p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#05100C]/80 p-4 overflow-y-auto"
     >
       <div className="relative w-full max-w-lg rounded-[26px] border border-[#FED93C]/35 bg-gradient-to-b from-[#142D27] to-[#0B1F19] p-6 sm:p-7 text-white shadow-2xl my-8">
         <button

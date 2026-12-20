@@ -146,7 +146,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
               onMouseLeave={() => setHoveredNav(null)}
               className={`relative z-10 hidden lg:flex items-center gap-1 rounded-full p-1.5 text-xs font-medium transition-colors duration-300 ${
                 isMergedHeroTop
-                  ? "bg-[#081116]/45 backdrop-blur-md border border-white/15"
+                  ? "bg-[#081116]/85 border border-white/15"
                   : "bg-[#122B21]/65 border border-[#F5C724]/25"
               }`}
             >
@@ -239,7 +239,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                 <button
                   type="button"
                   onClick={() => openAuthModal({ ctaLabel: "Continue" })}
-                  className="inline-flex items-center justify-center rounded-full border border-[#F5C724]/60 bg-[#081116]/65 hover:bg-[#122B21] hover:border-[#F5C724] px-4 sm:px-5 py-2.5 text-xs font-bold text-[#F5C724] backdrop-blur-md transition cursor-pointer"
+                  className="inline-flex items-center justify-center rounded-full border border-[#F5C724]/60 bg-[#081116]/65 hover:bg-[#122B21] hover:border-[#F5C724] px-4 sm:px-5 py-2.5 text-xs font-bold text-[#F5C724] transition cursor-pointer"
                 >
                   Login
                 </button>
@@ -284,7 +284,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                 exit={{ opacity: 0, y: -8, scale: 0.96 }}
                 transition={{ duration: 0.16, ease: "easeOut" }}
                 style={{ transformOrigin: "top center" }}
-                className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-[calc(100%+10px)] z-50 w-[340px] rounded-3xl border border-[#F5C724]/35 bg-[#081116]/95 p-2.5 shadow-[0_24px_70px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
+                className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-[calc(100%+10px)] z-50 w-[340px] rounded-3xl border border-[#F5C724]/35 bg-[#081116]/95 p-2.5 shadow-[0_24px_70px_rgba(0,0,0,0.8)]"
               >
                 <div className="space-y-1">
                   {FACILITY_ITEMS.map((item) => {
@@ -322,7 +322,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                 exit={{ opacity: 0, y: -6, scale: 0.96 }}
                 transition={{ duration: 0.16, ease: "easeOut" }}
                 style={{ transformOrigin: "top right" }}
-                className="absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-2xl border border-[#F5C724]/35 bg-[#081116]/95 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
+                className="absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-2xl border border-[#F5C724]/35 bg-[#081116]/95 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
               >
                 <div className="px-3 py-2.5 border-b border-white/10">
                   <div className="text-xs font-bold text-white truncate">{user.full_name}</div>
@@ -362,7 +362,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden mx-auto mt-2 max-w-7xl rounded-3xl border border-[#F5C724]/30 bg-[#081116]/95 p-4 backdrop-blur-xl shadow-2xl space-y-2.5">
+          <div className="lg:hidden mx-auto mt-2 max-w-7xl rounded-3xl border border-[#F5C724]/30 bg-[#081116]/95 p-4 shadow-2xl space-y-2.5">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
@@ -478,7 +478,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setLogoutConfirmOpen(false);
             }}
@@ -488,7 +488,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 8 }}
               transition={{ type: "spring", stiffness: 380, damping: 28 }}
-              className="w-full max-w-sm rounded-[24px] border border-[#F5C724]/35 bg-gradient-to-b from-[#122B21]/95 to-[#081116]/98 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.8)] backdrop-blur-2xl space-y-5"
+              className="w-full max-w-sm rounded-[24px] border border-[#F5C724]/35 bg-gradient-to-b from-[#122B21]/95 to-[#081116]/98 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.8)] space-y-5"
             >
               <div className="mx-auto h-12 w-12 rounded-full border border-[#F5C724]/35 bg-[#F5C724]/10 flex items-center justify-center text-[#F5C724]">
                 <LogOut className="h-5 w-5" />

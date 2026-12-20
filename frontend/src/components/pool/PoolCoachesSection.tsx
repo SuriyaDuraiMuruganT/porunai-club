@@ -141,7 +141,7 @@ export default function PoolCoachesSection() {
               setSelectedCoach(null);
               triggerRef.current?.focus();
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 10 }}

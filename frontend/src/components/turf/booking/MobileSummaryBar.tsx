@@ -22,7 +22,7 @@ export default function MobileSummaryBar({ c }: { c: BookingFlow }) {
     grandTotalInr,
   } = c;
   return (
-    <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#FED93C]/30 bg-[#0B1F19]/95 backdrop-blur-xl px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgba(0,0,0,0.65)]">
+    <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#FED93C]/30 bg-[#0B1F19]/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgba(0,0,0,0.65)]">
       {mobileSummaryExpanded && (
         <div className="mb-3 pb-3 border-b border-white/10 space-y-1.5 text-xs">
           <div className="flex justify-between">

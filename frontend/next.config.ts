@@ -23,9 +23,24 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Browsers that accept WebP get the .webp copy (scripts/make-webp.mjs) at the original png/jpg URL.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: `/:file((?:banquet|coworking|images|media)/.+)\\.:ext(png|jpe?g|PNG|JPE?G)`,
+          has: [{ type: "header", key: "accept", value: ".*image/webp.*" }],
+          destination: "/:file.webp",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   // Uploaded files must never run scripts on our domain, even if opened directly.
   async headers() {
     return [
+      { source: "/:dir(banquet|coworking|images|media)/:path*", headers: [{ key: "Vary", value: "Accept" }] },
       {
         // Basic hardening for every page.
         source: "/(.*)",

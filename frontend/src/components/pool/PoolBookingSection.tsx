@@ -817,7 +817,7 @@ export default function PoolBookingSection({
       </div>
 
       {/* Mobile Sticky Summary Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-[#0D211C]/95 backdrop-blur-md px-4 py-3">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-[#0D211C]/95 px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"

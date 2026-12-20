@@ -18,7 +18,7 @@ export default function TrayDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex justify-end bg-black/65 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[70] flex justify-end bg-black/65">
       <div className="relative flex h-full w-full max-w-md flex-col border-l border-[#F5C724]/30 bg-[#081116] text-[#F4F6F5] shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
           <div className="flex items-center gap-2.5">

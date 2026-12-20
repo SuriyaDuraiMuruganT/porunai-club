@@ -674,7 +674,7 @@ export default function MembershipsSection({
           aria-modal="true"
           aria-label={`Enquire for ${getMembershipIdentity(enquiryTier).displayName}`}
           onClick={() => setEnquiryTier(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B14]/85 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B14]/85 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
