@@ -1178,7 +1178,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Founder's role</span>
+                  <span className="text-[#B5C7BF]">Founder&apos;s role</span>
                   <input
                     value={founder.founderRole}
                     onChange={(e) => setFounder({ ...founder, founderRole: e.target.value })}
@@ -1325,7 +1325,7 @@ export default function HomePageSettingsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">Link for "Write a review"</span>
+                    <span className="text-[#B5C7BF]">Link for &ldquo;Write a review&rdquo;</span>
                     <input
                       value={tSettings.gbp_place_review_url}
                       onChange={(e) =>
