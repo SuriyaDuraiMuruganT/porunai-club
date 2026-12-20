@@ -61,7 +61,7 @@ export default function PoolFinancePricingPanel() {
       {/* Income & Expense Ledger */}
       <div className="rounded-3xl border border-white/20 bg-white/[0.06] backdrop-blur-2xl p-6 space-y-4">
         <h3 className="text-base font-bold text-white flex items-center gap-2">
-          <IndianRupee className="h-4 w-4 text-[#F5C724]" /> Pool Income &amp; Expense Ledger
+          <IndianRupee className="h-4 w-4 text-[#F5C724]" /> Income & expenses
         </h3>
         <form
           onSubmit={(e) => {
@@ -90,7 +90,7 @@ export default function PoolFinancePricingPanel() {
           </select>
           <input
             required
-            placeholder="Category"
+            placeholder="What for (e.g. Chemicals)"
             value={cat}
             onChange={(e) => setCat(e.target.value)}
             className="flex-1 rounded-xl border border-white/15 bg-[#081116]/75 px-3 py-2 text-white"
@@ -122,7 +122,7 @@ export default function PoolFinancePricingPanel() {
       {/* 3-Way GST Billing Mode */}
       <div className="rounded-3xl border border-[#F5C724]/30 bg-white/[0.06] backdrop-blur-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-base font-bold text-white">Pool Pricing &amp; 3-Way GST Modes</h3>
+          <h3 className="text-base font-bold text-white">Prices & GST</h3>
           <div className="inline-flex rounded-full border border-[#F5C724]/30 bg-[#081116] p-1 text-xs">
             {(["inclusive", "exclusive", "without"] as const).map((m) => (
               <button

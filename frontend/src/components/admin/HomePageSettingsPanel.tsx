@@ -266,7 +266,7 @@ export default function HomePageSettingsPanel() {
       if (!res.ok) {
         reportError(`Failed to save ${label}.`);
       } else {
-        showNotice(`${label} saved to PostgreSQL.`);
+        showNotice(`${label} saved. It's live on the website.`);
       }
     } catch {
       reportError("Network error while saving.");
@@ -378,47 +378,44 @@ export default function HomePageSettingsPanel() {
   };
 
   const STEPS: { id: StepTab; label: string }[] = [
-    { id: "hero", label: "1. Hero" },
-    { id: "services", label: "2. Services" },
-    { id: "membership", label: "3. Membership" },
-    { id: "reels", label: "4. Reels Grid" },
-    { id: "founder", label: "5. Founder & About Us" },
-    { id: "testimonials", label: "6. Testimonials & GBP" },
-    { id: "footer", label: "7. Footer & Subscribers" },
+    { id: "hero", label: "Top banner" },
+    { id: "services", label: "Services" },
+    { id: "membership", label: "Membership" },
+    { id: "reels", label: "Reels" },
+    { id: "founder", label: "Founder & About us" },
+    { id: "testimonials", label: "Reviews" },
+    { id: "footer", label: "Footer & subscribers" },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-[#F4F6F5]">Home Page Settings</h2>
-          <p className="text-xs text-[#B5C7BF]">
-            Upload videos &amp; images directly and control every Home Page section in PostgreSQL.
-          </p>
-        </div>
-
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="max-w-xl text-sm text-[#B5C7BF]">
+          Pick a part of the home page below, change it, then press <b className="text-[#F4F6F5]">Save changes</b>.
+          Each part saves on its own and goes live straight away.
+        </p>
         <button
           type="button"
           onClick={() => void loadAll()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-full border border-[#F5C724]/35 bg-[#0f1e26] hover:bg-[#17362A] px-4 py-2 text-xs font-semibold text-[#F5C724] transition cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-[#F4F6F5] transition hover:bg-white/10 cursor-pointer"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Reload from DB</span>
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          <span>Refresh</span>
         </button>
       </div>
 
-      {/* 6-Step Navigation */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-white/15 bg-[#081116]/85 p-2">
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {STEPS.map((s) => (
           <button
             key={s.id}
             type="button"
             onClick={() => setStep(s.id)}
-            className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+            aria-current={step === s.id ? "page" : undefined}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition cursor-pointer ${
               step === s.id
                 ? "bg-[#F5C724] text-[#081116]"
-                : "text-[#B5C7BF] hover:bg-white/5 hover:text-white"
+                : "bg-white/[0.06] text-[#DCE6E1] hover:bg-white/[0.12]"
             }`}
           >
             {s.label}
@@ -447,27 +444,27 @@ export default function HomePageSettingsPanel() {
           {/* STEP 1: HERO SETTINGS */}
           {step === "hero" && hero && (
             <div className="rounded-3xl border border-white/15 bg-[#081116]/85 p-6 space-y-5">
-              <h3 className="text-sm font-bold text-[#F5C724]">
-                Step 1 — Hero Video, Center Goat &amp; Rotating Cards
+              <h3 className="text-lg font-semibold text-[#F4F6F5]">
+                Top banner: video, emblem and rotating cards
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <MediaUploadField
-                  label="Hero Background Video"
+                  label="Banner video"
                   accept="video/*"
                   value={hero.videoUrl}
                   onUploaded={(url) => setHero({ ...hero, videoUrl: url })}
                   onError={setErrorMsg}
                 />
                 <MediaUploadField
-                  label="Hero Poster Image"
+                  label="Banner image (shown while video loads)"
                   accept="image/*"
                   value={hero.posterUrl}
                   onUploaded={(url) => setHero({ ...hero, posterUrl: url })}
                   onError={setErrorMsg}
                 />
                 <MediaUploadField
-                  label="Center Goat Emblem"
+                  label="Centre emblem"
                   accept="image/*"
                   value={hero.goatImageUrl}
                   onUploaded={(url) => setHero({ ...hero, goatImageUrl: url })}
@@ -477,7 +474,7 @@ export default function HomePageSettingsPanel() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Headline Line 1 (White)</span>
+                  <span className="text-[#B5C7BF]">Headline, line 1 (white)</span>
                   <input
                     value={hero.headlineLine1 || ""}
                     onChange={(e) => setHero({ ...hero, headlineLine1: e.target.value })}
@@ -485,7 +482,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Headline Line 2 (Gold)</span>
+                  <span className="text-[#B5C7BF]">Headline, line 2 (gold)</span>
                   <input
                     value={hero.headlineLine2 || ""}
                     onChange={(e) => setHero({ ...hero, headlineLine2: e.target.value })}
@@ -493,7 +490,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Headline Line 3 (White)</span>
+                  <span className="text-[#B5C7BF]">Headline, line 3 (white)</span>
                   <input
                     value={hero.headlineLine3 || ""}
                     onChange={(e) => setHero({ ...hero, headlineLine3: e.target.value })}
@@ -501,7 +498,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Circular Orbit Speed (seconds)</span>
+                  <span className="text-[#B5C7BF]">Card rotation speed (seconds per turn)</span>
                   <input
                     type="number"
                     min={6}
@@ -514,7 +511,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Book Now Button Label</span>
+                  <span className="text-[#B5C7BF]">Book Now button text</span>
                   <input
                     value={hero.bookNowLabel}
                     onChange={(e) => setHero({ ...hero, bookNowLabel: e.target.value })}
@@ -522,7 +519,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Book Now Target (#services)</span>
+                  <span className="text-[#B5C7BF]">Book Now button goes to (e.g. #services)</span>
                   <input
                     value={hero.bookNowHref}
                     onChange={(e) => setHero({ ...hero, bookNowHref: e.target.value })}
@@ -530,7 +527,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">About Us Button Label</span>
+                  <span className="text-[#B5C7BF]">About us button text</span>
                   <input
                     value={hero.aboutLabel}
                     onChange={(e) => setHero({ ...hero, aboutLabel: e.target.value })}
@@ -538,7 +535,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">About Us Target (/about)</span>
+                  <span className="text-[#B5C7BF]">About us button goes to (e.g. /about)</span>
                   <input
                     value={hero.aboutHref}
                     onChange={(e) => setHero({ ...hero, aboutHref: e.target.value })}
@@ -550,7 +547,7 @@ export default function HomePageSettingsPanel() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="text-xs font-bold text-white">
-                    Circular Orbiting Service Cards (5 Services)
+                    Rotating service cards
                   </div>
                   <button
                     type="button"
@@ -588,7 +585,7 @@ export default function HomePageSettingsPanel() {
                             next[idx] = { ...card, title: e.target.value };
                             setHero({ ...hero, cards: next });
                           }}
-                          placeholder="Service Card Title"
+                          placeholder="Card title"
                           className="w-full rounded-lg bg-[#081116] px-2.5 py-1.5 font-bold text-[#F5C724]"
                         />
                         <button
@@ -611,11 +608,11 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...card, href: e.target.value };
                           setHero({ ...hero, cards: next });
                         }}
-                        placeholder="Target URL (e.g. /turf#book-slots)"
+                        placeholder="Link (e.g. /turf#book-slots)"
                         className="w-full rounded-lg bg-[#081116] px-2.5 py-1.5 text-[#B5C7BF]"
                       />
                       <MediaUploadField
-                        label="Card Image"
+                        label="Card image"
                         accept="image/*"
                         value={card.imageUrl}
                         onUploaded={(url) => {
@@ -637,7 +634,7 @@ export default function HomePageSettingsPanel() {
                 className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] cursor-pointer"
               >
                 <Save className="h-4 w-4" />
-                <span>Save Hero Settings</span>
+                <span>Save changes</span>
               </button>
             </div>
           )}
@@ -646,8 +643,8 @@ export default function HomePageSettingsPanel() {
           {step === "services" && services && (
             <div className="rounded-3xl border border-white/15 bg-[#081116]/85 p-6 space-y-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#F5C724]">
-                  Step 2 — Services Section (5 Staggered Cards · Zero Mascots)
+                <h3 className="text-lg font-semibold text-[#F4F6F5]">
+                  Services section
                 </h3>
                 <button
                   type="button"
@@ -686,7 +683,7 @@ export default function HomePageSettingsPanel() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Section Heading</span>
+                  <span className="text-[#B5C7BF]">Heading</span>
                   <input
                     value={services.heading}
                     onChange={(e) => setServices({ ...services, heading: e.target.value })}
@@ -702,7 +699,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Top-to-Down Stagger (ms)</span>
+                  <span className="text-[#B5C7BF]">Delay between cards appearing (ms)</span>
                   <input
                     type="number"
                     value={services.staggerMs}
@@ -738,7 +735,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...item, topBadge: e.target.value };
                           setServices({ ...services, items: next });
                         }}
-                        placeholder="Top Badge (e.g. 5s & 7s)"
+                        placeholder="Small badge (e.g. 5s & 7s)"
                         className="rounded-lg bg-[#081116] px-2.5 py-2 text-[#F5C724]"
                       />
                       <input
@@ -748,7 +745,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...item, bannerText: e.target.value };
                           setServices({ ...services, items: next });
                         }}
-                        placeholder="Gold Banner Text"
+                        placeholder="Highlighted banner text"
                         className="rounded-lg bg-[#081116] px-2.5 py-2 text-white"
                       />
                       <input
@@ -758,7 +755,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...item, priceText: e.target.value };
                           setServices({ ...services, items: next });
                         }}
-                        placeholder="Price line (e.g. From ₹800 / hour), optional"
+                        placeholder="Price (e.g. From ₹800 / hour), optional"
                         className="rounded-lg bg-[#081116] px-2.5 py-2 text-white"
                       />
                       <input
@@ -768,7 +765,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...item, actionLabel: e.target.value };
                           setServices({ ...services, items: next });
                         }}
-                        placeholder="Action (Book / Visit)"
+                        placeholder="Button text (e.g. Book)"
                         className="rounded-lg bg-[#081116] px-2.5 py-2 text-[#F5C724]"
                       />
                       <input
@@ -778,7 +775,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...item, href: e.target.value };
                           setServices({ ...services, items: next });
                         }}
-                        placeholder="Target URL"
+                        placeholder="Link"
                         className="rounded-lg bg-[#081116] px-2.5 py-2 text-[#B5C7BF]"
                       />
                       <div className="flex items-center justify-end gap-2">
@@ -813,7 +810,7 @@ export default function HomePageSettingsPanel() {
                     </div>
 
                     <MediaUploadField
-                      label="Card Cover Image"
+                      label="Card cover image"
                       accept="image/*"
                       value={item.imageUrl || ""}
                       onUploaded={(url) => {
@@ -834,7 +831,7 @@ export default function HomePageSettingsPanel() {
                 className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] cursor-pointer"
               >
                 <Save className="h-4 w-4" />
-                <span>Save Services Settings</span>
+                <span>Save changes</span>
               </button>
             </div>
           )}
@@ -842,7 +839,7 @@ export default function HomePageSettingsPanel() {
           {/* STEP 3: MEMBERSHIP SECTION */}
           {step === "membership" && membership && (
             <div className="rounded-3xl border border-white/15 bg-[#081116]/85 p-6 space-y-5">
-              <h3 className="text-sm font-bold text-[#F5C724]">
+              <h3 className="text-lg font-semibold text-[#F4F6F5]">
                 Membership Section (4 Metallic Pass Tiers)
               </h3>
 
@@ -864,7 +861,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <MediaUploadField
-                  label="Section Background Image (Optional)"
+                  label="Background image (optional)"
                   accept="image/*"
                   value={membership.backgroundImageUrl || ""}
                   onUploaded={(url) =>
@@ -888,7 +885,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...tier, tierLabel: e.target.value };
                           setMembership({ ...membership, tiers: next });
                         }}
-                        placeholder="Tier Badge"
+                        placeholder="Plan label"
                         className="rounded-lg bg-[#081116] px-2.5 py-1.5 text-[#F5C724] font-bold"
                       />
                       <input
@@ -898,7 +895,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...tier, title: e.target.value };
                           setMembership({ ...membership, tiers: next });
                         }}
-                        placeholder="Pass Title"
+                        placeholder="Plan name"
                         className="rounded-lg bg-[#081116] px-2.5 py-1.5 text-white font-bold"
                       />
                     </div>
@@ -930,7 +927,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...tier, ctaLabel: e.target.value };
                           setMembership({ ...membership, tiers: next });
                         }}
-                        placeholder="CTA"
+                        placeholder="Button text"
                         className="rounded-lg bg-[#081116] px-2.5 py-1.5 text-[#F5C724]"
                       />
                     </div>
@@ -958,7 +955,7 @@ export default function HomePageSettingsPanel() {
                         };
                         setMembership({ ...membership, tiers: next });
                       }}
-                      placeholder="Perks (one per line)"
+                      placeholder="Benefits (one per line)"
                       className="w-full rounded-lg bg-[#081116] px-2.5 py-1.5 text-white"
                     />
                   </div>
@@ -974,7 +971,7 @@ export default function HomePageSettingsPanel() {
                 className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] cursor-pointer"
               >
                 <Save className="h-4 w-4" />
-                <span>Save Membership Section</span>
+                <span>Save changes</span>
               </button>
             </div>
           )}
@@ -983,8 +980,8 @@ export default function HomePageSettingsPanel() {
           {step === "reels" && reels && (
             <div className="rounded-3xl border border-white/15 bg-[#081116]/85 p-6 space-y-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#F5C724]">
-                  Step 3 — Reels Grid (9:16 Fan Carousel · Upload Video or Paste Reel Link)
+                <h3 className="text-lg font-semibold text-[#F4F6F5]">
+                  Reels: upload a video or paste a reel link
                 </h3>
                 <button
                   type="button"
@@ -1014,7 +1011,7 @@ export default function HomePageSettingsPanel() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Section Heading</span>
+                  <span className="text-[#B5C7BF]">Heading</span>
                   <input
                     value={reels.heading}
                     onChange={(e) => setReels({ ...reels, heading: e.target.value })}
@@ -1045,7 +1042,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...reel, title: e.target.value };
                           setReels({ ...reels, items: next });
                         }}
-                        placeholder="Reel Title"
+                        placeholder="Reel title"
                         className="rounded-lg bg-[#081116] px-2.5 py-2 font-bold text-white"
                       />
                       <input
@@ -1055,7 +1052,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...reel, serviceTag: e.target.value };
                           setReels({ ...reels, items: next });
                         }}
-                        placeholder="Service Tag"
+                        placeholder="Tag (e.g. Turf)"
                         className="rounded-lg bg-[#081116] px-2.5 py-2 text-[#F5C724]"
                       />
                       <input
@@ -1066,7 +1063,7 @@ export default function HomePageSettingsPanel() {
                           next[idx] = { ...reel, sortOrder: Number(e.target.value) || 0 };
                           setReels({ ...reels, items: next });
                         }}
-                        placeholder="Sort Order"
+                        placeholder="Order (1 = first)"
                         className="rounded-lg bg-[#081116] px-2.5 py-2 text-white"
                       />
                       <div className="flex items-center justify-end gap-2">
@@ -1102,7 +1099,7 @@ export default function HomePageSettingsPanel() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <MediaUploadField
-                        label="Reel 9:16 Video"
+                        label="Reel video (portrait)"
                         accept="video/*"
                         value={reel.videoUrl}
                         onUploaded={(url) => {
@@ -1113,7 +1110,7 @@ export default function HomePageSettingsPanel() {
                         onError={setErrorMsg}
                       />
                       <MediaUploadField
-                        label="Reel Poster Image"
+                        label="Reel cover image"
                         accept="image/*"
                         value={reel.posterUrl}
                         onUploaded={(url) => {
@@ -1135,7 +1132,7 @@ export default function HomePageSettingsPanel() {
                 className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] cursor-pointer"
               >
                 <Save className="h-4 w-4" />
-                <span>Save Reels Grid</span>
+                <span>Save changes</span>
               </button>
             </div>
           )}
@@ -1143,12 +1140,12 @@ export default function HomePageSettingsPanel() {
           {/* STEP 4: FOUNDER SECTION (WITH PORTRAIT UPLOAD) */}
           {step === "founder" && founder && (
             <div className="rounded-3xl border border-white/15 bg-[#081116]/85 p-6 space-y-5">
-              <h3 className="text-sm font-bold text-[#F5C724]">
-                Step 4 — Founder Bento &amp; 3D Lanyard Pass
+              <h3 className="text-lg font-semibold text-[#F4F6F5]">
+                Founder and About us
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Heading Primary</span>
+                  <span className="text-[#B5C7BF]">Heading (white)</span>
                   <input
                     value={founder.headingPrimary}
                     onChange={(e) => setFounder({ ...founder, headingPrimary: e.target.value })}
@@ -1156,7 +1153,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Heading Accent (Gold)</span>
+                  <span className="text-[#B5C7BF]">Heading (gold)</span>
                   <input
                     value={founder.headingAccent}
                     onChange={(e) => setFounder({ ...founder, headingAccent: e.target.value })}
@@ -1164,7 +1161,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1 md:col-span-2">
-                  <span className="text-[#B5C7BF]">Bio</span>
+                  <span className="text-[#B5C7BF]">About the founder</span>
                   <textarea
                     rows={3}
                     value={founder.bio}
@@ -1181,7 +1178,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Founder Role</span>
+                  <span className="text-[#B5C7BF]">Founder's role</span>
                   <input
                     value={founder.founderRole}
                     onChange={(e) => setFounder({ ...founder, founderRole: e.target.value })}
@@ -1189,7 +1186,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Badge Foil Title</span>
+                  <span className="text-[#B5C7BF]">Title on the pass card</span>
                   <input
                     value={founder.badgeTitle}
                     onChange={(e) => setFounder({ ...founder, badgeTitle: e.target.value })}
@@ -1197,14 +1194,14 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <MediaUploadField
-                  label="Founder Portrait Image"
+                  label="Founder photo"
                   accept="image/*"
                   value={founder.portraitUrl}
                   onUploaded={(url) => setFounder({ ...founder, portraitUrl: url })}
                   onError={setErrorMsg}
                 />
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">About CTA Label</span>
+                  <span className="text-[#B5C7BF]">About us button text</span>
                   <input
                     value={founder.aboutCtaLabel}
                     onChange={(e) => setFounder({ ...founder, aboutCtaLabel: e.target.value })}
@@ -1212,7 +1209,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">Location Text</span>
+                  <span className="text-[#B5C7BF]">Location</span>
                   <input
                     value={founder.locationText}
                     onChange={(e) => setFounder({ ...founder, locationText: e.target.value })}
@@ -1220,7 +1217,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#B5C7BF]">About Page Hero Display Title</span>
+                  <span className="text-[#B5C7BF]">About page big title</span>
                   <input
                     value={founder.aboutHeroTitle || ""}
                     onChange={(e) => setFounder({ ...founder, aboutHeroTitle: e.target.value })}
@@ -1229,7 +1226,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1 md:col-span-2">
-                  <span className="text-[#B5C7BF]">Founder Editorial Quote (/about Hero)</span>
+                  <span className="text-[#B5C7BF]">Founder quote (top of the About page)</span>
                   <textarea
                     rows={2}
                     value={founder.founderQuote || ""}
@@ -1238,7 +1235,7 @@ export default function HomePageSettingsPanel() {
                   />
                 </label>
                 <label className="space-y-1 md:col-span-2">
-                  <span className="text-[#B5C7BF]">Safety &amp; Etiquette Policy (/about)</span>
+                  <span className="text-[#B5C7BF]">Safety and club rules (About page)</span>
                   <textarea
                     rows={2}
                     value={founder.safetyDesc || ""}
@@ -1255,7 +1252,7 @@ export default function HomePageSettingsPanel() {
                 className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] cursor-pointer"
               >
                 <Save className="h-4 w-4" />
-                <span>Save Founder Section</span>
+                <span>Save changes</span>
               </button>
             </div>
           )}
@@ -1265,8 +1262,8 @@ export default function HomePageSettingsPanel() {
             <div className="space-y-6">
               <div className="rounded-3xl border border-white/15 bg-[#081116]/85 p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold text-[#F5C724]">
-                    Step 5 — Testimonials Source Mode &amp; Google Business Profile Sync
+                  <h3 className="text-lg font-semibold text-[#F4F6F5]">
+                    Customer reviews
                   </h3>
                   <button
                     type="button"
@@ -1282,9 +1279,9 @@ export default function HomePageSettingsPanel() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {(
                     [
-                      { id: "GOOGLE_ONLY", label: "Google Business Profile Only" },
-                      { id: "MANUAL_ONLY", label: "Manual Curated Only" },
-                      { id: "BOTH_HYBRID", label: "Both (Google + Manual Hybrid)" },
+                      { id: "GOOGLE_ONLY", label: "Google reviews only" },
+                      { id: "MANUAL_ONLY", label: "Reviews I add by hand" },
+                      { id: "BOTH_HYBRID", label: "Both Google and my own" },
                     ] as const
                   ).map((m) => (
                     <button
@@ -1306,29 +1303,29 @@ export default function HomePageSettingsPanel() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">GBP Account ID</span>
+                    <span className="text-[#B5C7BF]">Google Business account ID</span>
                     <input
                       value={tSettings.gbp_account_id}
                       onChange={(e) =>
                         setTSettings({ ...tSettings, gbp_account_id: e.target.value })
                       }
-                      placeholder="accounts/123..."
+                      placeholder="e.g. accounts/123"
                       className="w-full rounded-xl border border-white/15 bg-[#0f1e26] px-3 py-2 text-white"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">GBP Location ID</span>
+                    <span className="text-[#B5C7BF]">Google Business location ID</span>
                     <input
                       value={tSettings.gbp_location_id}
                       onChange={(e) =>
                         setTSettings({ ...tSettings, gbp_location_id: e.target.value })
                       }
-                      placeholder="locations/456..."
+                      placeholder="e.g. locations/456"
                       className="w-full rounded-xl border border-white/15 bg-[#0f1e26] px-3 py-2 text-white"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">Write a Review URL</span>
+                    <span className="text-[#B5C7BF]">Link for "Write a review"</span>
                     <input
                       value={tSettings.gbp_place_review_url}
                       onChange={(e) =>
@@ -1338,7 +1335,7 @@ export default function HomePageSettingsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">Min Star Filter</span>
+                    <span className="text-[#B5C7BF]">Show reviews with at least this many stars</span>
                     <select
                       value={tSettings.gbp_min_star_filter}
                       onChange={(e) =>
@@ -1362,7 +1359,7 @@ export default function HomePageSettingsPanel() {
                   className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] cursor-pointer"
                 >
                   <Save className="h-4 w-4" />
-                  <span>Save GBP &amp; Mode Settings</span>
+                  <span>Save changes</span>
                 </button>
               </div>
 
@@ -1376,13 +1373,13 @@ export default function HomePageSettingsPanel() {
                     required
                     value={newRevName}
                     onChange={(e) => setNewRevName(e.target.value)}
-                    placeholder="Author Name"
+                    placeholder="Reviewer name"
                     className="rounded-xl border border-white/15 bg-[#0f1e26] px-3 py-2 text-white"
                   />
                   <input
                     value={newRevSub}
                     onChange={(e) => setNewRevSub(e.target.value)}
-                    placeholder="Role / Subtitle"
+                    placeholder="Reviewer's role"
                     className="rounded-xl border border-white/15 bg-[#0f1e26] px-3 py-2 text-white"
                   />
                   <select
@@ -1410,7 +1407,7 @@ export default function HomePageSettingsPanel() {
                   rows={2}
                   value={newRevQuote}
                   onChange={(e) => setNewRevQuote(e.target.value)}
-                  placeholder="Review quote..."
+                  placeholder="What they said…"
                   className="w-full rounded-xl border border-white/15 bg-[#0f1e26] px-3 py-2 text-white"
                 />
                 <button
@@ -1480,12 +1477,12 @@ export default function HomePageSettingsPanel() {
           {step === "footer" && footer && (
             <div className="space-y-6">
               <div className="rounded-3xl border border-white/15 bg-[#081116]/85 p-6 space-y-4 text-xs">
-                <h3 className="text-sm font-bold text-[#F5C724]">
-                  Step 6 — Footer &amp; Notched Card Settings
+                <h3 className="text-lg font-semibold text-[#F4F6F5]">
+                  Footer
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">Club Tagline</span>
+                    <span className="text-[#B5C7BF]">Club tagline</span>
                     <input
                       value={footer.tagline}
                       onChange={(e) => setFooter({ ...footer, tagline: e.target.value })}
@@ -1493,7 +1490,7 @@ export default function HomePageSettingsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">Notch Hours / Location Text</span>
+                    <span className="text-[#B5C7BF]">Opening hours and location</span>
                     <input
                       value={footer.hoursLocationText}
                       onChange={(e) =>
@@ -1503,7 +1500,7 @@ export default function HomePageSettingsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">Oversized Wordmark</span>
+                    <span className="text-[#B5C7BF]">Large club name</span>
                     <input
                       value={footer.wordmark}
                       onChange={(e) => setFooter({ ...footer, wordmark: e.target.value })}
@@ -1511,7 +1508,7 @@ export default function HomePageSettingsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">Ivory Card CTA Label</span>
+                    <span className="text-[#B5C7BF]">Card button text</span>
                     <input
                       value={footer.ctaLabel}
                       onChange={(e) => setFooter({ ...footer, ctaLabel: e.target.value })}
@@ -1519,7 +1516,7 @@ export default function HomePageSettingsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">Input Placeholder</span>
+                    <span className="text-[#B5C7BF]">Email box hint text</span>
                     <input
                       value={footer.inputPlaceholder}
                       onChange={(e) =>
@@ -1529,7 +1526,7 @@ export default function HomePageSettingsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#B5C7BF]">No-Spam Caption</span>
+                    <span className="text-[#B5C7BF]">Small note under the email box</span>
                     <input
                       value={footer.noSpamCaption}
                       onChange={(e) => setFooter({ ...footer, noSpamCaption: e.target.value })}
@@ -1545,7 +1542,7 @@ export default function HomePageSettingsPanel() {
                   className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] cursor-pointer"
                 >
                   <Save className="h-4 w-4" />
-                  <span>Save Footer Settings</span>
+                  <span>Save changes</span>
                 </button>
               </div>
 

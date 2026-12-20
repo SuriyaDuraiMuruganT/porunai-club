@@ -246,83 +246,20 @@ export default function TurfManagementStudio({
 
   return (
     <div className="space-y-6 text-white">
-      {/* Top Status & Quick Bar */}
-      <div className="rounded-3xl border border-white/15 bg-[#142D27]/75 backdrop-blur-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FED93C]/15 border border-[#FED93C]/35 text-[11px] font-bold text-[#FED93C]">
-              <Sparkles className="w-3 h-3" /> 1 Canonical Physical Turf
-            </span>
-            {published && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-200">
-                Active Mode: {published.booking_mode}
-              </span>
-            )}
-            {published && (
-              <span className="text-xs text-[#ADC6BC]">
-                {format12h(published.open_time_mins)} – {format12h(published.close_time_mins)}{" "}
-                {published.closes_next_day ? "(Next Day)" : ""} • {published.advance_window_days}-Day Window
-              </span>
-            )}
-          </div>
-          <h2 className="text-xl font-bold mt-2 tracking-tight text-white">
-            {resourceInfo?.name || "Porunai Turf"} — Shared Operations Control
-          </h2>
-          <p className="text-xs text-[#ADC6BC] mt-0.5">
-            Football, Cricket & Volleyball share one physical availability inventory in Asia/Kolkata time.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={loadConfig}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/15 bg-[#0B1F19]/80 hover:bg-white/10 text-xs font-semibold text-[#ADC6BC]"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
-          </button>
-          <a
-            href="/turf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FED93C] text-[#0B1F19] hover:brightness-105 text-xs font-extrabold transition"
-          >
-            View Live Turf Page <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
-      </div>
-
-      {/* Horizontal Module Quick Switcher */}
-      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-[#0B1F19]/85 p-1.5">
-        {(
-          [
-            ["dashboard", "Dashboard"],
-            ["sports", "Sports"],
-            ["settings", "Booking Settings & Modes"],
-            ["calendar", "Calendar Suite"],
-            ["pricing", "Pricing & Offers"],
-            ["bookings", "All Bookings"],
-            ["manual", "Manual Booking"],
-            ["recurring", "Recurring"],
-            ["maintenance", "Maintenance & Holidays"],
-            ["customers", "Customers"],
-            ["qr", "QR Check-In"],
-            ["reports", "Reports"],
-          ] as [TurfAdminSection, string][]
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setSec(id)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-              section === id
-                ? "bg-[#FED93C] text-[#0B1F19] shadow-sm"
-                : "text-[#ADC6BC] hover:text-white hover:bg-white/5"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      {/* The section tabs and page title live in the admin shell; keep only the live status here. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#ADC6BC]">
+        <p>
+          {published
+            ? `Booking mode: ${published.booking_mode} · ${format12h(published.open_time_mins)} – ${format12h(published.close_time_mins)}${published.closes_next_day ? " (next day)" : ""} · bookable ${published.advance_window_days} days ahead`
+            : "Loading turf settings…"}
+        </p>
+        <button
+          type="button"
+          onClick={loadConfig}
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold hover:bg-white/10"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
+        </button>
       </div>
 
       {loading || !published || !draft ? (

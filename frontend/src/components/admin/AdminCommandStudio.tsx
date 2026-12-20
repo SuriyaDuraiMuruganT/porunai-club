@@ -4,21 +4,19 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Activity,
+  CalendarClock,
   CheckCircle2,
-  Clock,
-  Droplets,
   ExternalLink,
   Eye,
   EyeOff,
-  Focus,
+  FileText,
   IndianRupee,
-  Radio,
-  RefreshCw,
-  Sparkles,
+  Menu,
+  Trophy,
   Users,
+  Waves,
 } from "lucide-react";
-import AdminSidebar from "./AdminSidebar";
+import AdminSidebar, { POOL_SUBTABS, TURF_SUBTABS } from "./AdminSidebar";
 import CmsStudioPanel from "./CmsStudioPanel";
 import FinanceGstPanel from "./FinanceGstPanel";
 import StaffRbacPanel from "./StaffRbacPanel";
@@ -42,11 +40,61 @@ import {
   StaffUser,
 } from "./AdminTypes";
 
-const KDS_ORDERS = [
-  { id: "KDS-104", table: "Team Booth #2", items: "4× Recovery Bowls, 4× Filter Coffee", status: "Preparing" },
-  { id: "KDS-105", table: "Turf Deck #1", items: "2× Hydration Pitchers, 6× Sliders", status: "Queued" },
-  { id: "KDS-106", table: "Co-Work Pod A", items: "3× Cold Brew, 2× Protein Wraps", status: "Ready" },
+
+const QUICK_ACTIONS: {
+  id: AdminModuleId;
+  title: string;
+  desc: string;
+  perm: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "desk", title: "Front desk", desc: "Walk-ins and gate check-in", perm: "overview", icon: CalendarClock },
+  { id: "turf-manual", title: "New turf booking", desc: "Book a slot for a customer", perm: "turf", icon: Trophy },
+  { id: "turf-bookings", title: "Turf bookings", desc: "See, change or cancel bookings", perm: "turf", icon: Trophy },
+  { id: "pool-slots", title: "Swimming pool", desc: "Slots, lanes and swimmers", perm: "pool", icon: Waves },
+  { id: "home-settings", title: "Edit the home page", desc: "Change what visitors see first", perm: "cms", icon: FileText },
+  { id: "finance", title: "Money & GST", desc: "Ledger and tax reports", perm: "finance", icon: IndianRupee },
+  { id: "staff", title: "Staff & access", desc: "Add staff, set what they can open", perm: "staff", icon: Users },
 ];
+
+const FACILITY_NAMES: Record<string, string> = {
+  turf: "Turf",
+  pool: "Swimming pool",
+  cowork: "Co-work",
+  banquet: "Banquet",
+  cafe: "Cafe",
+  passes: "Club passes",
+};
+
+const PAGE_TITLES: Partial<Record<AdminModuleId, string>> = {
+  overview: "Home",
+  desk: "Front desk",
+  activity: "Recent bookings",
+  cms: "Site content",
+  cowork: "Co-work",
+  banquet: "Banquet & events",
+  cafe: "Cafe",
+  passes: "Club passes",
+  finance: "Money & GST",
+  "home-settings": "Home page",
+  integrations: "Members & OTP",
+  staff: "Staff & access",
+  "turf-slots": "Turf · Booking rules",
+  "turf-finance": "Turf · Prices & offers",
+};
+
+function pageTitle(id: AdminModuleId): string {
+  if (PAGE_TITLES[id]) return PAGE_TITLES[id]!;
+  if (id === "turf" || id.startsWith("turf-")) {
+    const sub = TURF_SUBTABS.find((t) => t.id === id)?.label ?? "Overview";
+    return `Turf · ${sub}`;
+  }
+  if (id === "pool" || id.startsWith("pool-")) {
+    const sub = POOL_SUBTABS.find((t) => t.id === id)?.label ?? "Slots";
+    return `Swimming pool · ${sub}`;
+  }
+  return id;
+}
 
 export default function AdminCommandStudio({
   sessionUser,
@@ -58,7 +106,7 @@ export default function AdminCommandStudio({
   const { showToast } = useToast();
   const [activeModule, setActiveModule] = useState<AdminModuleId>("overview");
   const [searchQuery, setSearchQuery] = useState("");
-  const [highContrast, setHighContrast] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [cmsSections, setCmsSections] =
     useState<CmsSectionItem[]>(INITIAL_CMS_SECTIONS);
   const [staffList, setStaffList] = useState<StaffUser[]>([]);
@@ -99,126 +147,70 @@ export default function AdminCommandStudio({
   };
 
   return (
-    <div
-      className={`relative min-h-screen w-full p-3 sm:p-4 transition-colors ${
-        highContrast
-          ? "bg-[#0b1b14] text-white"
-          : "porunai-bg-shine text-[#F4F6F5]"
-      }`}
-    >
-      {/* Ambient Gold & Emerald Orbs behind Pure Crystal Glass */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_55%_45%_at_18%_25%,rgba(245,199,36,0.18),transparent_65%),radial-gradient(ellipse_50%_45%_at_82%_75%,rgba(16,185,129,0.16),transparent_65%)]"
+    <div className="min-h-screen w-full bg-[#081116] text-[#F4F6F5] lg:flex">
+      <AdminSidebar
+        activeModule={activeModule}
+        onSelectModule={setActiveModule}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        currentUserRole={currentUser.role}
+        currentUserName={currentUser.full_name}
+        permissions={currentUser.permissions_json}
+        onSignOut={onSignOut}
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
       />
-      <div className="relative z-10 mx-auto max-w-[1600px] flex gap-4 sm:gap-6 items-start">
-        <AdminSidebar
-          activeModule={activeModule}
-          onSelectModule={setActiveModule}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          currentUserRole={currentUser.role}
-          currentUserName={currentUser.full_name}
-          permissions={currentUser.permissions_json}
-          highContrast={highContrast}
-          onToggleContrast={() => setHighContrast((v) => !v)}
-        />
 
-        {/* Main Crystal & Gold Glass Content Stage */}
-        <main
-          className="flex-1 min-w-0 rounded-3xl border border-white/20 bg-gradient-to-br from-white/[0.09] via-[#122B21]/35 to-white/[0.03] backdrop-blur-2xl backdrop-saturate-150 p-5 sm:p-8 shadow-[0_24px_60px_rgba(6,18,13,0.55),inset_0_1px_1px_rgba(255,255,255,0.28)] min-h-[calc(100vh-2rem)]"
-        >
-          {/* Top Bar */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#F5C724]/20 pb-4">
-            <div className="flex items-center gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full border border-[#F5C724]/50 bg-[#F5C724]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#F5C724]">
-                    {currentUser.role}
-                  </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B5C7BF]">
-                    Porunai Crystal &amp; Gold Studio
-                  </span>
-                </div>
-                <h1 className="mt-1 text-xl sm:text-2xl font-extrabold text-[#F4F6F5] capitalize">
-                  {activeModule === "overview"
-                    ? "Dashboard Overview"
-                    : activeModule === "desk"
-                    ? "Front Desk Walk-In, Gate Check-In & PlaySpots Sync"
-                    : activeModule === "turf" || activeModule === "turf-dashboard"
-                    ? "Turf · Operations Dashboard"
-                    : activeModule === "turf-cms"
-                    ? "Turf · Bilingual CMS Studio"
-                    : activeModule === "turf-sports"
-                    ? "Turf · Sports Management"
-                    : activeModule === "turf-settings" || activeModule === "turf-slots"
-                    ? "Turf · Booking Settings & Modes"
-                    : activeModule === "turf-calendar"
-                    ? "Turf · Monthly & Weekly Calendar"
-                    : activeModule === "turf-pricing" || activeModule === "turf-finance"
-                    ? "Turf · Pricing & Offers"
-                    : activeModule === "turf-bookings"
-                    ? "Turf · All Bookings"
-                    : activeModule === "turf-manual"
-                    ? "Turf · Manual Reception Booking"
-                    : activeModule === "turf-recurring"
-                    ? "Turf · Recurring Bookings"
-                    : activeModule === "turf-maintenance"
-                    ? "Turf · Maintenance & Holidays"
-                    : activeModule === "turf-customers"
-                    ? "Turf · Customers"
-                    : activeModule === "turf-qr"
-                    ? "Turf · QR Check-In"
-                    : activeModule === "turf-reports"
-                    ? "Turf · Reports & Audit Logs"
-                    : activeModule === "pool-cms"
-                    ? "Swimming Pool · CMS Studio"
-                    : activeModule === "pool-slots"
-                    ? "Swimming Pool · Slots & Academy Mark"
-                    : activeModule === "pool-finance"
-                    ? "Swimming Pool · Finance, Pricing & GST"
-                    : activeModule === "pool-customers"
-                    ? "Swimming Pool · Swimmers, WA & QR"
-                    : activeModule === "cms"
-                    ? "Global CMS Studio"
-                    : activeModule}
-                </h1>
-              </div>
-            </div>
+      <main className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/10 bg-[#081116]/95 px-4 py-3 backdrop-blur sm:px-8">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            className="rounded-lg border border-white/15 p-2 text-[#F4F6F5] lg:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold sm:text-xl">{pageTitle(activeModule)}</h1>
+          <Link
+            href="/"
+            target="_blank"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-sm font-medium text-[#F4F6F5] hover:border-[#F5C724]"
+          >
+            <span className="hidden sm:inline">View website</span>
+            <ExternalLink className="h-4 w-4" />
+          </Link>
+        </header>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setHighContrast((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-[#F4F6F5] hover:border-[#F5C724] cursor-pointer"
-              >
-                <Focus className="h-3.5 w-3.5 text-[#F5C724]" />
-                <span>Focus</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveModule((m) => m)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-[#F4F6F5] hover:border-[#F5C724] cursor-pointer"
-              >
-                <RefreshCw className="h-3.5 w-3.5 text-emerald-300" />
-                <span>Refresh</span>
-              </button>
-              <Link
-                href="/turf"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-3.5 py-1.5 text-xs font-extrabold text-[#081116] transition"
-              >
-                <span>View Live Turf Page</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 rounded-full border border-red-400/40 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-200 hover:border-red-300 cursor-pointer"
-              >
-                <span>Sign out</span>
-              </button>
-            </div>
-          </div>
+        <div className="mx-auto max-w-[1400px] p-4 sm:p-8">
+          {(activeModule.startsWith("turf") || activeModule.startsWith("pool")) && (
+            <nav
+              aria-label="Sections"
+              className="-mx-1 mb-6 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {(activeModule.startsWith("turf") ? TURF_SUBTABS : POOL_SUBTABS).map((t) => {
+                const on =
+                  activeModule === t.id ||
+                  (t.id === "turf-dashboard" && activeModule === "turf") ||
+                  (t.id === "pool-slots" && activeModule === "pool");
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setActiveModule(t.id)}
+                    aria-current={on ? "page" : undefined}
+                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
+                      on
+                        ? "bg-[#F5C724] text-[#081116]"
+                        : "bg-white/[0.06] text-[#DCE6E1] hover:bg-white/[0.12]"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
           <AnimatePresence mode="wait">
             <motion.div
@@ -229,67 +221,52 @@ export default function AdminCommandStudio({
               transition={{ duration: 0.2 }}
             >
               {activeModule === "overview" && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {[
-                      { label: "Today's Revenue", value: "₹68,402", sub: "+14% vs yesterday", icon: IndianRupee },
-                      { label: "Active Bookings", value: "24", sub: "Turf, Pool & Co-Work", icon: Activity },
-                      { label: "Pool Telemetry", value: "7.4 pH · 27.5°C", sub: "UV Sanitization 100%", icon: Droplets },
-                      { label: "Active Club Passes", value: "186", sub: "Gold & Platinum leading", icon: Users },
-                    ].map((kpi) => {
-                      const Icon = kpi.icon;
+                <div className="space-y-8">
+                  <div>
+                    <h2 className="text-lg font-semibold text-[#F4F6F5]">What would you like to do?</h2>
+                    <p className="mt-1 text-sm text-[#B5C7BF]">Pick a task. Everything else is in the menu on the left.</p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {QUICK_ACTIONS.filter((a) => currentUser.role === "Super Admin" || currentUser.permissions_json[a.perm] !== false).map((a) => {
+                      const Icon = a.icon;
                       return (
-                        <div
-                          key={kpi.label}
-                          className="rounded-2xl border border-white/15 bg-[#0f1e26]/70 p-5 space-y-2"
+                        <button
+                          key={a.id}
+                          type="button"
+                          onClick={() => setActiveModule(a.id)}
+                          className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left transition hover:border-[#F5C724]/50 hover:bg-white/[0.08]"
                         >
-                          <div className="flex items-center justify-between text-xs text-[#B5C7BF]">
-                            <span>{kpi.label}</span>
-                            <Icon className="h-4 w-4 text-[#F5C724]" />
-                          </div>
-                          <div className="text-2xl font-extrabold text-[#F4F6F5]">
-                            {kpi.value}
-                          </div>
-                          <div className="text-[11px] text-emerald-300">
-                            {kpi.sub}
-                          </div>
-                        </div>
+                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#F5C724]/15 text-[#F5C724]">
+                            <Icon className="h-5 w-5" />
+                          </span>
+                          <span>
+                            <span className="block font-semibold text-[#F4F6F5]">{a.title}</span>
+                            <span className="mt-0.5 block text-sm text-[#B5C7BF]">{a.desc}</span>
+                          </span>
+                        </button>
                       );
                     })}
                   </div>
 
-                  <div className="rounded-3xl border border-white/15 bg-[#0f1e26]/60 p-6">
-                    <h3 className="text-sm font-bold text-[#F5C724] mb-3 flex items-center gap-2">
-                      <Sparkles className="h-4 w-4" />
-                      Quick Facility Visibility Matrix
-                    </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                    <h3 className="font-semibold text-[#F4F6F5]">Show or hide on the website</h3>
+                    <p className="mt-1 text-sm text-[#B5C7BF]">Tap a facility to switch it on or off for visitors.</p>
+                    <div className="mt-4 flex flex-wrap gap-2">
                       {Object.entries(facilityVisibility).map(([key, vis]) => (
                         <button
                           key={key}
                           type="button"
                           onClick={() => toggleFacilityVis(key)}
-                          className={`rounded-2xl border p-3 text-left transition cursor-pointer ${
+                          aria-pressed={vis}
+                          className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                             vis
-                              ? "border-emerald-400/35 bg-emerald-500/10"
-                              : "border-amber-400/30 bg-slate-900/70"
+                              ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                              : "border-white/15 bg-transparent text-[#B5C7BF]"
                           }`}
                         >
-                          <div className="text-xs font-bold uppercase text-[#F4F6F5]">
-                            {key}
-                          </div>
-                          <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300">
-                            {vis ? (
-                              <>
-                                <Eye className="h-3 w-3" /> Visible
-                              </>
-                            ) : (
-                              <>
-                                <EyeOff className="h-3 w-3 text-amber-300" />
-                                <span className="text-amber-300">Hidden</span>
-                              </>
-                            )}
-                          </div>
+                          {vis ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                          <span className="capitalize">{FACILITY_NAMES[key] ?? key}</span>
+                          <span className="text-xs opacity-80">{vis ? "Shown" : "Hidden"}</span>
                         </button>
                       ))}
                     </div>
@@ -382,70 +359,48 @@ export default function AdminCommandStudio({
               )}
 
               {activeModule === "cafe" && (
-                <div className="space-y-4">
-                  <h2 className="text-lg font-bold">
-                    Cafe &amp; Kitchen Display System (KDS)
-                  </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {KDS_ORDERS.map((ord) => (
-                      <div
-                        key={ord.id}
-                        className="rounded-2xl border border-[#F5C724]/30 bg-[#0f1e26]/80 p-5 space-y-2"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-xs font-bold text-[#F5C724]">
-                            {ord.id}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                            <Clock className="h-3 w-3" /> {ord.status}
-                          </span>
-                        </div>
-                        <div className="text-sm font-bold text-[#F4F6F5]">
-                          {ord.table}
-                        </div>
-                        <div className="text-xs text-[#B5C7BF]">{ord.items}</div>
-                      </div>
-                    ))}
-                  </div>
+                <div className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
+                  <h2 className="text-lg font-semibold text-[#F4F6F5]">Cafe orders aren&apos;t connected yet</h2>
+                  <p className="mt-2 text-sm text-[#B5C7BF]">
+                    Orders from the cafe don&apos;t reach this admin yet, so there is nothing to manage here.
+                    The old sample orders were removed so they can&apos;t be mistaken for real ones.
+                  </p>
+                  <Link
+                    href="/cafe"
+                    target="_blank"
+                    className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#F5C724] px-5 py-2 text-sm font-bold text-[#081116] hover:bg-[#FED93C]"
+                  >
+                    View the cafe page <ExternalLink className="h-4 w-4" />
+                  </Link>
                 </div>
               )}
 
               {activeModule === "cowork" && <CoworkingCmsStudio />}
               {activeModule === "banquet" && <BanquetCmsStudio />}
 
-              {(activeModule === "pool" ||
-                activeModule === "passes") && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold capitalize">
-                      {activeModule} Operations &amp; Live Storefront Sync
-                    </h2>
+              {activeModule === "passes" && (
+                <div className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
+                  <h2 className="text-lg font-semibold text-[#F4F6F5]">Club passes can&apos;t be managed here yet</h2>
+                  <p className="mt-2 text-sm text-[#B5C7BF]">
+                    The plans and prices on the Passes page are fixed in the website itself, and member passes aren&apos;t
+                    tracked in this admin. You can change the membership card on the home page.
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                     <button
                       type="button"
-                      onClick={() => toggleFacilityVis(activeModule)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold cursor-pointer ${
-                        facilityVisibility[activeModule]
-                          ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
-                          : "border-amber-400/40 bg-slate-800 text-amber-300"
-                      }`}
+                      onClick={() => setActiveModule("home-settings")}
+                      className="inline-flex items-center rounded-full bg-[#F5C724] px-5 py-2 text-sm font-bold text-[#081116] hover:bg-[#FED93C]"
                     >
-                      {facilityVisibility[activeModule] ? (
-                        <>
-                          <Eye className="h-3.5 w-3.5" /> Storefront: Visible
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff className="h-3.5 w-3.5" /> Storefront: Not Visible
-                        </>
-                      )}
+                      Edit home page membership
                     </button>
+                    <Link
+                      href="/passes"
+                      target="_blank"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-5 py-2 text-sm font-medium text-[#F4F6F5] hover:bg-white/10"
+                    >
+                      View the passes page <ExternalLink className="h-4 w-4" />
+                    </Link>
                   </div>
-                  <p className="text-xs text-[#B5C7BF]">
-                    Manage court/lane/desk/package pricing, slot blocks, and
-                    live telemetry. Changes sync directly with the public{" "}
-                    <code className="text-[#F5C724]">/{activeModule}</code>{" "}
-                    route.
-                  </p>
                 </div>
               )}
 
@@ -460,8 +415,8 @@ export default function AdminCommandStudio({
               )}
             </motion.div>
           </AnimatePresence>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

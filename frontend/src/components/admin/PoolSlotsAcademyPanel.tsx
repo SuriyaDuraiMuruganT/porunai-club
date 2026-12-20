@@ -21,9 +21,9 @@ export default function PoolSlotsAcademyPanel() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5C724]/20 pb-4">
         <div className="flex flex-wrap gap-2">
           {[
-            { id: "rules", label: "1. Pool Slot & Lane Rules", icon: CalendarClock },
-            { id: "academy", label: "2. Academy Training Mark", icon: ShieldAlert },
-            { id: "booked", label: "3. Today's Pool Bookings", icon: Clock },
+            { id: "rules", label: "Lane rules", icon: CalendarClock },
+            { id: "academy", label: "Academy batches", icon: ShieldAlert },
+            { id: "booked", label: "Today's bookings", icon: Clock },
           ].map((t) => {
             const Icon = t.icon;
             return (
@@ -54,7 +54,7 @@ export default function PoolSlotsAcademyPanel() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block font-bold text-[#F5C724] mb-1">
-                Max Swimmers Per Lane
+                Most swimmers per lane
               </label>
               <input
                 type="number"
@@ -65,7 +65,7 @@ export default function PoolSlotsAcademyPanel() {
             </div>
             <div>
               <label className="block font-bold text-[#F5C724] mb-1">
-                Deck Sanitization Buffer (Mins)
+                Cleaning gap between slots (minutes)
               </label>
               <input
                 type="number"
@@ -83,7 +83,7 @@ export default function PoolSlotsAcademyPanel() {
             }}
             className="rounded-full bg-[#F5C724] px-5 py-2 font-extrabold text-[#081116] cursor-pointer"
           >
-            Save Pool Slot Rules
+            Save lane rules
           </button>
         </div>
       )}
@@ -104,7 +104,7 @@ export default function PoolSlotsAcademyPanel() {
           >
             <input
               required
-              placeholder="Academy Batch Name"
+              placeholder="Batch name (e.g. Junior Dolphins)"
               value={newBatch}
               onChange={(e) => setNewBatch(e.target.value)}
               className="flex-1 rounded-xl border border-white/15 bg-[#081116]/75 px-3 py-2 text-white"
@@ -118,7 +118,7 @@ export default function PoolSlotsAcademyPanel() {
               type="submit"
               className="inline-flex items-center gap-1 rounded-xl bg-[#F5C724] px-4 py-2 font-extrabold text-[#081116] cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5" /> Mark Academy Time
+              <Plus className="h-3.5 w-3.5" /> Block this time for the batch
             </button>
           </form>
 
@@ -144,7 +144,7 @@ export default function PoolSlotsAcademyPanel() {
                     : "border-white/15 bg-white/5 text-[#B5C7BF]"
                 }`}
               >
-                {b.active ? "Academy Training (Auto-Blocked)" : "Released"}
+                {b.active ? "Academy training (slot blocked)" : "Released"}
               </button>
             </div>
           ))}
