@@ -18,7 +18,9 @@ type WindowWithGoogle = Window & { google?: { accounts: { id: GoogleId } } };
 export default function GoogleSignInButton({ onDone }: { onDone: (r: PasswordAuthResult) => void }) {
   const box = useRef<HTMLDivElement | null>(null);
   const doneRef = useRef(onDone);
-  doneRef.current = onDone;
+  useEffect(() => {
+    doneRef.current = onDone;
+  });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
