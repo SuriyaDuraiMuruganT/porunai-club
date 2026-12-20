@@ -28,6 +28,8 @@ import PasswordAuthForm from "./PasswordAuthForm";
 
 // The one-time code login (SMS / WhatsApp) is kept below but switched off until message delivery is set up.
 // Set to true to bring it back; the server routes for it are still there.
+// BEFORE turning it on: a password session created by /register stays valid after the number is confirmed by a code
+// (the password is cleared, the session token is not). Revoke old sessions on confirmation first (see docs/BROWSER_TESTS.md).
 const OTP_LOGIN_ENABLED = false;
 
 

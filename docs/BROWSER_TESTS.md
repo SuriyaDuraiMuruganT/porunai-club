@@ -57,3 +57,5 @@ Pay at venue is honoured for the turf only. For pool, coworking, banquet and caf
 ## Mobile and password login
 
 Customers register and log in with mobile number + password. The number is **not** confirmed by a code, so such an account is never linked to guest bookings made with that number, My Bookings only shows bookings made while signed in, and a number that already has guest bookings or a confirmed (code) account cannot be claimed. When the code login returns, confirming the number by code should unlock the linking. Existing code-only accounts have no password yet and cannot register one until then.
+
+**Before the code login is switched back on:** confirming a number by code clears a password that was set before the number was confirmed, but a session token the squatter already holds (up to 30 days) is not revoked. Revoke existing sessions when an unconfirmed account becomes confirmed (for example a session version stored on the user and checked with the token) before setting `OTP_LOGIN_ENABLED = true`.
