@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { asPayload, findFreeSlot, freeSlots, signIn } from "./helpers";
+import { asPayload, findFreeSlot, freeSlots, signInWithPassword } from "./helpers";
 import { TEST_ACCOUNT } from "./testAccount";
 
 /**
@@ -18,7 +18,7 @@ let customer: APIRequestContext;
 
 test.beforeAll(async ({ playwright, baseURL }) => {
   customer = await playwright.request.newContext({ baseURL });
-  await signIn(customer, TEST_ACCOUNT.phone, TEST_ACCOUNT.name);
+  await signInWithPassword(customer, TEST_ACCOUNT.phone, TEST_ACCOUNT.password);
 });
 
 test.afterAll(async () => {

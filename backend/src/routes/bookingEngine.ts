@@ -1704,10 +1704,12 @@ bookingEngineRouter.get("/users/me/bookings", async (req: Request, res: Response
     await expireStalePendingBookings();
 
     const { rows: uRows } = await query(
-      `SELECT phone, whatsapp_phone FROM users WHERE id = $1::uuid LIMIT 1`,
+      `SELECT phone, whatsapp_phone, is_verified, password_hash IS NOT NULL AS has_password FROM users WHERE id = $1::uuid LIMIT 1`,
       [userId]
     );
-    const userPhones = [uRows[0]?.phone, uRows[0]?.whatsapp_phone].filter(Boolean) as string[];
+    // A password account whose number was never confirmed by a code must not see bookings made with that number.
+    const phoneConfirmed = !(uRows[0]?.has_password && !uRows[0]?.is_verified);
+    const userPhones = phoneConfirmed ? ([uRows[0]?.phone, uRows[0]?.whatsapp_phone].filter(Boolean) as string[]) : [];
 
     const { rows } = await query(
       `SELECT b.*, r.name AS resource_name, r.metadata_json,

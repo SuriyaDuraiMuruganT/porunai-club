@@ -250,10 +250,16 @@ export async function resolveOrCreateUserForPhone(
   if (!phone) return null;
 
   const { rows: existing } = await client.query(
-    `SELECT id FROM users WHERE whatsapp_phone = $1 OR phone = $1 LIMIT 1`,
+    `SELECT id, password_hash IS NOT NULL AS has_password, is_verified
+     FROM users WHERE whatsapp_phone = $1 OR phone = $1 LIMIT 1`,
     [phone]
   );
-  if (existing.length > 0) return existing[0].id as string;
+  if (existing.length > 0) {
+    // A password account whose phone was never confirmed by a code could belong to someone who typed another
+    // person's number. Do not hang a guest booking on it; the booking is then kept without an account.
+    if (existing[0].has_password && !existing[0].is_verified) return null;
+    return existing[0].id as string;
+  }
 
   const safeName = String(fullName || "Porunai Guest").trim() || "Porunai Guest";
   const { rows: inserted } = await client.query(

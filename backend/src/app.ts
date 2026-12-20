@@ -9,7 +9,7 @@ import { clientIp, phoneKey, rateLimit } from "./middleware/rateLimit";
 import { validateBody } from "./middleware/validate";
 import {
   academyBlockBody, couponValidateBody, createStaffBody, initiateBookingBody, poolPricingBody,
-  sendOtpBody, staffLoginBody, subscribeBody, verifyOtpBody,
+  loginBody, registerBody, sendOtpBody, staffLoginBody, subscribeBody, verifyOtpBody,
 } from "./validation/schemas";
 import { runMigrations } from "./db/migrate";
 import { ensureBootstrapAdmin } from "./services/bootstrapAdmin";
@@ -66,7 +66,7 @@ export const PUBLIC_API_ROUTES: PublicRule[] = [
   ["GET", /^\/open-spots$/],
   // Customer sign-in and own data (the handler checks the customer session)
   ["GET", /^\/auth\/(me|check-handle)$/],
-  ["POST", /^\/auth\/(send-otp|verify-otp|whatsapp\/send-otp|whatsapp\/verify-otp|complete-profile|logout)$/],
+  ["POST", /^\/auth\/(send-otp|verify-otp|whatsapp\/send-otp|whatsapp\/verify-otp|complete-profile|logout|login|register)$/],
   ["GET", /^\/users\/me\/bookings$/],
   ["POST", /^\/bookings\/[^/]+\/cancel$/],
   // Staff sign-in itself
@@ -199,6 +199,22 @@ app.post(
     name: "otp-verify-phone", limit: 10, windowSec: 15 * 60, key: phoneKey,
     message: "Too many wrong codes. Please wait 15 minutes and request a new code.",
   })
+);
+// Mobile + password sign-in: limits per address and per number stop password guessing and mass sign-ups.
+app.post(
+  "/api/auth/login",
+  validateBody(loginBody),
+  rateLimit({ name: "login-ip", limit: 40, windowSec: 15 * 60, key: byIp }),
+  rateLimit({
+    name: "login-phone", limit: 8, windowSec: 15 * 60, key: phoneKey,
+    message: "Too many sign-in attempts for this number. Please wait 15 minutes.",
+  })
+);
+app.post(
+  "/api/auth/register",
+  validateBody(registerBody),
+  rateLimit({ name: "register-ip", limit: 10, windowSec: HOUR, key: byIp }),
+  rateLimit({ name: "register-phone", limit: 5, windowSec: HOUR, key: phoneKey })
 );
 app.post(
   "/api/staff/login",
