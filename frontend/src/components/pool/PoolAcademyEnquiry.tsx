@@ -384,7 +384,7 @@ export default function PoolAcademyEnquiry() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="help-me-choose-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
         >
           <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#142D27] p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between">

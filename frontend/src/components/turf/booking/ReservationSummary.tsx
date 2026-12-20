@@ -24,7 +24,7 @@ export default function ReservationSummary({ c }: { c: BookingFlow }) {
       aria-label="Your Reservation Summary"
       className="hidden lg:block lg:col-span-4 lg:sticky lg:top-8"
     >
-      <div className="rounded-[26px] border border-[#FED93C]/35 bg-gradient-to-b from-[#142D27]/95 via-[#0F241E]/95 to-[#0B1F19] p-6 shadow-[0_24px_54px_-14px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
+      <div className="rounded-[26px] border border-[#FED93C]/35 bg-gradient-to-b from-[#142D27]/95 via-[#0F241E]/95 to-[#0B1F19] p-6 shadow-[0_24px_54px_-14px_rgba(0,0,0,0.85)]">
         <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/10">
           <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#FED93C]">
             {t("summaryHeadingEn", "summaryHeadingTa", "YOUR RESERVATION", "உங்கள் முன்பதிவு")}

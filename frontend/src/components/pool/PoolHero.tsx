@@ -86,10 +86,10 @@ export default function PoolHero({
         />
         <video
           ref={videoRef}
-          autoPlay
           loop
           muted
           playsInline
+          preload="metadata"
           controls={false}
           poster={posterUrl}
           src={videoUrl}

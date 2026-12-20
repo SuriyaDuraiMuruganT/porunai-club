@@ -285,10 +285,10 @@ export default function PoolTrustSection() {
                 {!videoFailed && (
                   <video
                     ref={videoRef}
-                    autoPlay
                     loop
                     muted
                     playsInline
+                    preload="metadata"
                     controls={false}
                     src={videoSrc}
                     onError={() => {

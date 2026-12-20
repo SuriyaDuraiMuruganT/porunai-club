@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import AutoVideo from "@/components/ui/AutoVideo";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -124,14 +125,11 @@ export default function ReelsGridSection({
 
     if (isCenter && directVideo && cleanUrl) {
       return (
-        <video
+        <AutoVideo
           key={cleanUrl}
           src={cleanUrl}
           poster={reel.posterUrl || undefined}
-          autoPlay
-          muted
           loop
-          playsInline
           className="h-full w-full object-cover"
         />
       );
@@ -165,7 +163,7 @@ export default function ReelsGridSection({
           src={thumbSrc}
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           className="h-full w-full object-cover opacity-95"
         />
       );
@@ -299,7 +297,7 @@ export default function ReelsGridSection({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/85 p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setLightboxReel(null);
             }}

@@ -57,7 +57,7 @@ export default function EndTimeSheet({
       role="dialog"
       aria-modal="true"
       aria-label="Select Your End Time"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#06130F]/80 backdrop-blur-md sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#06130F]/80 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

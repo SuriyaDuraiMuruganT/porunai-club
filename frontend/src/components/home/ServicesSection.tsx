@@ -146,7 +146,7 @@ function ScrollServiceCard({
               )}
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1c15]/45 via-transparent to-black/10" />
 
-              <span className="absolute top-2 left-2 rounded-xl bg-[#122B21]/90 backdrop-blur-md border border-[#F5C724]/40 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-[#F5C724] shadow-md transition-transform duration-300 group-hover:scale-105">
+              <span className="absolute top-2 left-2 rounded-xl bg-[#122B21]/90 border border-[#F5C724]/40 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-[#F5C724] shadow-md transition-transform duration-300 group-hover:scale-105">
                 {service.topBadge}
               </span>
             </div>

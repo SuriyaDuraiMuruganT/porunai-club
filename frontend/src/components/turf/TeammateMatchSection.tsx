@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import AutoVideo from "@/components/ui/AutoVideo";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { AlertTriangle, Plus, UserPlus, Users, X } from "lucide-react";
 import { INITIAL_OPEN_SPOTS, OpenSpotListing, SportId } from "./turfData";
@@ -183,12 +184,8 @@ export default function TeammateMatchSection({
       className="relative overflow-hidden bg-[#122B21] text-[#F4F6F5] pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8"
     >
       {/* Ambient Looping Video Background Asset */}
-      <video
-        autoPlay
+      <AutoVideo
         loop
-        muted
-        playsInline
-        preload="metadata"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-75"
         src="/videos/turf-board-bg.mp4"

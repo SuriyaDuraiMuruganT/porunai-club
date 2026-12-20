@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AutoVideo from "@/components/ui/AutoVideo";
 import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
 import EditorialHeading from "./EditorialHeading";
 import { CoworkingGalleryData } from "./coworkingTypes";
@@ -144,13 +145,10 @@ export default function CoworkingGallerySection({
                     className="absolute inset-0"
                   >
                     {item.mediaType === "video" && item.videoUrl ? (
-                      <video
+                      <AutoVideo
                         src={item.videoUrl}
                         poster={item.imageUrl}
-                        autoPlay
-                        muted
                         loop
-                        playsInline
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -240,7 +238,7 @@ export default function CoworkingGallerySection({
             if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
             touchStartX.current = null;
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B14]/95 backdrop-blur-xl p-4 sm:p-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B14]/95 p-4 sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
