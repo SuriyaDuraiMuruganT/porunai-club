@@ -51,7 +51,21 @@ npm run build
 npm start
 ```
 
-or deploy the `frontend` folder to Vercel with "Include source files outside of the Root Directory" enabled, and set these environment variables there: `DATABASE_URL`, `JWT_SECRET`, `OTP_HMAC_SECRET`, `QR_HMAC_SECRET`, `SUPER_ADMIN_KEY` (copy them from `backend/.env`).
+or deploy the `frontend` folder to Vercel with "Include source files outside of the Root Directory" enabled, and set the environment variables below there (copy them from `backend/.env`). The live site uses its own database, so anything you set up locally has to be set again on the host.
+
+| Variable | Needed for |
+| --- | --- |
+| `DATABASE_URL`, `JWT_SECRET`, `OTP_HMAC_SECRET`, `QR_HMAC_SECRET`, `SUPER_ADMIN_KEY` | The site and API to start |
+| `ADMIN_BOOTSTRAP_USERNAME`, `ADMIN_BOOTSTRAP_PASSWORD` (10+ characters), optional `ADMIN_BOOTSTRAP_NAME` | Creates the first Super Admin on the live database so `/admin/login` works. Without them nobody can sign in there. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | Admin photo/video uploads |
+| `GOOGLE_CLIENT_ID` (backend) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (frontend), same value | The Google sign-in button (hidden until set) |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Online payments (off until set; never free in production) |
+| `TWILIO_*`, `WHATSAPP_*` | Sending OTP codes by SMS / WhatsApp |
+| `PLAYSPOTS_*`, `GBP_ACCESS_TOKEN` | PlaySpots sync and Google Business reviews |
+| `NEXT_PUBLIC_SITE_URL` | The live address, used in the sitemap and share links |
+| `TRUST_PROXY`, `AUTO_MIGRATE`, `STRICT_PERMISSIONS`, `UPLOADS_DIR` | Optional server behaviour (see `backend/.env.example`) |
+
+Keep this table up to date: whenever a new setting is added to `backend/.env.example`, add it here too.
 
 ## Notes
 
