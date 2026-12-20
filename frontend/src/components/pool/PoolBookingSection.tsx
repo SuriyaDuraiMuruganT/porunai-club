@@ -104,6 +104,15 @@ export default function PoolBookingSection({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
+  // The phone summary bar is only useful while the booking section is on screen; elsewhere it would cover the page.
+  const [sectionInView, setSectionInView] = useState(false);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setSectionInView(entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const [liveResources, setLiveResources] = useState<BackendResource[]>([]);
   const [liveSlots, setLiveSlots] = useState<LivePoolSlot[]>([]);
@@ -817,24 +826,23 @@ export default function PoolBookingSection({
       </div>
 
       {/* Mobile Sticky Summary Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-[#0D211C]/95 px-4 py-3">
+      <div className={`${sectionInView ? "" : "hidden "}lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-[#0D211C]/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}>
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setMobileExpanded((v) => !v)}
-            className="flex items-center gap-2 text-left cursor-pointer"
+            className="min-w-0 flex flex-1 items-center gap-2 text-left cursor-pointer"
           >
-            <div>
-              <div className="text-[11px] text-[#BBCBC5]">{activeDate.label} · {activeLane.name}</div>
-              <div className="font-mono text-base font-extrabold text-[#FED93C] tabular-nums">
-                ₹{pricing.total}
+            <div className="min-w-0">
+              {/* Lane names are long ("Lanes 3-4 (Intermediate Level)"): let them wrap instead of being cut off. */}
+              <div className="text-xs font-semibold leading-snug text-[#D5E2DD]">{activeDate.label} · {activeLane.name}</div>
+              <div className="font-mono text-xs font-semibold text-white/80">
+                {activeSlotObj?.range_label || "Choose a time"}
               </div>
             </div>
-            <ChevronUp className={`h-4 w-4 text-white transition-transform ${mobileExpanded ? "rotate-180" : ""}`} />
+            <ChevronUp className={`h-4 w-4 shrink-0 text-white transition-transform ${mobileExpanded ? "rotate-180" : ""}`} />
           </button>
-          <span className="font-mono text-xs font-semibold text-white/80">
-            {activeSlotObj?.range_label || ""}
-          </span>
+          <span className="shrink-0 font-mono text-lg font-extrabold text-[#FED93C] tabular-nums">₹{pricing.total}</span>
         </div>
       </div>
 
