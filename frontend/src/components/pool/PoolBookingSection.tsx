@@ -104,6 +104,15 @@ export default function PoolBookingSection({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
+  // The phone summary bar is only useful while the booking section is on screen; elsewhere it would cover the page.
+  const [sectionInView, setSectionInView] = useState(false);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setSectionInView(entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const [liveResources, setLiveResources] = useState<BackendResource[]>([]);
   const [liveSlots, setLiveSlots] = useState<LivePoolSlot[]>([]);
@@ -817,7 +826,7 @@ export default function PoolBookingSection({
       </div>
 
       {/* Mobile Sticky Summary Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-[#0D211C]/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className={`${sectionInView ? "" : "hidden "}lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-[#0D211C]/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}>
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
