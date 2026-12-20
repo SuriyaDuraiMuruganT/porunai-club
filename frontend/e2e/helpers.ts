@@ -52,3 +52,9 @@ export async function signIn(request: APIRequestContext, phone: string, name = "
   const verify = await request.post("/api/auth/verify-otp", { data: { phone, otp: dev_otp, full_name: name } });
   expect(verify.ok(), "verify-otp").toBeTruthy();
 }
+
+/** Signs in with mobile number + password; the session cookie stays in `request`. */
+export async function signInWithPassword(request: APIRequestContext, phone: string, password: string) {
+  const res = await request.post("/api/auth/login", { data: { phone, password } });
+  expect(res.ok(), `login: ${await res.text()}`).toBeTruthy();
+}

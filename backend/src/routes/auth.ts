@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { Request, Response, Router } from "express";
 import { query } from "../db";
 import { requireSecret } from "../config";
+import { hashPassword, verifyPassword } from "../services/passwords";
 
 export const authRouter = Router();
 
@@ -351,6 +352,7 @@ async function verifyOtpAndIssueSession(
        SET phone = COALESCE(phone, $1),
            whatsapp_phone = COALESCE(whatsapp_phone, $1),
            full_name = $2,
+           password_hash = CASE WHEN is_verified THEN password_hash ELSE NULL END,
            is_verified = TRUE,
            updated_at = NOW()
        WHERE id = $3
@@ -407,6 +409,122 @@ authRouter.post("/verify-otp", async (req, res) => {
   } catch (err) {
     console.error("POST /api/auth/verify-otp failed:", err);
     res.status(500).json({ error: "OTP verification failed." });
+  }
+});
+
+const USER_COLUMNS =
+  "id, full_name, phone, whatsapp_phone, email, club_handle, is_profile_complete, is_verified, created_at";
+const NO_ACCOUNT_YET = "This number already has an account that cannot use a password yet. Please contact the club.";
+// A real hash that no password matches, so an unknown number costs the same time as a wrong password.
+const DUMMY_PASSWORD_HASH = hashPassword(crypto.randomBytes(16).toString("hex"));
+
+function issueSession(res: Response, user: { id: string; phone: string | null; whatsapp_phone: string | null }) {
+  const phone = user.phone || user.whatsapp_phone || "";
+  const token = signJwt({ sub: user.id, phone });
+  setSessionCookie(res, token);
+  return token;
+}
+
+// Mobile number + password: create an account. The number is NOT confirmed by a code here (is_verified stays
+// false), so such an account is never linked to guest bookings made earlier or later with the same number.
+authRouter.post("/register", async (req, res) => {
+  try {
+    const phone = normalizeIndianMobile(String(req.body?.phone || ""));
+    if (!phone) {
+      res.status(400).json({ error: "Valid 10-digit Indian mobile number is required." });
+      return;
+    }
+    const fullName = String(req.body?.full_name || "").trim();
+    const password = String(req.body?.password || "");
+    if (fullName.length < 2) {
+      res.status(400).json({ error: "Please enter your name (at least 2 characters)." });
+      return;
+    }
+    if (password.length < 8) {
+      res.status(400).json({ error: "Password must be at least 8 characters." });
+      return;
+    }
+
+    const passwordHash = hashPassword(password);
+    const { rows: existing } = await query(
+      `SELECT id, password_hash IS NOT NULL AS has_password, is_verified,
+              EXISTS (SELECT 1 FROM service_bookings b WHERE b.user_id = users.id) AS has_bookings
+       FROM users WHERE phone = $1 OR whatsapp_phone = $1 LIMIT 1`,
+      [phone]
+    );
+
+    let user;
+    if (existing.length > 0) {
+      const row = existing[0];
+      if (row.has_password) {
+        res.status(409).json({ error: "An account already exists for this number. Please log in." });
+        return;
+      }
+      // A row made by an earlier guest booking may be claimed only while it has no history to expose.
+      if (row.is_verified || row.has_bookings) {
+        res.status(409).json({ error: NO_ACCOUNT_YET });
+        return;
+      }
+      // One statement, so two sign-ups (or a booking) at the same moment cannot slip past the checks above.
+      const { rows } = await query(
+        `UPDATE users SET password_hash = $1, full_name = $2, updated_at = NOW()
+         WHERE id = $3 AND password_hash IS NULL AND is_verified = FALSE
+           AND NOT EXISTS (SELECT 1 FROM service_bookings b WHERE b.user_id = users.id)
+         RETURNING ${USER_COLUMNS}`,
+        [passwordHash, fullName, row.id]
+      );
+      if (rows.length === 0) {
+        res.status(409).json({ error: NO_ACCOUNT_YET });
+        return;
+      }
+      user = rows[0];
+    } else {
+      const { rows } = await query(
+        `INSERT INTO users (full_name, phone, whatsapp_phone, password_hash, is_profile_complete, is_verified)
+         VALUES ($1, $2, $2, $3, FALSE, FALSE)
+         RETURNING ${USER_COLUMNS}`,
+        [fullName, phone, passwordHash]
+      );
+      user = rows[0];
+    }
+
+    const token = issueSession(res, user as { id: string; phone: string | null; whatsapp_phone: string | null });
+    res.status(201).json({ ok: true, isNewUser: true, user, token });
+  } catch (err) {
+    if ((err as { code?: string })?.code === "23505") {
+      res.status(409).json({ error: "An account already exists for this number. Please log in." });
+      return;
+    }
+    console.error("POST /api/auth/register failed:", err);
+    res.status(500).json({ error: "Could not create the account." });
+  }
+});
+
+// Mobile number + password: sign in.
+authRouter.post("/login", async (req, res) => {
+  try {
+    const phone = normalizeIndianMobile(String(req.body?.phone || ""));
+    const password = String(req.body?.password || "");
+    const { rows } = phone
+      ? await query(
+          `SELECT ${USER_COLUMNS}, password_hash FROM users WHERE phone = $1 OR whatsapp_phone = $1 LIMIT 1`,
+          [phone]
+        )
+      : { rows: [] as Array<Record<string, unknown>> };
+    const row = rows[0] as (Record<string, unknown> & { password_hash?: string | null }) | undefined;
+    const ok = verifyPassword(password, row?.password_hash || DUMMY_PASSWORD_HASH) && Boolean(row?.password_hash);
+    if (!row || !ok) {
+      res.status(401).json({ error: "Mobile number or password is wrong." });
+      return;
+    }
+    const { password_hash: _omit, ...user } = row;
+    void _omit;
+    const typed = user as { id: string; phone: string | null; whatsapp_phone: string | null; is_profile_complete: boolean; club_handle: string | null };
+    const token = issueSession(res, typed);
+    res.json({ ok: true, isNewUser: !typed.is_profile_complete || !typed.club_handle, user, token });
+  } catch (err) {
+    console.error("POST /api/auth/login failed:", err);
+    res.status(500).json({ error: "Sign in failed." });
   }
 });
 

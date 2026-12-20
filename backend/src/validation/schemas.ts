@@ -69,3 +69,14 @@ export const academyBlockBody = z.looseObject({
   end_time: z.string().max(16),
   lanes: z.union([z.string().max(40), z.number()]),
 });
+
+export const registerBody = z.looseObject({
+  phone: z.string().min(8).max(32),
+  full_name: z.string().min(2).max(140),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
+});
+
+export const loginBody = z.looseObject({
+  phone: z.string().min(8).max(32),
+  password: z.string().min(1).max(128),
+});

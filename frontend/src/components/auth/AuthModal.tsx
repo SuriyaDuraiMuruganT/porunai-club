@@ -24,6 +24,13 @@ import {
 import { AuthUser, useAuth } from "./AuthContext";
 import { useToast } from "@/components/ui/ToastContext";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
+import PasswordAuthForm from "./PasswordAuthForm";
+
+// The one-time code login (SMS / WhatsApp) is kept below but switched off until message delivery is set up.
+// Set to true to bring it back; the server routes for it are still there.
+// BEFORE turning it on: a password session created by /register stays valid after the number is confirmed by a code
+// (the password is cleared, the session token is not). Revoke old sessions on confirmation first (see docs/BROWSER_TESTS.md).
+const OTP_LOGIN_ENABLED = false;
 
 
 function suggestHandle(name: string): string {
@@ -402,7 +409,28 @@ export default function AuthModal() {
             </button>
 
             <AnimatePresence mode="wait">
-              {step === "phone" && (
+              {step === "phone" && !OTP_LOGIN_ENABLED && (
+                <motion.div
+                  key="screen-password"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <PasswordAuthForm
+                    onDone={({ user, token, isNewUser }) => {
+                      setSessionToken(token);
+                      setStep("verified");
+                      window.setTimeout(() => {
+                        if (isNewUser) setStep("profile");
+                        else notifyAuthSuccess(user, token);
+                      }, 650);
+                    }}
+                  />
+                </motion.div>
+              )}
+
+              {step === "phone" && OTP_LOGIN_ENABLED && (
                 <motion.form
                   key="screen-phone"
                   onSubmit={handleSendOtp}
