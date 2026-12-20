@@ -352,6 +352,7 @@ async function verifyOtpAndIssueSession(
        SET phone = COALESCE(phone, $1),
            whatsapp_phone = COALESCE(whatsapp_phone, $1),
            full_name = $2,
+           password_hash = CASE WHEN is_verified THEN password_hash ELSE NULL END,
            is_verified = TRUE,
            updated_at = NOW()
        WHERE id = $3
@@ -464,11 +465,18 @@ authRouter.post("/register", async (req, res) => {
         res.status(409).json({ error: NO_ACCOUNT_YET });
         return;
       }
+      // One statement, so two sign-ups (or a booking) at the same moment cannot slip past the checks above.
       const { rows } = await query(
         `UPDATE users SET password_hash = $1, full_name = $2, updated_at = NOW()
-         WHERE id = $3 RETURNING ${USER_COLUMNS}`,
+         WHERE id = $3 AND password_hash IS NULL AND is_verified = FALSE
+           AND NOT EXISTS (SELECT 1 FROM service_bookings b WHERE b.user_id = users.id)
+         RETURNING ${USER_COLUMNS}`,
         [passwordHash, fullName, row.id]
       );
+      if (rows.length === 0) {
+        res.status(409).json({ error: NO_ACCOUNT_YET });
+        return;
+      }
       user = rows[0];
     } else {
       const { rows } = await query(

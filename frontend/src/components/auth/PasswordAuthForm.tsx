@@ -110,6 +110,10 @@ export default function PasswordAuthForm({ onDone }: { onDone: (r: PasswordAuthR
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "login" ? "Log in" : "Create account"}
       </button>
 
+      {mode === "login" && (
+        <p className="text-center text-xs text-[#B5C7BF]">Forgot your password? Please contact the club.</p>
+      )}
+
       <button
         type="button"
         onClick={() => {

@@ -11,7 +11,7 @@ import pg from "pg";
 const here = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(here, "../../backend/.env"), quiet: true });
 
-const NAME = "Permanent Test Account";
+const NAME = process.env.E2E_TEST_NAME || "Permanent Test Account";
 const PASSWORD = process.env.E2E_TEST_PASSWORD || "Porunai-Test-1234";
 // Same format as backend/src/services/passwords.ts (salt:scrypt).
 function hashPassword(p) {

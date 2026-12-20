@@ -4,7 +4,7 @@ A real browser (Chromium, driven by Playwright) and the real API with a real dat
 
 Run them: `npm run test:e2e` inside `frontend/`. The first time on a machine, also run `npx playwright install chromium`.
 
-## What they cover (28 tests)
+## What they cover (30 tests)
 
 | File | What it checks |
 |---|---|

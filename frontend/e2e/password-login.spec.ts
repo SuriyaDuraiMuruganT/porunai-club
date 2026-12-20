@@ -43,8 +43,8 @@ test("a short password or a bad number is rejected", async ({ request }) => {
 test("the permanent test account signs in with its password", async ({ request }) => {
   const res = await request.post("/api/auth/login", { data: { phone: TEST_ACCOUNT.phone, password: TEST_ACCOUNT.password } });
   expect(res.ok(), await res.text()).toBeTruthy();
-  const { user } = (await res.json()) as { user: { full_name: string } };
-  expect(user.full_name).toBe(TEST_ACCOUNT.name);
+  const { user } = (await res.json()) as { user: { phone: string } };
+  expect(user.phone).toBe(`+91${TEST_ACCOUNT.phone}`);
 });
 
 test("an unconfirmed password account is not given someone else's guest booking", async ({ request, playwright, baseURL }) => {
@@ -83,4 +83,32 @@ test("a number that already has guest bookings cannot be claimed with a password
 
   const reg = await request.post("/api/auth/register", { data: { phone, full_name: "E2E Test Claimer", password: "a-long-enough-pass" } });
   expect(reg.status()).toBe(409);
+});
+
+test("confirming the number by code removes a password set before the number was confirmed", async ({ request, playwright, baseURL }) => {
+  const phone = newPhone();
+  const squatterPassword = "squatter-password-1";
+  expect((await request.post("/api/auth/register", { data: { phone, full_name: "E2E Test Squatter", password: squatterPassword } })).status()).toBe(201);
+
+  // The real owner confirms the number with a code (development mode returns the code).
+  const owner = await playwright.request.newContext({ baseURL });
+  const send = await owner.post("/api/auth/send-otp", { data: { phone, full_name: "E2E Test Owner" } });
+  const { dev_otp } = (await send.json()) as { dev_otp?: string };
+  expect(dev_otp).toBeTruthy();
+  expect((await owner.post("/api/auth/verify-otp", { data: { phone, otp: dev_otp } })).ok()).toBeTruthy();
+  await owner.dispose();
+
+  // The squatter's password no longer works.
+  const attacker = await playwright.request.newContext({ baseURL });
+  expect((await attacker.post("/api/auth/login", { data: { phone, password: squatterPassword } })).status()).toBe(401);
+  await attacker.dispose();
+});
+
+test("too many wrong passwords for one number are stopped", async ({ playwright, baseURL }) => {
+  const phone = newPhone();
+  const ctx = await playwright.request.newContext({ baseURL });
+  let last = 0;
+  for (let i = 0; i < 9; i++) last = (await ctx.post("/api/auth/login", { data: { phone, password: `wrong-${i}` } })).status();
+  expect(last).toBe(429);
+  await ctx.dispose();
 });
