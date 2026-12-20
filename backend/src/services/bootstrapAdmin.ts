@@ -8,7 +8,16 @@ import { hashPassword } from "./passwords";
 export async function ensureBootstrapAdmin(): Promise<void> {
   const username = process.env.ADMIN_BOOTSTRAP_USERNAME?.trim();
   const password = process.env.ADMIN_BOOTSTRAP_PASSWORD;
-  if (!username || !password) return;
+  if (!username || !password) {
+    // Live sites have their own database: without these two settings no admin exists there and nobody can sign in.
+    if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
+      const { rows } = await query(`SELECT 1 FROM staff_users LIMIT 1`);
+      if (rows.length === 0) {
+        console.warn("[bootstrap-admin] No staff accounts exist and ADMIN_BOOTSTRAP_USERNAME / ADMIN_BOOTSTRAP_PASSWORD are not set: nobody can sign in to /admin. Add them in the hosting environment variables and redeploy.");
+      }
+    }
+    return;
+  }
   if (password.length < 10) {
     console.warn("[bootstrap-admin] ADMIN_BOOTSTRAP_PASSWORD must be at least 10 characters; skipped.");
     return;
