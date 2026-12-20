@@ -253,15 +253,15 @@ export default function CoworkingCmsStudio() {
 
   const cmsTabs: Array<[CmsSectionTab, string]> = useMemo(
     () => [
-      ["hero", "Hero"],
-      ["find_your_space", "Find Your Space"],
-      ["workspace_specs", "Workspace Specs"],
+      ["hero", "Top banner"],
+      ["find_your_space", "Find your space"],
+      ["workspace_specs", "Facilities & specs"],
       ["gallery", "About & Gallery"],
-      ["memberships", "Membership Plans"],
-      ["booking_section", "Booking Section"],
-      ["testimonials_section", "Testimonials"],
-      ["final_cta", "Final CTA"],
-      ["section_order", "Visibility & Order"],
+      ["memberships", "Membership plans"],
+      ["booking_section", "Booking area"],
+      ["testimonials_section", "Reviews"],
+      ["final_cta", "Bottom call-to-action"],
+      ["section_order", "Show / hide & order"],
     ],
     []
   );
@@ -272,117 +272,82 @@ export default function CoworkingCmsStudio() {
 
   return (
     <div className="space-y-6 text-white">
-      {/* Studio Top Command Bar */}
-      <div className="rounded-3xl border border-white/15 bg-[#122B21]/90 backdrop-blur-xl p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-xl font-bold text-white">Co-Working Super Admin Studio</h2>
-            {hasDraftChanges ? (
-              <span className="rounded-full border border-[#F5C724]/60 bg-[#F5C724]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#F5C724]">
-                Unpublished Draft Changes
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0B1B14] px-2.5 py-0.5 text-[11px] font-semibold text-white/80">
-                <CheckCircle2 className="h-3 w-3 text-[#F5C724]" /> Live Synced
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-white/70 mt-1">
-            Last updated: {lastUpdated ? new Date(lastUpdated).toLocaleString("en-IN") : "—"}
-          </p>
+      {/* Status and main actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {hasDraftChanges ? (
+            <span className="rounded-full border border-[#F5C724]/60 bg-[#F5C724]/15 px-3 py-1 text-sm font-semibold text-[#F5C724]">
+              Changes not published yet
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-sm font-medium text-emerald-200">
+              <CheckCircle2 className="h-4 w-4" /> Everything is live
+            </span>
+          )}
+          <span className="text-sm text-[#B5C7BF]">
+            Last updated {lastUpdated ? new Date(lastUpdated).toLocaleString("en-IN") : "—"}
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() =>
-              setPreviewMode((m) => (m === "desktop" ? "off" : "desktop"))
-            }
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer ${
-              previewMode === "desktop"
-                ? "border-[#F5C724] bg-[#F5C724]/15 text-[#F5C724]"
-                : "border-white/15 bg-[#0B1B14] text-white/80 hover:text-white"
-            }`}
+            onClick={() => setPreviewMode((m) => (m === "desktop" ? "off" : "desktop"))}
+            className={`${"inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-sm font-medium text-[#F4F6F5] hover:bg-white/10 cursor-pointer"} ${previewMode === "desktop" ? "!border-[#F5C724] !text-[#F5C724]" : ""}`}
           >
-            <Monitor className="h-3.5 w-3.5" /> Desktop Preview
+            <Monitor className="h-4 w-4" /> Preview
           </button>
-
           <button
             type="button"
-            onClick={() =>
-              setPreviewMode((m) => (m === "mobile" ? "off" : "mobile"))
-            }
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer ${
-              previewMode === "mobile"
-                ? "border-[#F5C724] bg-[#F5C724]/15 text-[#F5C724]"
-                : "border-white/15 bg-[#0B1B14] text-white/80 hover:text-white"
-            }`}
+            onClick={() => setPreviewMode((m) => (m === "mobile" ? "off" : "mobile"))}
+            className={`${"inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-sm font-medium text-[#F4F6F5] hover:bg-white/10 cursor-pointer"} ${previewMode === "mobile" ? "!border-[#F5C724] !text-[#F5C724]" : ""}`}
           >
-            <Smartphone className="h-3.5 w-3.5" /> Mobile Preview
+            <Smartphone className="h-4 w-4" /> Phone view
           </button>
-
-          <button
-            type="button"
-            onClick={() => void loadAll()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#0B1B14] px-3 py-2 text-xs font-semibold text-white/80 hover:text-white cursor-pointer"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Sync
+          <button type="button" onClick={() => void loadAll()} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-sm font-medium text-[#F4F6F5] hover:bg-white/10 cursor-pointer">
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
           </button>
-
           {hasDraftChanges ? (
-            <button
-              type="button"
-              onClick={resetDraft}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#0B1B14] px-3 py-2 text-xs font-semibold text-white/80 hover:text-[#F5C724] cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" /> Reset Draft
+            <button type="button" onClick={resetDraft} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-sm font-medium text-[#F4F6F5] hover:bg-white/10 cursor-pointer">
+              <RotateCcw className="h-4 w-4" /> Undo changes
             </button>
           ) : null}
-
           <button
             type="button"
             disabled={publishing}
             onClick={publishAllDrafts}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] hover:bg-[#FED93C] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C724] px-5 py-2 text-sm font-bold text-[#081116] hover:bg-[#FED93C] disabled:opacity-60 cursor-pointer"
           >
-            {publishing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-            <span>Publish Live</span>
+            {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            <span>Publish to website</span>
           </button>
-
-          <a
-            href="/coworking"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F5C724]/50 bg-[#0B1B14] px-3.5 py-2 text-xs font-bold text-[#F5C724] hover:bg-[#17362A]"
-          >
-            View Live /coworking <ExternalLink className="h-3.5 w-3.5" />
-          </a>
         </div>
       </div>
 
-      {/* 9-Module Navigation Bar */}
-      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/12 bg-[#0B1B14] p-1.5">
+      {/* Parts of the Co-work area */}
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {(
           [
-            ["cms", "CMS Studio"],
-            ["resources", "Workspaces & Resources"],
-            ["availability", "Availability & Calendar"],
+            ["cms", "Page content"],
+            ["resources", "Desks & rooms"],
+            ["availability", "Availability"],
             ["bookings", "Bookings"],
-            ["pricing", "Memberships & Pricing"],
-            ["enquiries", "Enquiries & Visits"],
-            ["testimonials", "Testimonials"],
+            ["pricing", "Plans & prices"],
+            ["enquiries", "Enquiries & visits"],
+            ["testimonials", "Reviews"],
             ["finance", "Finance & GST"],
-            ["media", "Media Library"],
+            ["media", "Photos & videos"],
           ] as [AdminModule, string][]
         ).map(([id, label]) => (
           <button
             key={id}
             type="button"
             onClick={() => setModule(id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            aria-current={module === id ? "page" : undefined}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition cursor-pointer ${
               module === id
-                ? "bg-[#F5C724] text-[#122B21]"
-                : "text-white/75 hover:text-white hover:bg-[#122B21]"
+                ? "bg-[#F5C724] text-[#081116]"
+                : "bg-white/[0.06] text-[#DCE6E1] hover:bg-white/[0.12]"
             }`}
           >
             {label}
@@ -420,7 +385,7 @@ export default function CoworkingCmsStudio() {
       {loading ? (
         <div className="rounded-3xl border border-white/12 bg-[#122B21]/60 p-12 flex items-center justify-center gap-2">
           <Loader2 className="h-5 w-5 animate-spin text-[#F5C724]" />
-          <span className="text-sm text-white/75">Loading Co-Working Studio...</span>
+          <span className="text-sm text-white/75">Loading…</span>
         </div>
       ) : (
         <>
@@ -463,14 +428,14 @@ export default function CoworkingCmsStudio() {
                 {cmsTab === "hero" && hero ? (
                   <div className="space-y-5">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold">Hero Section</h3>
+                      <h3 className="text-lg font-bold">Top banner</h3>
                       <button
                         type="button"
                         disabled={saving}
                         onClick={() => saveDraftSection("hero", hero as unknown as Record<string, unknown>, hero.is_visible !== false)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                       >
-                        <Save className="h-3.5 w-3.5" /> Save Draft
+                        <Save className="h-3.5 w-3.5" /> Save draft
                       </button>
                     </div>
 
@@ -548,7 +513,7 @@ export default function CoworkingCmsStudio() {
                     </div>
 
                     <div className="space-y-3 pt-2">
-                      <h4 className="text-sm font-bold text-[#F5C724]">Architectural Walkthrough Scenes</h4>
+                      <h4 className="text-sm font-bold text-[#F5C724]">Walkthrough scenes</h4>
                       {hero.scenes.map((sc, idx) => (
                         <div key={sc.id} className="rounded-2xl border border-white/12 bg-[#0B1B14]/75 p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
                           <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -607,7 +572,7 @@ export default function CoworkingCmsStudio() {
                 {cmsTab === "find_your_space" && findSpace ? (
                   <div className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="text-lg font-bold">Find Your Space (Orbit &amp; Laptop)</h3>
+                      <h3 className="text-lg font-bold">Find your space</h3>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -642,7 +607,7 @@ export default function CoworkingCmsStudio() {
                           onClick={() => saveDraftSection("find_your_space", findSpace as unknown as Record<string, unknown>, findSpace.is_visible !== false)}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                         >
-                          <Save className="h-3.5 w-3.5" /> Save Draft
+                          <Save className="h-3.5 w-3.5" /> Save draft
                         </button>
                       </div>
                     </div>
@@ -812,7 +777,7 @@ export default function CoworkingCmsStudio() {
                 {cmsTab === "workspace_specs" && specs ? (
                   <div className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="text-lg font-bold">Workspace Specifications</h3>
+                      <h3 className="text-lg font-bold">Facilities & specs</h3>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -842,7 +807,7 @@ export default function CoworkingCmsStudio() {
                           onClick={() => saveDraftSection("workspace_specs", specs as unknown as Record<string, unknown>, specs.is_visible !== false)}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                         >
-                          <Save className="h-3.5 w-3.5" /> Save Draft
+                          <Save className="h-3.5 w-3.5" /> Save draft
                         </button>
                       </div>
                     </div>
@@ -935,7 +900,7 @@ export default function CoworkingCmsStudio() {
                 {cmsTab === "gallery" && gallery ? (
                   <div className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="text-lg font-bold">About &amp; Architectural Gallery</h3>
+                      <h3 className="text-lg font-bold">About & gallery</h3>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -967,7 +932,7 @@ export default function CoworkingCmsStudio() {
                           onClick={() => saveDraftSection("gallery", gallery as unknown as Record<string, unknown>, gallery.is_visible !== false)}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                         >
-                          <Save className="h-3.5 w-3.5" /> Save Draft
+                          <Save className="h-3.5 w-3.5" /> Save draft
                         </button>
                       </div>
                     </div>
@@ -1076,7 +1041,7 @@ export default function CoworkingCmsStudio() {
                         onClick={() => saveDraftSection("memberships", memberships as unknown as Record<string, unknown>, memberships.is_visible !== false)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                       >
-                        <Save className="h-3.5 w-3.5" /> Save Draft
+                        <Save className="h-3.5 w-3.5" /> Save draft
                       </button>
                     </div>
 
@@ -1187,14 +1152,14 @@ export default function CoworkingCmsStudio() {
                 {cmsTab === "booking_section" && bookingSec ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold">Booking Section Settings</h3>
+                      <h3 className="text-lg font-bold">Booking area</h3>
                       <button
                         type="button"
                         disabled={saving}
                         onClick={() => saveDraftSection("booking_section", bookingSec as unknown as Record<string, unknown>, bookingSec.is_visible !== false)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                       >
-                        <Save className="h-3.5 w-3.5" /> Save Draft
+                        <Save className="h-3.5 w-3.5" /> Save draft
                       </button>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1249,14 +1214,14 @@ export default function CoworkingCmsStudio() {
                 {cmsTab === "testimonials_section" && testimonialsSec ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold">Testimonials Section</h3>
+                      <h3 className="text-lg font-bold">Reviews section</h3>
                       <button
                         type="button"
                         disabled={saving}
                         onClick={() => saveDraftSection("testimonials_section", testimonialsSec as unknown as Record<string, unknown>, testimonialsSec.is_visible !== false)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                       >
-                        <Save className="h-3.5 w-3.5" /> Save Draft
+                        <Save className="h-3.5 w-3.5" /> Save draft
                       </button>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1288,14 +1253,14 @@ export default function CoworkingCmsStudio() {
                 {cmsTab === "final_cta" && finalCta ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold">Final CTA &amp; Visit Details</h3>
+                      <h3 className="text-lg font-bold">Bottom call-to-action & visit details</h3>
                       <button
                         type="button"
                         disabled={saving}
                         onClick={() => saveDraftSection("final_cta", finalCta as unknown as Record<string, unknown>, finalCta.is_visible !== false)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                       >
-                        <Save className="h-3.5 w-3.5" /> Save Draft
+                        <Save className="h-3.5 w-3.5" /> Save draft
                       </button>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1367,14 +1332,14 @@ export default function CoworkingCmsStudio() {
                 {cmsTab === "section_order" && sectionOrder ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold">Section Visibility &amp; Order</h3>
+                      <h3 className="text-lg font-bold">Show / hide & order</h3>
                       <button
                         type="button"
                         disabled={saving}
                         onClick={() => saveDraftSection("section_order", sectionOrder as unknown as Record<string, unknown>, true)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
                       >
-                        <Save className="h-3.5 w-3.5" /> Save Draft
+                        <Save className="h-3.5 w-3.5" /> Save draft
                       </button>
                     </div>
                     <div className="space-y-2">
@@ -1440,7 +1405,7 @@ export default function CoworkingCmsStudio() {
           {/* MODULE 2: WORKSPACES & RESOURCES */}
           {module === "resources" ? (
             <div className="rounded-3xl border border-white/12 bg-[#122B21]/85 p-6 space-y-5">
-              <h3 className="text-lg font-bold">Workspaces &amp; Bookable Resources</h3>
+              <h3 className="text-lg font-bold">Desks & rooms that can be booked</h3>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 rounded-2xl border border-white/12 bg-[#0B1B14] p-4">
                 <input
                   value={newResName}
@@ -1577,7 +1542,7 @@ export default function CoworkingCmsStudio() {
           {/* MODULE 4: BOOKINGS */}
           {module === "bookings" ? (
             <div className="rounded-3xl border border-white/12 bg-[#122B21]/85 p-6 space-y-4">
-              <h3 className="text-lg font-bold">Co-Working Bookings</h3>
+              <h3 className="text-lg font-bold">Bookings</h3>
               {bookings.length === 0 ? (
                 <p className="text-sm text-white/70">No co-working bookings recorded yet.</p>
               ) : (
@@ -1618,7 +1583,7 @@ export default function CoworkingCmsStudio() {
           {/* MODULE 5: PRICING */}
           {module === "pricing" && pricing ? (
             <div className="rounded-3xl border border-white/12 bg-[#122B21]/85 p-6 space-y-4">
-              <h3 className="text-lg font-bold">Operational Tax &amp; Pricing Config</h3>
+              <h3 className="text-lg font-bold">Tax & pricing</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs text-white/70 mb-1">Base Rate (₹)</label>
@@ -1662,7 +1627,7 @@ export default function CoworkingCmsStudio() {
                 }}
                 className="rounded-xl bg-[#F5C724] px-4 py-2 text-xs font-extrabold text-[#122B21] cursor-pointer"
               >
-                Save Tax &amp; Pricing
+                Save tax & pricing
               </button>
             </div>
           ) : null}
@@ -1670,7 +1635,7 @@ export default function CoworkingCmsStudio() {
           {/* MODULE 6: ENQUIRIES */}
           {module === "enquiries" ? (
             <div className="rounded-3xl border border-white/12 bg-[#122B21]/85 p-6 space-y-4">
-              <h3 className="text-lg font-bold">Workspace Enquiries &amp; Visit Requests</h3>
+              <h3 className="text-lg font-bold">Enquiries & visit requests</h3>
               <div className="space-y-2">
                 {enquiries.map((eq) => (
                   <div
@@ -1691,7 +1656,7 @@ export default function CoworkingCmsStudio() {
           {/* MODULE 7: TESTIMONIALS */}
           {module === "testimonials" ? (
             <div className="rounded-3xl border border-white/12 bg-[#122B21]/85 p-6 space-y-4">
-              <h3 className="text-lg font-bold">Customer Testimonials</h3>
+              <h3 className="text-lg font-bold">Customer reviews</h3>
               <div className="space-y-2.5">
                 {testimonials.map((t) => (
                   <div
@@ -1735,7 +1700,7 @@ export default function CoworkingCmsStudio() {
           {module === "media" ? (
             <div className="rounded-3xl border border-white/12 bg-[#122B21]/85 p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold">Co-Working Media Library</h3>
+                <h3 className="text-lg font-bold">Photos & videos</h3>
                 <button
                   type="button"
                   onClick={() => void loadMedia()}

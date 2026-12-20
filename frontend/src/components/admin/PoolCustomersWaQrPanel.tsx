@@ -53,10 +53,10 @@ export default function PoolCustomersWaQrPanel() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-white">
-              Swimming Pool User &amp; Academy Directory
+              Swimmers
             </h2>
             <p className="text-xs text-[#B5C7BF]">
-              Swimmer, guardian, batch/skill level, medical/swim notes &amp; pass status.
+              Swimmer, guardian, batch, notes and pass status.
             </p>
           </div>
           <div className="relative">
@@ -64,7 +64,7 @@ export default function PoolCustomersWaQrPanel() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search swimmer or batch..."
+              placeholder="Search swimmer or batch…"
               className="rounded-full border border-white/15 bg-[#081116]/75 pl-8 pr-4 py-1.5 text-xs text-white"
             />
           </div>
@@ -123,7 +123,7 @@ export default function PoolCustomersWaQrPanel() {
         <div className="lg:col-span-7 rounded-3xl border border-white/20 bg-white/[0.06] backdrop-blur-2xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-white">
-              Pool WhatsApp Templates &amp; QR Delivery
+              WhatsApp messages & QR passes
             </h3>
             <div className="inline-flex rounded-full border border-[#F5C724]/35 bg-[#081116] p-1 text-xs">
               {(["AUTO", "MANUAL"] as const).map((m) => (
@@ -162,7 +162,7 @@ export default function PoolCustomersWaQrPanel() {
 
         <div className="lg:col-span-5 rounded-3xl border border-white/20 bg-white/[0.06] backdrop-blur-2xl p-6 space-y-4">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <QrCode className="h-4 w-4 text-[#F5C724]" /> Pool QR Pass Verifier
+            <QrCode className="h-4 w-4 text-[#F5C724]" /> Check a QR pass
           </h3>
           <div className="flex flex-col items-center rounded-2xl bg-white p-4 text-[#081116]">
             <QRCodeSVG value={qrToken} size={120} />

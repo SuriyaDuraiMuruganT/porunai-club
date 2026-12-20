@@ -32,15 +32,15 @@ type PoolCmsSectionId =
   | "visibility";
 
 const SECTIONS: { id: PoolCmsSectionId; label: string; group: string }[] = [
-  { id: "hero", label: "Hero & Specifications", group: "Page" },
-  { id: "cleaning", label: "How We Clean & Maintain", group: "Content" },
-  { id: "trust", label: "Why Swimmers Can Trust", group: "Content" },
-  { id: "booking", label: "Booking & Mascot", group: "Operations" },
-  { id: "academy", label: "Find Your Flow & Programmes", group: "Academy" },
-  { id: "helpMeChoose", label: "Help Me Choose", group: "Academy" },
-  { id: "coaches", label: "Coach Directory", group: "Academy" },
-  { id: "finalCta", label: "Final CTA", group: "Page" },
-  { id: "visibility", label: "Section Visibility & Order", group: "Settings" },
+  { id: "hero", label: "Top banner & facts", group: "Page" },
+  { id: "cleaning", label: "How we keep it clean", group: "Content" },
+  { id: "trust", label: "Why swimmers trust us", group: "Content" },
+  { id: "booking", label: "Booking area", group: "Operations" },
+  { id: "academy", label: "Programmes", group: "Academy" },
+  { id: "helpMeChoose", label: "Help me choose", group: "Academy" },
+  { id: "coaches", label: "Coaches", group: "Academy" },
+  { id: "finalCta", label: "Bottom call-to-action", group: "Page" },
+  { id: "visibility", label: "Show / hide & order", group: "Settings" },
 ];
 
 function CMSMediaField({
@@ -356,9 +356,9 @@ export default function PoolCmsStudio() {
         <div className="flex items-center gap-3">
           <Sparkles className="h-5 w-5 text-[#FED93C]" />
           <div>
-            <h2 className="text-base font-bold text-white">Swimming Pool · CMS Studio</h2>
+            <h2 className="text-base font-bold text-white">Pool page content</h2>
             <p className="text-xs text-[#BBCBC5]">
-              {unsaved ? "Unsaved changes" : "Ready"}
+              {unsaved ? "You have unsaved changes" : "All changes saved"}
             </p>
           </div>
         </div>
@@ -381,7 +381,7 @@ export default function PoolCmsStudio() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#FED93C]/40 bg-[#1C3B33] px-3.5 py-2 text-xs font-bold text-[#FED93C] hover:bg-[#23483E] cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
-            <span>Save Draft</span>
+            <span>Save draft</span>
           </button>
 
           <button
@@ -391,7 +391,7 @@ export default function PoolCmsStudio() {
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#FED93C] px-4 py-2 text-xs font-extrabold text-[#142D27] hover:bg-[#ffe15c] cursor-pointer"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>{saving ? "Saving..." : "Publish"}</span>
+            <span>{saving ? "Saving…" : "Publish to website"}</span>
           </button>
         </div>
       </div>
@@ -412,7 +412,7 @@ export default function PoolCmsStudio() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search sections..."
+              placeholder="Find a section…"
               className="w-full rounded-lg border border-white/15 bg-[#0D211C] pl-8 pr-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-[#FED93C] focus:outline-none"
             />
           </div>
@@ -518,7 +518,7 @@ export default function PoolCmsStudio() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CMSMediaField
-                  label="Hero Background Video"
+                  label="Banner video"
                   type="video"
                   value={heroData.videoUrl}
                   onChange={(url) => {
@@ -527,7 +527,7 @@ export default function PoolCmsStudio() {
                   }}
                 />
                 <CMSMediaField
-                  label="Hero Poster / Fallback Image"
+                  label="Banner image (shown while video loads)"
                   type="image"
                   value={heroData.posterUrl}
                   onChange={(url) => {
@@ -637,7 +637,7 @@ export default function PoolCmsStudio() {
                   />
 
                   <CMSMediaField
-                    label="Process Photograph"
+                    label="Step photo"
                     type="image"
                     value={item.image}
                     alt={item.alt}
@@ -663,7 +663,7 @@ export default function PoolCmsStudio() {
             <div className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CMSMediaField
-                  label="Default Circle Video"
+                  label="Main video"
                   type="video"
                   value={trustMedia.defaultVideo}
                   onChange={(url) => {
@@ -672,7 +672,7 @@ export default function PoolCmsStudio() {
                   }}
                 />
                 <CMSMediaField
-                  label="Static Fallback Image"
+                  label="Backup image"
                   type="image"
                   value={trustMedia.staticFallback}
                   onChange={(url) => {
@@ -746,7 +746,7 @@ export default function PoolCmsStudio() {
                 />
               </div>
               <CMSMediaField
-                label="Swimming Mascot (Transparent WebP/PNG)"
+                label="Mascot image (transparent PNG or WebP)"
                 type="image"
                 value={bookingCms.mascotImage}
                 onChange={(url) => {
@@ -778,7 +778,7 @@ export default function PoolCmsStudio() {
                         );
                         markDirty();
                       }}
-                      placeholder="Display Name"
+                      placeholder="Name shown on the page"
                       className="rounded-lg border border-white/15 bg-[#0D211C] px-3 py-1.5 text-xs text-white"
                     />
                     <input
@@ -791,7 +791,7 @@ export default function PoolCmsStudio() {
                         );
                         markDirty();
                       }}
-                      placeholder="Monthly Fee"
+                      placeholder="Monthly fee (₹)"
                       className="rounded-lg border border-white/15 bg-[#0D211C] px-3 py-1.5 text-xs text-white font-mono"
                     />
                     <input
@@ -804,12 +804,12 @@ export default function PoolCmsStudio() {
                         );
                         markDirty();
                       }}
-                      placeholder="Session Timing"
+                      placeholder="Session time"
                       className="rounded-lg border border-white/15 bg-[#0D211C] px-3 py-1.5 text-xs text-white font-mono"
                     />
                   </div>
                   <CMSMediaField
-                    label="Programme 4:3 Photo"
+                    label="Programme photo"
                     type="image"
                     value={prog.image}
                     onChange={(url) => {
