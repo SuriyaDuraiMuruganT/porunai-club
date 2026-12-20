@@ -79,12 +79,12 @@ export default function QuickDateStrip({ c }: { c: BookingFlow }) {
               }`}
             >
               {monthChanged && (
-                <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#142D27] border border-[#FED93C]/40 px-1.5 text-[9px] font-bold text-[#FED93C]">
+                <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#142D27] border border-[#FED93C]/40 px-1.5 text-[11px] font-bold text-[#FED93C]">
                   {monthShort}
                 </span>
               )}
               <span
-                className={`block text-[9px] font-bold uppercase tracking-normal ${
+                className={`block text-[11px] font-bold uppercase tracking-normal ${
                   isSelected ? "text-[#142D27]/80" : "text-[#ADC6BC]"
                 }`}
               >
@@ -93,7 +93,7 @@ export default function QuickDateStrip({ c }: { c: BookingFlow }) {
               <span className="block text-sm font-black mt-0.5 tabular-nums">
                 {dayNum} {monthShort}
               </span>
-              <span className="mt-1 inline-flex items-center justify-center gap-1 text-[9px] font-bold">
+              <span className="mt-1 inline-flex items-center justify-center gap-1 text-[11px] font-bold">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     isSelected ? "bg-[#142D27]" : dotColor

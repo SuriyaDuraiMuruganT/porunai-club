@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
 import type { AuthUser } from "./AuthContext";
 
@@ -19,8 +19,12 @@ export default function PasswordAuthForm({ onDone }: { onDone: (r: PasswordAuthR
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const digits = phone.replace(/\D/g, "").slice(-10);
+  // Say what is missing as soon as the customer has typed something, instead of a silently greyed-out button.
+  const phoneHint = phone && digits.length < 10 ? "Enter all 10 digits of your mobile number." : null;
+  const passwordHint = mode === "register" && password && password.length < 8 ? "Use at least 8 characters." : null;
   const valid = digits.length === 10 && password.length >= (mode === "register" ? 8 : 1) && (mode === "login" || name.trim().length >= 2);
 
   const submit = async (e: React.FormEvent) => {
@@ -79,21 +83,38 @@ export default function PasswordAuthForm({ onDone }: { onDone: (r: PasswordAuthR
           placeholder="98765 43210"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
+          aria-invalid={Boolean(phoneHint)}
+          aria-describedby={phoneHint ? "porunai-auth-phone-hint" : undefined}
         />
+        {phoneHint && <p id="porunai-auth-phone-hint" className="text-xs text-amber-200">{phoneHint}</p>}
       </div>
 
       <div className="space-y-1.5">
         <label htmlFor="porunai-auth-password" className="text-xs font-semibold text-[#B5C7BF]">
           Password{mode === "register" ? " (at least 8 characters)" : ""}
         </label>
-        <input
-          id="porunai-auth-password"
-          className={field}
-          type="password"
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <div className="relative">
+          <input
+            id="porunai-auth-password"
+            className={`${field} pr-12`}
+            type={showPassword ? "text" : "password"}
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={Boolean(passwordHint)}
+            aria-describedby={passwordHint ? "porunai-auth-password-hint" : undefined}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#B5C7BF] hover:text-white cursor-pointer"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        {passwordHint && <p id="porunai-auth-password-hint" className="text-xs text-amber-200">{passwordHint}</p>}
       </div>
 
       {error && (
@@ -111,7 +132,9 @@ export default function PasswordAuthForm({ onDone }: { onDone: (r: PasswordAuthR
       </button>
 
       {mode === "login" && (
-        <p className="text-center text-xs text-[#B5C7BF]">Forgot your password? Please contact the club.</p>
+        <p className="text-center text-xs text-[#B5C7BF]">
+          Forgot your password? Please contact the club and we will help you.
+        </p>
       )}
 
       <button

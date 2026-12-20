@@ -205,7 +205,7 @@ export default function MyBookingsPage() {
             >
               <span>{tab.label}</span>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
                   isActive ? "bg-[#081116]/20 text-[#081116]" : "bg-white/10 text-[#F5C724]"
                 }`}
               >
@@ -272,17 +272,17 @@ export default function MyBookingsPage() {
                       {b.booking_reference}
                     </span>
                     {b.source && (
-                      <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-bold uppercase text-[#B5C7BF]">
+                      <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-bold uppercase text-[#B5C7BF]">
                         {b.source}
                       </span>
                     )}
                     {b.external_booking_id && (
-                      <span className="font-mono text-[10px] text-[#FED93C]">
+                      <span className="font-mono text-[11px] text-[#FED93C]">
                         PlaySpots #{b.external_booking_id}
                       </span>
                     )}
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                         b.booking_status === "CONFIRMED"
                           ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
                           : b.booking_status === "CANCELLED"
@@ -357,10 +357,10 @@ export default function MyBookingsPage() {
                       />
                     </div>
                     <div className="space-y-0.5">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#F5C724]">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#F5C724]">
                         {hasActiveQr ? "One-Time QR Pass" : b.qr_status || "QR Pass"}
                       </div>
-                      <div className="font-mono text-[9px] text-[#B5C7BF] break-all">
+                      <div className="font-mono text-[11px] text-[#B5C7BF] break-all">
                         {b.qr_token}
                       </div>
                     </div>

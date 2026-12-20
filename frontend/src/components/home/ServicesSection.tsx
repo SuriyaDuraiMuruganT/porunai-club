@@ -131,7 +131,7 @@ function ScrollServiceCard({
         <div>
           {/* 1. Framed Photo Area + Top-Left Pill Badge */}
           <div className="relative">
-            <div className="relative h-48 xl:h-52 w-full rounded-[18px] bg-[#0e221a] overflow-hidden border border-white/10">
+            <div className="relative h-56 xl:h-60 w-full rounded-[18px] bg-[#0e221a] overflow-hidden border border-white/10">
               {service.imageUrl ? (
                 <img loading="lazy" decoding="async"
                   src={encodeURI(service.imageUrl)}
@@ -158,7 +158,7 @@ function ScrollServiceCard({
                 className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out bg-gradient-to-r from-transparent via-white/45 to-transparent"
               />
               <BannerIcon className="h-3 w-3 shrink-0 stroke-[2.3]" />
-              <span className="truncate text-[10px] font-bold tracking-tight">
+              <span className="truncate text-xs font-bold tracking-tight">
                 {service.bannerText}
               </span>
             </div>
@@ -170,11 +170,8 @@ function ScrollServiceCard({
               {service.title}
             </h3>
 
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#F5C724] group-hover:text-[#ffe066] transition-colors shrink-0">
-              <span>{service.actionLabel || "Book"}</span>
-              <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </span>
           </div>
+          {service.priceText && <p className="mt-1 px-1 text-sm font-bold text-[#F5C724]">{service.priceText}</p>}
 
           {/* 4. Divider */}
           <div className="my-2.5 mx-1 h-px bg-white/10" />
@@ -190,13 +187,19 @@ function ScrollServiceCard({
                 className="group/tile rounded-xl bg-[#122B21]/85 hover:bg-[#122B21] border border-white/10 hover:border-[#F5C724]/55 py-1.5 px-0.5 flex flex-col items-center justify-center text-center transition-all duration-200 hover:-translate-y-0.5"
               >
                 <FeatIcon className="h-3.5 w-3.5 text-[#F5C724]/85 group-hover/tile:text-[#F5C724] group-hover/tile:scale-110 transition-transform duration-200 stroke-[1.9]" />
-                <span className="mt-1 w-full truncate text-[9px] font-medium text-[#d4e0da] group-hover/tile:text-[#F4F6F5]">
+                <span className="mt-1 w-full truncate text-[11px] font-medium text-[#d4e0da] group-hover/tile:text-[#F4F6F5]">
                   {feat.label}
                 </span>
               </div>
             );
           })}
         </div>
+
+        {/* 6. One clear action (the whole card is also a link) */}
+        <span className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#F5C724] group-hover:bg-[#ffd644] px-4 py-2.5 text-sm font-bold text-[#081116] transition-colors">
+          {service.actionLabel || "Book"}
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </span>
       </Link>
     </motion.div>
   );

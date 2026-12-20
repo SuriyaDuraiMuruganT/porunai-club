@@ -752,6 +752,16 @@ export default function HomePageSettingsPanel() {
                         className="rounded-lg bg-[#081116] px-2.5 py-2 text-white"
                       />
                       <input
+                        value={item.priceText || ""}
+                        onChange={(e) => {
+                          const next = [...services.items];
+                          next[idx] = { ...item, priceText: e.target.value };
+                          setServices({ ...services, items: next });
+                        }}
+                        placeholder="Price line (e.g. From ₹800 / hour), optional"
+                        className="rounded-lg bg-[#081116] px-2.5 py-2 text-white"
+                      />
+                      <input
                         value={item.actionLabel || ""}
                         onChange={(e) => {
                           const next = [...services.items];

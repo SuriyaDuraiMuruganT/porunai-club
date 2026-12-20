@@ -51,7 +51,7 @@ export default function StageProgress({ c }: { c: BookingFlow }) {
       </div>
 
       {availability && (
-        <span className="hidden sm:inline-block rounded-full border border-white/12 bg-[#142D27] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ADC6BC]">
+        <span className="hidden sm:inline-block rounded-full border border-white/12 bg-[#142D27] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#ADC6BC]">
           {bookingMode === "FIXED" ? "Fixed 75m Slots" : "Flexible Timing"}
         </span>
       )}

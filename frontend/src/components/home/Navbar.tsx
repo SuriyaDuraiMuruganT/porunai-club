@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, LogOut, Menu, Ticket, X } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
+import BookNowMenu from "./BookNowMenu";
 
 const FACILITY_ITEMS = [
   { label: "Turf", desc: "7s Football, Box Cricket & Volleyball", href: "/turf" },
@@ -254,12 +255,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                   Book Now
                 </button>
               ) : (
-                <Link
-                  href="/turf#book-slots"
-                  className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] shadow-[0_6px_20px_rgba(245,199,36,0.28)] transition"
-                >
-                  Book Now
-                </Link>
+                <BookNowMenu />
               )}
 
               <button
@@ -454,13 +450,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                   </button>
                 </>
               ) : (
-                <Link
-                  href="/turf#book-slots"
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full text-center rounded-full bg-[#F5C724] px-4 py-2.5 text-xs font-bold text-[#081116]"
-                >
-                  Book Now
-                </Link>
+                <BookNowMenu inline onPick={() => setMobileOpen(false)} />
               )}
             </div>
           </div>

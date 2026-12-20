@@ -428,13 +428,13 @@ export default function SplitBookingPanel({
                           : `border-white/10 ${cardIdleSurface} text-[#F4F6F5] hover:border-[#F5C724]/40`
                       }`}
                     >
-                      <div className="text-[10px] uppercase tracking-wider text-[#B5C7BF]">
+                      <div className="text-[11px] uppercase tracking-wider text-[#B5C7BF]">
                         {d.toLocaleDateString("en-IN", { weekday: "short" })}
                       </div>
                       <div className="mt-0.5 text-base font-bold">
                         {d.getDate()}
                       </div>
-                      <div className="text-[10px] text-[#B5C7BF]">
+                      <div className="text-[11px] text-[#B5C7BF]">
                         {d.toLocaleDateString("en-IN", { month: "short" })}
                       </div>
                     </button>
@@ -496,7 +496,7 @@ export default function SplitBookingPanel({
                           {opt.title}
                         </span>
                         {opt.badge && (
-                          <span className="shrink-0 rounded-full bg-[#F5C724]/15 border border-[#F5C724]/40 px-2 py-0.5 text-[10px] font-semibold text-[#F5C724]">
+                          <span className="shrink-0 rounded-full bg-[#F5C724]/15 border border-[#F5C724]/40 px-2 py-0.5 text-[11px] font-semibold text-[#F5C724]">
                             {opt.badge}
                           </span>
                         )}

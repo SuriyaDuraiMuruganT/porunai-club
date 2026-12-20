@@ -59,7 +59,7 @@ export default function ReservationSummary({ c }: { c: BookingFlow }) {
             <dd className="font-bold text-white tabular-nums text-right">
               {selectionSummary.endLabel}
               {selectionSummary.nextDayNote && (
-                <span className="block text-[10px] font-semibold text-[#FED93C]">
+                <span className="block text-[11px] font-semibold text-[#FED93C]">
                   {selectionSummary.nextDayNote}
                 </span>
               )}
@@ -109,11 +109,11 @@ export default function ReservationSummary({ c }: { c: BookingFlow }) {
 
         <div className="mt-4 rounded-2xl border border-[#FED93C]/30 bg-[#0B1F19] p-4 flex items-baseline justify-between">
           <div>
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#ADC6BC]">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#ADC6BC]">
               {lang === "ta" ? "மொத்தத் தொகை" : "Total"}
             </span>
             {gstMode === "INCLUSIVE" && selectionSummary.hasTiming && (
-              <span className="block text-[10px] text-emerald-300 mt-0.5">
+              <span className="block text-[11px] text-emerald-300 mt-0.5">
                 Incl. of GST
               </span>
             )}
