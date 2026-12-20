@@ -332,7 +332,7 @@ export default function TurfCalendarModal({
                 <span className="ml-2 text-amber-300">· {draftSummary.holidayName}</span>
               )}
               {showPromoDates && draftSummary.offerBadge && (
-                <span className="ml-2 rounded-full bg-[#FED93C]/20 px-2 py-0.5 text-[10px] font-bold text-[#FED93C]">
+                <span className="ml-2 rounded-full bg-[#FED93C]/20 px-2 py-0.5 text-[11px] font-bold text-[#FED93C]">
                   {draftSummary.offerBadge}
                 </span>
               )}

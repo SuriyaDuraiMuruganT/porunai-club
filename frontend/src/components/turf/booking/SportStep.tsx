@@ -63,7 +63,7 @@ export default function SportStep({ c }: { c: BookingFlow }) {
                 />
               </div>
 
-              <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#FED93C]">
+              <div className="text-[11px] font-black uppercase tracking-[0.16em] text-[#FED93C]">
                 {sp.format_label}
               </div>
               <p className="mt-1 text-lg font-black text-white">

@@ -147,7 +147,7 @@ export default function FlexibleSlotsView({ c }: { c: BookingFlow }) {
                             )}
                           </div>
                           <div
-                            className={`text-[10px] mt-0.5 tabular-nums ${
+                            className={`text-[11px] mt-0.5 tabular-nums ${
                               isSelected
                                 ? "text-[#142D27]/80 font-bold"
                                 : "text-[#ADC6BC]"

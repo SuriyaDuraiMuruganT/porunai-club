@@ -59,10 +59,18 @@ export default function MobileSummaryBar({ c }: { c: BookingFlow }) {
         <button
           type="button"
           onClick={() => setMobileSummaryExpanded((v) => !v)}
-          className="text-left flex items-center gap-2 cursor-pointer"
+          className="min-w-0 text-left flex items-center gap-2 cursor-pointer"
         >
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#ADC6BC] flex items-center gap-1">
+          <div className="min-w-0">
+            {/* What the customer has picked, on one line */}
+            <div className="truncate text-xs font-semibold text-white">
+              {selectionSummary.hasTiming
+                ? `${activeSportObj ? activeSportObj.name_en : "Slot"} · ${selectionSummary.startLabel} – ${selectionSummary.endLabel}`
+                : activeSportObj
+                  ? `${activeSportObj.name_en} · choose a time`
+                  : "Choose a sport"}
+            </div>
+            <div className="text-xs font-bold uppercase tracking-wider text-[#ADC6BC] flex items-center gap-1">
               <span>{lang === "ta" ? "மொத்தம்" : "Total"}</span>
               {mobileSummaryExpanded ? (
                 <ChevronDown className="h-3 w-3 text-[#FED93C]" />

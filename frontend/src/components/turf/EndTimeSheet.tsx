@@ -134,7 +134,7 @@ export default function EndTimeSheet({
                       </span>
                       {opt.nextDayNote && (
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                             isSelected
                               ? "bg-[#142D27]/15 text-[#142D27]"
                               : "bg-white/10 text-[#ADC6BC]"
@@ -145,7 +145,7 @@ export default function EndTimeSheet({
                       )}
                       {opt.isRecommended && (
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
                             isSelected
                               ? "bg-[#142D27]/20 text-[#142D27]"
                               : "bg-emerald-500/20 text-emerald-300"

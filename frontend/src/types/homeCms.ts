@@ -31,6 +31,8 @@ export interface ServiceCardItem {
   topBadge: string;
   bannerText: string;
   bannerIcon: string;
+  /** Optional, shown on the card as the price line, e.g. "From ₹800 / hour". Empty = not shown. */
+  priceText?: string;
   actionLabel: string;
   imageUrl: string;
   href: string;

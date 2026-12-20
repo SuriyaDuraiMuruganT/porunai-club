@@ -85,7 +85,7 @@ export default function FixedSlotsView({ c }: { c: BookingFlow }) {
                     </div>
                     {slot.nextDayNote && (
                       <div
-                        className={`mt-1 text-[9px] font-bold uppercase ${
+                        className={`mt-1 text-[11px] font-bold uppercase ${
                           isSelected ? "text-[#142D27]" : "text-[#FED93C]/85"
                         }`}
                       >

@@ -278,7 +278,7 @@ export default function SplitBillSection({ syncedFee }: SplitBillSectionProps) {
                     / player ({numericPlayers} players)
                   </span>
                   {hasRoundingDiff && (
-                    <span className="rounded-full border border-[#F5C724]/30 bg-[#17362a] px-2.5 py-0.5 text-[10px] font-bold text-[#F5C724] tabular-nums">
+                    <span className="rounded-full border border-[#F5C724]/30 bg-[#17362a] px-2.5 py-0.5 text-[11px] font-bold text-[#F5C724] tabular-nums">
                       Exact ₹{exactShare.toFixed(2)} → Rounded up ₹{perPlayerShare}
                     </span>
                   )}

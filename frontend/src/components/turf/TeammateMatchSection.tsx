@@ -315,7 +315,7 @@ export default function TeammateMatchSection({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="rounded-lg border border-[#F5C724]/35 bg-[#122B21] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#F5C724]">
+                    <span className="rounded-lg border border-[#F5C724]/35 bg-[#122B21] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-[#F5C724]">
                       {item.sport}
                     </span>
                     <span
@@ -344,7 +344,7 @@ export default function TeammateMatchSection({
 
                   <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
                     <div className="rounded-xl bg-[#0c1d16]/85 border border-white/5 p-2.5">
-                      <span className="block text-[10px] uppercase tracking-wider text-[#95b1a4]">
+                      <span className="block text-[11px] uppercase tracking-wider text-[#95b1a4]">
                         Needed Role
                       </span>
                       <span className="mt-0.5 block font-bold text-[#F4F6F5]">
@@ -353,7 +353,7 @@ export default function TeammateMatchSection({
                     </div>
 
                     <div className="rounded-xl bg-[#0c1d16]/85 border border-white/5 p-2.5">
-                      <span className="block text-[10px] uppercase tracking-wider text-[#95b1a4]">
+                      <span className="block text-[11px] uppercase tracking-wider text-[#95b1a4]">
                         Skill &amp; Per-Head
                       </span>
                       <span className="mt-0.5 block font-bold text-[#F5C724] tabular-nums">

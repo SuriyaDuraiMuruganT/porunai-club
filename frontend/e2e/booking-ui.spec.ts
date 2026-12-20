@@ -32,7 +32,8 @@ async function signInViaApi(page: Page, phone: string) {
 async function reachReviewStep(page: Page) {
   await page.goto("/turf#book-slots");
   const box = section(page);
-  await expect(box.getByText("Select Your Sport")).toBeVisible();
+  // The heading text comes from the club's saved settings and swaps once they load, so wait until only one is left.
+  await expect(box.getByRole("heading", { level: 3 }).filter({ hasText: /Select .*Sport/ })).toHaveCount(1);
   await box.getByRole("button", { name: /Football/ }).first().click(); // moves on to the date step by itself
 
   // A day a few days ahead (date buttons are labelled like "Tue, 5 Jan, Available").

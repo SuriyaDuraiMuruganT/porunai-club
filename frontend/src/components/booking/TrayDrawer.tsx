@@ -77,7 +77,7 @@ export default function TrayDrawer() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#F5C724]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F5C724]">
                       {item.facility}
                     </span>
                     <h3 className="text-sm font-bold text-[#F4F6F5]">
