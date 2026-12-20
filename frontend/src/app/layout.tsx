@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Noto_Sans_Tamil, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Noto_Sans_Tamil, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastContext";
 
@@ -17,6 +17,8 @@ const sans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   display: "swap",
 });
+// Clear, neutral text face used by the login / sign-up form.
+const formSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-dm-sans", display: "swap" });
 const tamil = Noto_Sans_Tamil({
   subsets: ["tamil"],
   weight: ["500", "600", "700", "800"],
@@ -59,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${tamil.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${tamil.variable} ${formSans.variable}`}>
       <body className="bg-[#122B21] text-[#F4F6F5] antialiased">
         <ToastProvider>
           <div className="min-h-screen w-full overflow-x-clip">{children}</div>
