@@ -64,7 +64,7 @@ test("signed-in customer completes a pay-at-venue booking on the turf page", asy
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Confirm & continue to payment" }).click();
   await dialog.getByRole("button", { name: /Confirm Booking \(Pay .* at Venue\)/ }).click();
-  await expect(page.getByRole("heading", { name: "Booking Confirmed!" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "You're booked." })).toBeVisible({ timeout: 20_000 });
 });
 
 test("a guest is asked to sign in before the booking is placed", async ({ page }) => {
@@ -76,7 +76,7 @@ test("a guest is asked to sign in before the booking is placed", async ({ page }
 
   // The sign-in window opens; no booking confirmation appears.
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Booking Confirmed!" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "You're booked." })).toHaveCount(0);
 });
 
 test("the review form will not continue until the club rules are accepted", async ({ page }) => {
