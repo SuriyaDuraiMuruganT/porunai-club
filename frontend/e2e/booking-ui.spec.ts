@@ -62,6 +62,7 @@ test("signed-in customer completes a pay-at-venue booking on the turf page", asy
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Confirm & continue to payment" }).click();
   await dialog.getByRole("button", { name: /Confirm Booking \(Pay .* at Venue\)/ }).click();
   await expect(page.getByRole("heading", { name: "Booking Confirmed!" })).toBeVisible({ timeout: 20_000 });
 });
