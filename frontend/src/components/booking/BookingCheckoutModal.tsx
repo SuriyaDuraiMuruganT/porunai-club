@@ -322,20 +322,21 @@ export default function BookingCheckoutModal({
         serverAmount = nextServerAmt;
       }
 
-      // If Pay at Venue was chosen & confirmed immediately
+      // Confirmed straight away: Pay at Venue, or a test account (no payment taken)
       if (initData.booking?.booking_status === "CONFIRMED") {
         const b = initData.booking;
         const refCode = b.booking_reference;
         const qrToken = initData.qr_pass?.qr_token || `POR-QR-${refCode}`;
+        const isTest = Boolean(initData.test_account);
         setPendingBookingId(undefined);
         setProcessing(false);
         setConfirmedResult({
           refCode,
           qrToken,
-          paymentId: "PAY_AT_VENUE",
+          paymentId: isTest ? "TEST_ACCOUNT" : "PAY_AT_VENUE",
           finalTotal: Number(b.total_amount ?? serverAmount),
-          amountPaid: 0,
-          balanceAmount: Number(b.total_amount ?? serverAmount),
+          amountPaid: isTest ? Number(b.total_amount ?? serverAmount) : 0,
+          balanceAmount: isTest ? 0 : Number(b.total_amount ?? serverAmount),
           paymentStatus: b.payment_status || "UNPAID",
           bookingDate: draft.dateLabel,
           startTime: b.start_time || "",

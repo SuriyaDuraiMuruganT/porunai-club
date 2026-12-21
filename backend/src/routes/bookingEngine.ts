@@ -332,7 +332,15 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
   // Fail closed: without Razorpay keys, online payment is simply unavailable in production
   // (developer machines keep a test-mode fallback). Pay-at-venue keeps working.
   const wantsOnlinePayment = String(req.body?.payment_method || "RAZORPAY").toUpperCase() !== "PAY_AT_VENUE";
-  if (wantsOnlinePayment && !razorpayConfigured() && !allowTestPayments()) {
+  // Test accounts (users.is_test_account) book without paying and skip the booking limits.
+  const testUserId = getAuthenticatedUserId(req);
+  const testAccount = testUserId
+    ? Boolean(
+        (await query<{ is_test_account: boolean }>(`SELECT is_test_account FROM users WHERE id = $1::uuid`, [testUserId]))
+          .rows[0]?.is_test_account
+      )
+    : false;
+  if (wantsOnlinePayment && !testAccount && !razorpayConfigured() && !allowTestPayments()) {
     res.status(503).json({
       error: "Online payment is not available yet. Please choose Pay at venue.",
       code: "ONLINE_PAYMENT_UNAVAILABLE",
@@ -387,7 +395,7 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
       return;
     }
     const requestedPayMethod =
-      String(body.payment_method || "RAZORPAY").toUpperCase() === "PAY_AT_VENUE"
+      !testAccount && String(body.payment_method || "RAZORPAY").toUpperCase() === "PAY_AT_VENUE"
         ? "PAY_AT_VENUE"
         : "RAZORPAY";
 
@@ -420,6 +428,7 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
       slots,
       coupon_code: body.coupon_code || null,
       payment_method: requestedPayMethod,
+      is_admin: testAccount, // skips booking window, notice, closed days, slot and pending limits
       created_by: "WEBSITE",
     });
 
@@ -429,7 +438,7 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
-    if (keyId && keySecret && totalAmount > 0 && requestedPayMethod === "RAZORPAY") {
+    if (keyId && keySecret && totalAmount > 0 && requestedPayMethod === "RAZORPAY" && !testAccount) {
       const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
       const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
@@ -463,10 +472,17 @@ bookingEngineRouter.post("/bookings/initiate", async (req: Request, res: Respons
       [razorpayOrderId, result.booking.id]
     );
 
+    // Test accounts: confirm at once, no payment step.
+    const testConfirmed = testAccount
+      ? await confirmBookingAndIssueQr(client, result.booking.id, { payment_method: "TEST_ACCOUNT" })
+      : null;
+
     await client.query("COMMIT");
 
     res.status(201).json({
-      booking: updatedRows[0],
+      booking: testConfirmed?.booking ?? updatedRows[0],
+      qr_pass: testConfirmed?.qr_pass ?? undefined,
+      test_account: testAccount,
       slots: result.slots,
       razorpay_order_id: razorpayOrderId,
       amount_paise: Math.round(totalAmount * 100),

@@ -21,11 +21,12 @@ export const TEST_ACCOUNT = {
 export async function ensureTestAccount(pool: Pool): Promise<void> {
   const full = `+91${TEST_ACCOUNT.phone.replace(/\D/g, "").slice(-10)}`;
   await pool.query(
-    `INSERT INTO users (full_name, phone, whatsapp_phone, password_hash, is_profile_complete, is_verified)
-     VALUES ($1, $2, $2, $3, TRUE, TRUE)
+    `INSERT INTO users (full_name, phone, whatsapp_phone, password_hash, is_profile_complete, is_verified, is_test_account)
+     VALUES ($1, $2, $2, $3, TRUE, TRUE, TRUE)
      ON CONFLICT DO NOTHING`,
     [TEST_ACCOUNT.name, full, hashPassword(TEST_ACCOUNT.password)]
   );
+  await pool.query(`UPDATE users SET is_test_account = TRUE WHERE phone = $1`, [full]);
   await pool.query(`UPDATE users SET password_hash = $2 WHERE phone = $1 AND password_hash IS NULL`, [
     full,
     hashPassword(TEST_ACCOUNT.password),

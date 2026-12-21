@@ -961,7 +961,10 @@ export async function confirmBookingAndIssueQr(
     [booking.service_slug]
   );
   const gstPct = Number(priceRows[0]?.gst_percentage ?? 18);
-  await recordFinanceLedgerForBooking(client, updatedBookings[0], gstPct);
+  // Test-account bookings are free, so they stay out of the finance ledger.
+  if (paymentInfo.payment_method !== "TEST_ACCOUNT") {
+    await recordFinanceLedgerForBooking(client, updatedBookings[0], gstPct);
+  }
 
   return {
     booking: updatedBookings[0],
@@ -1039,7 +1042,7 @@ export async function createUnifiedBookingTransaction(
   const dispatchMode = settings.whatsapp_dispatch_mode || "AUTO";
 
   // Limit open unpaid PENDING checkouts per phone number (only for WEBSITE unpaid holds)
-  if (params.source === "WEBSITE") {
+  if (params.source === "WEBSITE" && !params.is_admin) {
     const { rows: pendingRows } = await client.query(
       `SELECT COUNT(*)::int AS cnt
        FROM service_bookings
