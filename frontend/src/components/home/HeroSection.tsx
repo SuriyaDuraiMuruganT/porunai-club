@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { HeroCmsData } from "@/types/homeCms";
 import { handleImageError } from "@/lib/imageFallback";
 import AutoVideo from "@/components/ui/AutoVideo";
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 
 export default function HeroSection({
   data,
@@ -15,6 +16,7 @@ export default function HeroSection({
   data?: HeroCmsData;
   loading: boolean;
 }) {
+  const { openBooking } = useBookingSheet();
   const cards = data?.cards || [];
   const durationSec = Math.max(6, Number(data?.orbitDurationSec || 18));
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -137,12 +139,13 @@ export default function HeroSection({
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-              <a
-                href={data.bookNowHref || "#services"}
-                className="inline-flex items-center justify-center rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-8 py-3.5 text-sm font-bold text-[#081116] shadow-lg transition"
+              <button
+                type="button"
+                onClick={() => openBooking()}
+                className="inline-flex items-center justify-center rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-8 py-3.5 text-sm font-bold text-[#081116] shadow-lg transition cursor-pointer"
               >
                 {data.bookNowLabel || "Book Now"}
-              </a>
+              </button>
             </motion.div>
 
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>

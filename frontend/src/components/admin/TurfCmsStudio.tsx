@@ -143,12 +143,6 @@ export default function TurfCmsStudio() {
   });
   const [heroVisible, setHeroVisible] = useState(true);
 
-  const [splitFields, setSplitFields] = useState<Record<string, string>>({
-    splitEyebrow: "Squad Bill Splitter",
-    splitTitle: "Split the session fairly across players",
-    mateEyebrow: "Find Teammates",
-    mateTitle: "Fill your squad before kick-off",
-  });
   const [footerFields, setFooterFields] = useState<Record<string, string>>({
     footAddress: "Porunai Sports & Recreation Club, Tirunelveli",
     footPhone: "+91 98421 00000",
@@ -201,15 +195,6 @@ export default function TurfCmsStudio() {
           const { is_visible, ...rest } = secs.hero as Record<string, unknown>;
           setHeroVisible(is_visible !== false);
           setHeroFields((prev) => ({
-            ...prev,
-            ...(Object.fromEntries(
-              Object.entries(rest).map(([k, v]) => [k, String(v ?? "")])
-            )),
-          }));
-        }
-        if (secs.split) {
-          const { is_visible: _v, ...rest } = secs.split as Record<string, unknown>;
-          setSplitFields((prev) => ({
             ...prev,
             ...(Object.fromEntries(
               Object.entries(rest).map(([k, v]) => [k, String(v ?? "")])
@@ -430,7 +415,7 @@ export default function TurfCmsStudio() {
             ["hero", "Turf Hero Copy"],
             ["whatsapp", "WhatsApp Templates"],
             ["media", "Media Library"],
-            ["split_footer", "Split-Bill & Footer"],
+            ["split_footer", "Footer"],
           ] as [CmsStudioTab, string][]
         ).map(([id, label]) => (
           <button
@@ -906,29 +891,6 @@ export default function TurfCmsStudio() {
           {/* SPLIT BILL & FOOTER */}
           {activeTab === "split_footer" && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div className="rounded-3xl border border-white/15 bg-[#142D27]/70 p-6 space-y-4">
-                <h3 className="text-base font-bold">Split-Bill & Teammate Finder Copy</h3>
-                {Object.entries(splitFields).map(([k, v]) => (
-                  <div key={k}>
-                    <label className="text-[11px] font-semibold text-[#ADC6BC]">{k}</label>
-                    <input
-                      type="text"
-                      value={v}
-                      onChange={(e) => setSplitFields((p) => ({ ...p, [k]: e.target.value }))}
-                      className="mt-1 w-full rounded-xl border border-white/15 bg-[#0B1F19]/80 px-3 py-2 text-xs text-white"
-                    />
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => void saveCmsSection("split", splitFields, true)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FED93C] text-[#0B1F19] px-4 py-2 text-xs font-extrabold"
-                >
-                  <Save className="w-3.5 h-3.5" /> Save Split Copy
-                </button>
-              </div>
-
               <div className="rounded-3xl border border-white/15 bg-[#142D27]/70 p-6 space-y-4">
                 <h3 className="text-base font-bold">Turf Footer Copy</h3>
                 {Object.entries(footerFields).map(([k, v]) => (

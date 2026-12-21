@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -46,6 +47,7 @@ type BookingTab = "upcoming" | "past" | "cancelled";
 
 export default function MyBookingsPage() {
   const { user, token, loading: authLoading, openAuthModal } = useAuth();
+  const { openBooking } = useBookingSheet();
   const [activeTab, setActiveTab] = useState<BookingTab>("upcoming");
   const [bookings, setBookings] = useState<{
     upcoming: UserBookingItem[];
@@ -243,12 +245,13 @@ export default function MyBookingsPage() {
               Explore Turf, Swimming Pool, Tech Co-Work, Banquet, or Club Cafe to reserve a slot.
             </p>
           </div>
-          <Link
-            href="/turf"
-            className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] transition"
+          <button
+            type="button"
+            onClick={() => openBooking()}
+            className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] transition cursor-pointer"
           >
             Book a Slot
-          </Link>
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

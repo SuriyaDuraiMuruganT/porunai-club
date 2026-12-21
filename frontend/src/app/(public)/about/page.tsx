@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BookButton from "@/components/booking/BookButton";
 import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import { FounderCmsData, GlobalHomeCmsBundle } from "@/types/homeCms";
 import { fetchGlobalCms } from "@/lib/cms";
@@ -57,13 +58,10 @@ export default async function AboutPage() {
       </div>
 
       <div>
-        <Link
-          href="/turf#book-slots"
-          className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-7 py-3.5 text-xs font-bold text-[#081116] transition"
-        >
+        <BookButton className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-7 py-3.5 text-xs font-bold text-[#081116] transition">
           <span>Explore Facilities &amp; Book</span>
           <ArrowRight className="h-4 w-4" />
-        </Link>
+        </BookButton>
       </div>
     </div>
   );

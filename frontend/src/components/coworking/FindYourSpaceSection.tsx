@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ArrowUpRight } from "lucide-react";
 import EditorialHeading from "./EditorialHeading";
 import { FindYourSpaceData, WorkspaceItem } from "./coworkingTypes";
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 
 interface FindYourSpaceSectionProps {
   data: FindYourSpaceData | null;
@@ -42,6 +43,7 @@ export default function FindYourSpaceSection({
   loading,
   onSelectWorkspaceForBooking,
 }: FindYourSpaceSectionProps) {
+  const { openBooking } = useBookingSheet();
   const visibleItems = useMemo(() => {
     const raw = data?.items || [];
     return raw
@@ -464,7 +466,8 @@ export default function FindYourSpaceSection({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectWorkspaceForBooking(item);
+                        if (enquiryMode) onSelectWorkspaceForBooking(item);
+                        else openBooking("coworking");
                       }}
                       className="group/btn inline-flex items-center gap-1 rounded-full bg-[#F5C724] px-3.5 py-1.5 text-xs font-extrabold text-[#122B21] shadow-md transition-all duration-200 hover:bg-[#FED93C] active:scale-[0.97] cursor-pointer shrink-0"
                     >
@@ -550,7 +553,8 @@ export default function FindYourSpaceSection({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onSelectWorkspaceForBooking(item);
+                          if (enquiryMode) onSelectWorkspaceForBooking(item);
+                          else openBooking("coworking");
                         }}
                         className="inline-flex items-center gap-1 rounded-full bg-[#F5C724] px-3.5 py-1.5 text-xs font-extrabold text-[#122B21] cursor-pointer shrink-0"
                       >

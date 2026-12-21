@@ -646,33 +646,6 @@ CREATE TABLE IF NOT EXISTS bookings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS turf_splits (
-  id SERIAL PRIMARY KEY,
-  idempotency_key VARCHAR(64) UNIQUE NOT NULL,
-  sport VARCHAR(32) NOT NULL DEFAULT 'football',
-  total_fee NUMERIC(12,2) NOT NULL,
-  player_count INT NOT NULL,
-  exact_share NUMERIC(12,2) NOT NULL,
-  rounded_share INT NOT NULL,
-  paid_count INT NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS turf_open_spots (
-  id SERIAL PRIMARY KEY,
-  idempotency_key VARCHAR(64) UNIQUE,
-  match_title VARCHAR(140) NOT NULL,
-  sport VARCHAR(32) NOT NULL,
-  host_name VARCHAR(100) NOT NULL,
-  time_slot VARCHAR(80) NOT NULL,
-  per_head_fee INT NOT NULL,
-  needed_role VARCHAR(100) NOT NULL,
-  skill_level VARCHAR(48) NOT NULL DEFAULT 'Intermediate',
-  spots_open INT NOT NULL DEFAULT 1,
-  note TEXT DEFAULT '',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
 CREATE TABLE IF NOT EXISTS pool_cms_sections (
   id SERIAL PRIMARY KEY,
   section_key VARCHAR(64) UNIQUE NOT NULL,

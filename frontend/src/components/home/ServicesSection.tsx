@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { ServiceCardItem, ServicesCmsData } from "@/types/homeCms";
 import { handleImageError } from "@/lib/imageFallback";
+import { useBookingSheet, serviceFromHref } from "@/components/booking/BookingSheetContext";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Armchair,
@@ -68,6 +69,7 @@ function ScrollServiceCard({
   total: number;
   progress: MotionValue<number>;
 }) {
+  const { openBooking } = useBookingSheet();
   const cardRef = useRef<HTMLAnchorElement>(null);
   const [coords, setCoords] = useState({ x: 50, y: 50 });
   const [active, setActive] = useState(false);
@@ -196,7 +198,22 @@ function ScrollServiceCard({
         </div>
 
         {/* 6. One clear action (the whole card is also a link) */}
-        <span className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#F5C724] group-hover:bg-[#ffd644] px-4 py-2.5 text-sm font-bold text-[#081116] transition-colors">
+        <span
+          role="button"
+          tabIndex={0}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openBooking(serviceFromHref(service.href));
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              openBooking(serviceFromHref(service.href));
+            }
+          }}
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#F5C724] group-hover:bg-[#ffd644] px-4 py-2.5 text-sm font-bold text-[#081116] transition-colors">
           {service.actionLabel || "Book"}
           <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
         </span>
