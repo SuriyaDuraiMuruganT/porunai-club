@@ -4,9 +4,10 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, LogOut, Menu, Ticket, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 import BookNowMenu from "./BookNowMenu";
+import ProfilePanel from "@/components/auth/ProfilePanel";
 
 const FACILITY_ITEMS = [
   { label: "Turf", desc: "7s Football, Box Cricket & Volleyball", href: "/turf" },
@@ -36,7 +37,6 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
   const router = useRouter();
   const navRef = useRef<HTMLDivElement>(null);
   const facilitiesRef = useRef<HTMLDivElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileFacilitiesOpen, setMobileFacilitiesOpen] = useState(true);
@@ -59,9 +59,6 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setProfileMenuOpen(false);
-      }
       if (facilitiesRef.current && !facilitiesRef.current.contains(e.target as Node)) {
         setFacilitiesOpen(false);
       }
@@ -221,7 +218,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                   type="button"
                   onClick={() => setProfileMenuOpen((v) => !v)}
                   aria-expanded={profileMenuOpen}
-                  aria-haspopup="menu"
+                  aria-haspopup="dialog"
                   className="inline-flex items-center gap-2 rounded-full border border-[#F5C724]/45 bg-[#081116]/85 hover:bg-[#0b1b14] pl-1.5 pr-3.5 py-1.5 text-xs font-semibold text-[#F4F6F5] shadow-[0_6px_20px_rgba(0,0,0,0.35)] transition cursor-pointer"
                 >
                   <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#F5C724] to-[#d9a811] text-[11px] font-extrabold text-[#081116] shadow-inner">
@@ -302,54 +299,6 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                       </Link>
                     );
                   })}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Frosted Crystal-Gold Profile Dropdown */}
-          <AnimatePresence>
-            {profileMenuOpen && user && (
-              <motion.div
-                ref={dropdownRef}
-                role="menu"
-                initial={{ opacity: 0, y: -6, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.96 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                style={{ transformOrigin: "top right" }}
-                className="absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-2xl border border-[#F5C724]/35 bg-[#081116]/95 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
-              >
-                <div className="px-3 py-2.5 border-b border-white/10">
-                  <div className="text-xs font-bold text-white truncate">{user.full_name}</div>
-                  <div className="text-[11px] text-[#F5C724] font-medium truncate">
-                    {user.club_handle ? `@${user.club_handle}` : user.phone}
-                  </div>
-                </div>
-
-                <div className="py-1 space-y-1">
-                  <Link
-                    href="/my-bookings"
-                    role="menuitem"
-                    onClick={() => setProfileMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#F4F6F5] hover:bg-[#122B21] hover:text-[#F5C724] transition"
-                  >
-                    <Ticket className="h-4 w-4 text-[#F5C724]" />
-                    <span>My Bookings</span>
-                  </Link>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      setLogoutConfirmOpen(true);
-                    }}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/15 hover:text-rose-100 transition cursor-pointer"
-                  >
-                    <LogOut className="h-4 w-4 text-rose-300" />
-                    <span>Logout</span>
-                  </button>
                 </div>
               </motion.div>
             )}
@@ -456,6 +405,16 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
           </div>
         )}
       </header>
+
+      {profileMenuOpen && user && (
+        <ProfilePanel
+          onClose={() => setProfileMenuOpen(false)}
+          onLogout={() => {
+            setProfileMenuOpen(false);
+            setLogoutConfirmOpen(true);
+          }}
+        />
+      )}
 
       {/* Centered Crystal-Glass Logout Confirmation Modal */}
       <AnimatePresence>
