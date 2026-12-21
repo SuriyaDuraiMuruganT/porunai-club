@@ -117,16 +117,29 @@ app.use(
 // AUTO_MIGRATE=false lets a private-server deploy run `npm run migrate` once instead
 // (recommended in production, so starting several copies never races on the schema).
 const autoMigrate = process.env.AUTO_MIGRATE !== "false";
-const setup = (autoMigrate ? runMigrations().then(() => undefined) : Promise.resolve())
-  .then(() => ensureBootstrapAdmin())
-  .catch((err) => console.error("database setup error:", err));
-let tablesReady = false;
+let setupDone = false;
+let setupRunning = false;
+// A failed run (e.g. the database timed out on a cold start) is retried by the next API call,
+// so the first admin is still created once the database answers.
+const runSetup = () => {
+  setupRunning = true;
+  return (autoMigrate ? runMigrations().then(() => undefined) : Promise.resolve())
+    .then(() => ensureBootstrapAdmin())
+    .then(() => {
+      setupDone = true;
+    })
+    .catch((err) => console.error("database setup error:", err))
+    .finally(() => {
+      setupRunning = false;
+    });
+};
+let setup = runSetup();
 app.use("/api", async (_req, _res, next) => {
-  if (!tablesReady) {
+  if (!setupDone) {
+    if (!setupRunning) setup = runSetup();
     try {
       const probe = await query<{ t: string | null }>("SELECT to_regclass('public.cms_sections') AS t");
       if (!probe.rows[0]?.t) await setup;
-      tablesReady = true;
     } catch {
       // Database unreachable: let the route report its own error.
     }
