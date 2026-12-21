@@ -1649,8 +1649,10 @@ bookingEngineRouter.post("/bookings/:id/cancel", async (req: Request, res: Respo
       }
     }
 
-    const refundAmount = Math.round((paidAmount * refundPct) / 100);
-    let refundStatus = refundAmount > 0 ? "PENDING" : paidAmount > 0 ? "NOT_ELIGIBLE" : "NONE";
+    // Test-account bookings were never paid, so there is nothing to refund.
+    const unpaidTest = booking.payment_method === "TEST_ACCOUNT";
+    const refundAmount = unpaidTest ? 0 : Math.round((paidAmount * refundPct) / 100);
+    let refundStatus = refundAmount > 0 ? "PENDING" : paidAmount > 0 && !unpaidTest ? "NOT_ELIGIBLE" : "NONE";
     let razorpayRefundId: string | null = null;
     let gatewayRefund: { paymentId: string; amountPaise: number } | null = null;
 
