@@ -4,11 +4,8 @@ import React, { useState } from "react";
 import TurfHeroSection from "./TurfHeroSection";
 import TurfArenaShowcase from "./TurfArenaShowcase";
 import BookingSlotsSection from "./BookingSlotsSection";
-import SplitBillSection from "./SplitBillSection";
-import TeammateMatchSection from "./TeammateMatchSection";
 
 export default function TurfPageClient() {
-  const [syncedFee, setSyncedFee] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -23,13 +20,10 @@ export default function TurfPageClient() {
       <TurfHeroSection />
       <TurfArenaShowcase />
       <BookingSlotsSection
-        onBookingComplete={(summaryText, fee) => {
-          setSyncedFee(fee);
+        onBookingComplete={(summaryText) => {
           showToast(`Reserved: ${summaryText}`);
         }}
       />
-      <SplitBillSection syncedFee={syncedFee} />
-      <TeammateMatchSection onNotify={showToast} />
 
       {toastMessage && (
         <div

@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -51,6 +52,7 @@ const HERO_SLIDES: HeroSlide[] = [
 const ROTATION_INTERVAL_MS = 2800;
 
 export default function TurfHeroSection() {
+  const { openBooking } = useBookingSheet();
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isUserInteracting, setIsUserInteracting] = useState<boolean>(false);
   const [prefersReducedMotion, setPrefersReducedMotion] =
@@ -195,13 +197,14 @@ export default function TurfHeroSection() {
 
             {/* Primary Action Buttons */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a
-                href="#book-slots"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F5C724] via-[#ffe066] to-[#d4a10b] px-5 py-2.5 text-xs sm:text-sm font-black uppercase tracking-wider text-[#122B21] shadow-[0_12px_26px_-6px_rgba(245,199,36,0.5)] hover:brightness-105 active:scale-[0.98] transition-all"
+              <button
+                type="button"
+                onClick={() => openBooking("turf")}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F5C724] via-[#ffe066] to-[#d4a10b] px-5 py-2.5 text-xs sm:text-sm font-black uppercase tracking-wider text-[#122B21] shadow-[0_12px_26px_-6px_rgba(245,199,36,0.5)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <CalendarCheck className="h-4 w-4" />
                 <span>Book Slots</span>
-              </a>
+              </button>
 
               <a
                 href="#about-turf"

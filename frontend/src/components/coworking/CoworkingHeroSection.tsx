@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 interface CoworkingHeroSectionProps {
   hero: CoworkingHeroData | null;
   loading: boolean;
-  onBookAction: (resourceCode?: string) => void;
+  onBookAction?: (resourceCode?: string) => void;
   onExploreSpaces?: () => void;
 }
 
@@ -22,9 +23,9 @@ function hasTamil(text: string): boolean {
 export default function CoworkingHeroSection({
   hero,
   loading,
-  onBookAction,
   onExploreSpaces,
 }: CoworkingHeroSectionProps) {
+  const { openBooking } = useBookingSheet();
   const scrollTrackRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
@@ -242,7 +243,7 @@ export default function CoworkingHeroSection({
               <button
                 type="button"
                 data-hero-cta
-                onClick={() => onBookAction("flexi-day-pass")}
+                onClick={() => openBooking("coworking")}
                 className="group inline-flex items-center gap-2.5 rounded-full bg-[#F5C724] px-7 py-3.5 text-sm font-extrabold text-[#122B21] shadow-[0_14px_34px_rgba(7,19,14,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FED93C] active:scale-[0.98] cursor-pointer"
               >
                 <span>{hero.primaryCta || "Book a Workspace"}</span>

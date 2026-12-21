@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 import React, { useState } from "react";
 import { ArrowDownRight, CheckCircle2, Coffee, UtensilsCrossed } from "lucide-react";
 import SplitBookingPanel, {
@@ -67,6 +68,7 @@ export default function CafeExperience({
   hero: CafeHeroData;
   overview: CafeOverviewData;
 }) {
+  const { openBooking } = useBookingSheet();
   const [mode, setMode] = useState<"booking" | "catering">("booking");
   const [selectedOptionId, setSelectedOptionId] = useState("team-booth");
   const [selectedSlotId, setSelectedSlotId] = useState("cf-sunset");
@@ -94,13 +96,14 @@ export default function CafeExperience({
               {hero.subtitle}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <a
-                href="#booking-panel"
-                className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-6 py-3 text-sm font-bold text-[#081116] transition"
+              <button
+                type="button"
+                onClick={() => openBooking("cafe")}
+                className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-6 py-3 text-sm font-bold text-[#081116] transition cursor-pointer"
               >
                 <span>Reserve Table or Platter</span>
                 <ArrowDownRight className="h-4 w-4" />
-              </a>
+              </button>
             </div>
           </div>
 

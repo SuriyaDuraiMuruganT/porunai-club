@@ -117,7 +117,7 @@ Fix: cancel needs either the owning customer's session or `requireStaff`; remove
 - GST inclusive vs exclusive rounding; Rs 0 totals; `PAY_AT_VENUE`.
 - Recurring bookings, reschedule, collect-balance, walk-in, maintenance blocks vs existing bookings, IST date edges (23:30-00:30, month end).
 - QR: check-in twice, expired/revoked pass, forged token, pool QR.
-- Split-bill rounding; open-spot last seat claimed by two players.
+
 
 **P2, auth:** OTP expiry, wrong code x5, resend, new vs existing user, handle collisions, logout, token expiry, staff suspend while logged in.
 

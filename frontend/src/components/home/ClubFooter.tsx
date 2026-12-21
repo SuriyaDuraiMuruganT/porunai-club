@@ -7,6 +7,7 @@ import { ArrowRight, Camera, CheckCircle2, Loader2, MapPin, MessageCircle, Play 
 import { FooterCmsData } from "@/types/homeCms";
 import { useToast } from "@/components/ui/ToastContext";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 
 
 const DEFAULT_FOOTER: FooterCmsData = {
@@ -58,6 +59,7 @@ export default function ClubFooter() {
   const pathname = usePathname() ?? "";
   const isBanquet = pathname === "/banquet";
   const { showToast } = useToast();
+  const { openBooking } = useBookingSheet();
   const [footer, setFooter] = useState<FooterCmsData>(DEFAULT_FOOTER);
   const [contact, setContact] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -169,13 +171,14 @@ export default function ClubFooter() {
                   <span className="text-xs font-extrabold text-[#122B21] mt-1">™</span>
                 </div>
 
-                <Link
-                  href={footer.ctaHref || "/turf#book-slots"}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-6 py-3 text-xs sm:text-sm font-bold text-[#081116] shadow-md transition"
+                <button
+                  type="button"
+                  onClick={() => openBooking()}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-6 py-3 text-xs sm:text-sm font-bold text-[#081116] shadow-md transition cursor-pointer"
                 >
                   <span>{footer.ctaLabel || "Book Your Visit"}</span>
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </button>
               </div>
 
               {/* Bottom Row: Club Updates & Match Alerts Pill + Social Icons */}

@@ -23,9 +23,9 @@ import {
 import { useAuth } from "@/components/auth/AuthContext";
 import { useToast } from "@/components/ui/ToastContext";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
+import { downloadCalendar, type CalSlot } from "./bookingTime";
 
 const RAZORPAY_KEY_ID = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
-const CLUB_WHATSAPP_NUMBER = "916381406998";
 
 export interface CheckoutSlotPayload {
   resource_id: string;
@@ -490,13 +490,25 @@ export default function BookingCheckoutModal({
       ].join("\n")
     : "";
 
-  const whatsappUrl = `https://wa.me/${CLUB_WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`;
+  // Opens WhatsApp on the customer's own number so the confirmation lands in their chat (no number: they pick a contact).
+  const ownDigits = (user?.whatsapp_phone || user?.phone || draft.customerPhone || "").replace(/\D/g, "").slice(-10);
+  const whatsappUrl = `https://wa.me/${ownDigits.length === 10 ? `91${ownDigits}` : ""}?text=${encodeURIComponent(whatsappText)}`;
+
+  const handleAddToCalendar = () => {
+    const slots: CalSlot[] = draft.slots?.length
+      ? draft.slots
+      : draft.bookingDate && draft.startTime
+      ? [{ booking_date: draft.bookingDate, start_time: draft.startTime, end_time: draft.endTime }]
+      : [];
+    const ok = confirmedResult && downloadCalendar({ ref: confirmedResult.refCode, title: draft.title, details: `${draft.subtitle}\n${draft.slotLabel}`, slots });
+    if (!ok) showToast("Could not build a calendar entry for this booking.", "error");
+  };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#05100C]/80 p-4 overflow-y-auto"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-[#05100C]/80 p-4 overflow-y-auto"
     >
       <div className="relative w-full max-w-lg rounded-[26px] border border-[#FED93C]/35 bg-gradient-to-b from-[#142D27] to-[#0B1F19] p-6 sm:p-7 text-white shadow-2xl my-8">
         <button
@@ -734,14 +746,23 @@ export default function BookingCheckoutModal({
                 <span>Download Booking Pass</span>
               </button>
 
+              <button
+                type="button"
+                onClick={handleAddToCalendar}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FED93C]/45 bg-[#142D27] px-4 py-3 text-xs font-extrabold text-[#FED93C] hover:bg-[#1c3e36] cursor-pointer"
+              >
+                <Calendar className="h-4 w-4" />
+                <span>Add to Calendar</span>
+              </button>
+
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FED93C] px-4 py-3 text-xs font-black text-[#142D27] hover:brightness-105 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FED93C] px-4 py-3 text-xs font-black text-[#142D27] hover:brightness-105 transition sm:col-span-2"
               >
                 <MessageCircle className="h-4 w-4" />
-                <span>WhatsApp Confirmation</span>
+                <span>Send to my WhatsApp</span>
               </a>
             </div>
 

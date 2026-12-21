@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 import React, { useState } from "react";
 import { ArrowDownRight, CheckCircle2, Sparkles, Users } from "lucide-react";
 import SplitBookingPanel, {
@@ -69,6 +70,7 @@ export default function BanquetExperience({
   hero: BanquetHeroData;
   overview: BanquetOverviewData;
 }) {
+  const { openBooking } = useBookingSheet();
   const [selectedOptionId, setSelectedOptionId] = useState("grand-reception");
   const [selectedSlotId, setSelectedSlotId] = useState("bq-evening");
 
@@ -92,13 +94,14 @@ export default function BanquetExperience({
               {hero.subtitle}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <a
-                href="#booking-panel"
-                className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-6 py-3 text-sm font-bold text-[#081116] transition"
+              <button
+                type="button"
+                onClick={() => openBooking("banquet")}
+                className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-6 py-3 text-sm font-bold text-[#081116] transition cursor-pointer"
               >
                 <span>Request Banquet Date</span>
                 <ArrowDownRight className="h-4 w-4" />
-              </a>
+              </button>
             </div>
           </div>
 

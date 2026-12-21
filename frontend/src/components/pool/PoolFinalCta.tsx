@@ -4,10 +4,12 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
+import { useBookingSheet } from "@/components/booking/BookingSheetContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function PoolFinalCta() {
+  const { openBooking } = useBookingSheet();
   const secRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -51,13 +53,14 @@ export default function PoolFinalCta() {
           Choose a swimming slot or join a structured coaching programme.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <a
-            href="#pool-booking"
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-full bg-[var(--porumai-yellow)] hover:brightness-105 active:scale-[0.98] px-7 py-3.5 text-xs sm:text-sm font-extrabold text-[var(--porumai-green)] transition duration-150"
+          <button
+            type="button"
+            onClick={() => openBooking("pool")}
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-full bg-[var(--porumai-yellow)] hover:brightness-105 active:scale-[0.98] px-7 py-3.5 text-xs sm:text-sm font-extrabold text-[var(--porumai-green)] transition duration-150 cursor-pointer"
           >
             <span>Book a Swim Slot</span>
             <ArrowUpRight className="h-4 w-4" />
-          </a>
+          </button>
           <a
             href="#pool-academy"
             className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[var(--porumai-border)] bg-[var(--porumai-background)] hover:border-[var(--porumai-yellow)] hover:text-[var(--porumai-yellow)] active:scale-[0.98] px-7 py-3.5 text-xs sm:text-sm font-bold text-[var(--porumai-white)] transition duration-150"
