@@ -152,11 +152,42 @@ export interface FooterCmsData {
   ctaHref: string;
   inputPlaceholder: string;
   noSpamCaption: string;
+  logoUrl?: string;
   columns: FooterColumn[];
   socialLinks: FooterSocialLink[];
 }
 
+export interface NavLinkItem {
+  label: string;
+  href: string;
+}
+
+export interface NavFacilityItem extends NavLinkItem {
+  desc: string;
+}
+
+export interface NavbarCmsData {
+  logoUrl: string;
+  loginLabel: string;
+  bookNowLabel: string;
+  facilitiesLabel: string;
+  facilities: NavFacilityItem[];
+  /** In order: Home, Membership, Events, About Us. */
+  links: NavLinkItem[];
+}
+
+export interface TestimonialsCmsData {
+  headingLine1: string;
+  headingLine2: string;
+  /** Big words looping behind the reviews. */
+  marqueeWords: string[];
+  /** Photo per amenity tag: turf, pool, co-working, banquet, cafe. */
+  photos: Record<string, string>;
+}
+
 export interface GlobalHomeCmsBundle {
+  testimonials_section?: TestimonialsCmsData;
+  navbar?: NavbarCmsData;
   hero?: HeroCmsData;
   services?: ServicesCmsData;
   reels_grid?: ReelsGridCmsData;

@@ -315,6 +315,8 @@ ALTER TABLE service_bookings ADD COLUMN IF NOT EXISTS start_minute_offset INT NU
 ALTER TABLE service_bookings ADD COLUMN IF NOT EXISTS end_minute_offset INT NULL;
 ALTER TABLE service_bookings ADD COLUMN IF NOT EXISTS start_at TIMESTAMPTZ NULL;
 ALTER TABLE service_bookings ADD COLUMN IF NOT EXISTS end_at TIMESTAMPTZ NULL;
+CREATE SEQUENCE IF NOT EXISTS invoice_no_seq;
+ALTER TABLE service_bookings ADD COLUMN IF NOT EXISTS invoice_no VARCHAR(40) NULL;
 ALTER TABLE service_bookings ADD COLUMN IF NOT EXISTS duration_mins INT NULL;
 ALTER TABLE service_bookings ADD COLUMN IF NOT EXISTS total_amount_paise INT NULL;
 ALTER TABLE service_bookings ADD COLUMN IF NOT EXISTS amount_paid_paise INT NULL;

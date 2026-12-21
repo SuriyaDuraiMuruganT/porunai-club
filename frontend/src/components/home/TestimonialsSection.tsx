@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { MessageSquareQuote, Star } from "lucide-react";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
+import type { TestimonialsCmsData } from "@/types/homeCms";
 
 interface TestimonialItem {
   id: string;
@@ -16,7 +17,7 @@ interface TestimonialItem {
   is_featured: boolean;
 }
 
-// the club's own photos, one per amenity
+// defaults; the admin can replace them (Home page > Reviews)
 const PHOTO: Record<string, string> = {
   turf: "/images/TURF.webp",
   pool: "/images/swiiming pool.webp",
@@ -58,6 +59,18 @@ export default function TestimonialsSection() {
   const [googleRating, setGoogleRating] = useState<number>(4.9);
   const [googleCount, setGoogleCount] = useState<number>(142);
   const [loading, setLoading] = useState<boolean>(true);
+  const [cms, setCms] = useState<Partial<TestimonialsCmsData>>({});
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/cms/global`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => active && d?.sections?.testimonials_section && setCms(d.sections.testimonials_section))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -87,7 +100,8 @@ export default function TestimonialsSection() {
     : [];
 
   const showGoogleHeader = mode === "GOOGLE_ONLY" || mode === "BOTH_HYBRID";
-  const words = ["TURF", "POOL", "CO-WORKING", "BANQUET", "CAFE"];
+  const words = cms.marqueeWords?.length ? cms.marqueeWords : ["TURF", "POOL", "CO-WORKING", "BANQUET", "CAFE"];
+  const photos = { ...PHOTO, ...(cms.photos ?? {}) };
   const wordRow = words.map((w) => (
     <span key={w} className="px-8 text-[clamp(5rem,13vw,11rem)] font-black leading-none tracking-tight">
       {w}
@@ -124,12 +138,12 @@ export default function TestimonialsSection() {
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 className="font-sans text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Voices of Our
+            {cms.headingLine1 || "Voices of Our"}
             <span
               className="block text-transparent"
               style={{ WebkitTextStroke: "2px #F5C724" }}
             >
-              Community
+              {cms.headingLine2 || "Community"}
             </span>
           </h2>
 
@@ -178,7 +192,7 @@ export default function TestimonialsSection() {
             <div className="flex gap-7 pr-7">
               {set.map((r, i) => {
                 const tag = r.amenity_tag.toLowerCase();
-                const photo = PHOTO[tag];
+                const photo = photos[tag];
                 const tilt = TILT[i % TILT.length];
                 return (
                   <article

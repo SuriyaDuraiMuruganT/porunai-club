@@ -9,7 +9,7 @@ Pick one and copy its connection string (it starts with `postgresql://`):
 | Option | How |
 |---|---|
 | Hosted, free tier | Supabase, Neon or Railway: create a project and copy the connection string. For Supabase, use the *Transaction pooler* string and add `?sslmode=no-verify` at the end. |
-| On your PC | Install PostgreSQL, run `createdb porunai`, and use `postgresql://postgres:YOUR_PASSWORD@localhost:5432/porunai`. |
+| On your PC, nothing to install | Use `postgresql://postgres:postgres@localhost:5432/porunai_club`. `npm run dev` starts a PostgreSQL inside the project by itself. See `docs/LOCAL_DATABASE.md`. |
 
 The database can be **empty**. On first start the app creates all its tables and fills in the starting content by itself.
 
@@ -44,6 +44,8 @@ npm run check
 
 It checks Node, the database connection, that every image and video the database points to exists, and that each page and the API answer. Every line should say `[ok]`. Then look at http://localhost:3000: the hero video should be playing and the five facility cards should show photos.
 
+Using the local database? Read **docs/LOCAL_DATABASE.md** first (open the site at `localhost`, first start takes a minute, `npm run db:reset` to start over).
+
 ## Production / deploying
 
 ```bash
@@ -61,6 +63,8 @@ or deploy the `frontend` folder to Vercel with "Include source files outside of 
 | `GOOGLE_CLIENT_ID` (backend) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (frontend), same value | The Google sign-in button (hidden until set) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Online payments (off until set; never free in production) |
 | `TWILIO_*`, `WHATSAPP_*` | Sending OTP codes by SMS / WhatsApp |
+| `CLUB_NAME`, `CLUB_ADDRESS`, `CLUB_GSTIN`, `CLUB_PHONE`, `CLUB_EMAIL` | Club details printed on invoice PDFs |
+| `WHATSAPP_TEMPLATE_QR`, `WHATSAPP_TEMPLATE_INVOICE`, `WHATSAPP_TEMPLATE_LANG` | Approved WhatsApp templates for sending the QR image and invoice PDF to any customer (see below) |
 | `PLAYSPOTS_*`, `GBP_ACCESS_TOKEN` | PlaySpots sync and Google Business reviews |
 | `NEXT_PUBLIC_SITE_URL` | The live address, used in the sitemap and share links |
 | `TRUST_PROXY`, `AUTO_MIGRATE`, `STRICT_PERMISSIONS`, `UPLOADS_DIR` | Optional server behaviour (see `backend/.env.example`) |

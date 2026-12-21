@@ -5,17 +5,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
-import {
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  LogIn,
-  QrCode,
-  RefreshCw,
-  Ticket,
-  XCircle,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Loader2, LogIn, Ticket } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
 
@@ -48,6 +39,7 @@ type BookingTab = "upcoming" | "past" | "cancelled";
 export default function MyBookingsPage() {
   const { user, token, loading: authLoading, openAuthModal } = useAuth();
   const { openBooking } = useBookingSheet();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<BookingTab>("upcoming");
   const [bookings, setBookings] = useState<{
     upcoming: UserBookingItem[];
@@ -56,6 +48,7 @@ export default function MyBookingsPage() {
   }>({ upcoming: [], past: [], cancelled: [] });
   const [fetching, setFetching] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -94,6 +87,28 @@ export default function MyBookingsPage() {
       void loadBookings();
     }
   }, [user, loadBookings]);
+
+  // The invoice needs the sign-in header, so fetch it and open the PDF from a blob.
+  const openInvoice = async (bookingId: string) => {
+    setErrorMsg(null);
+    try {
+      const storedToken =
+        token ||
+        (typeof window !== "undefined" ? window.localStorage.getItem("porunai_token") : null);
+      const res = await fetch(`${API_BASE}/api/bookings/${bookingId}/invoice`, {
+        credentials: "include",
+        headers: storedToken ? { Authorization: `Bearer ${storedToken}` } : {},
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setErrorMsg(data.error || "Unable to open the invoice.");
+        return;
+      }
+      window.open(URL.createObjectURL(await res.blob()), "_blank");
+    } catch {
+      setErrorMsg("Could not connect to booking service.");
+    }
+  };
 
   const handleCancelBooking = async (booking: UserBookingItem) => {
     if (cancellingId) return;
@@ -162,35 +177,37 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 sm:py-14">
+      <button
+        type="button"
+        onClick={() => (window.history.length > 1 ? router.back() : router.push("/profile"))}
+        className="mb-5 inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-[#0B1F19] pl-3 pr-5 text-sm font-bold text-white transition hover:border-[#F5C724] hover:text-[#F5C724] cursor-pointer"
+      >
+        <ArrowLeft className="h-5 w-5 text-[#F5C724]" /> Back
+      </button>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div>
+          <h1 className="font-[family-name:var(--font-display)] text-5xl sm:text-6xl font-semibold leading-none text-white">
             My Bookings
           </h1>
-          <p className="text-sm text-[#B5C7BF]">
-            Present your active One-Time QR pass at the club reception or facility gate.
-          </p>
+          <p className="mt-3 text-sm text-[#B5C7BF]">Show the QR pass at reception or the facility gate. Each pass works once.</p>
         </div>
-
         <button
           type="button"
           onClick={() => void loadBookings()}
           disabled={fetching}
-          className="inline-flex items-center gap-2 rounded-full border border-[#F5C724]/35 bg-[#081116]/80 hover:bg-[#122B21] px-4 py-2 text-xs font-semibold text-[#F5C724] transition cursor-pointer"
+          className="text-xs font-semibold text-[#B5C7BF] underline-offset-4 transition hover:text-[#F5C724] hover:underline cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${fetching ? "animate-spin" : ""}`} />
-          <span>Refresh</span>
+          {fetching ? "Refreshing…" : "Refresh"}
         </button>
-      </div>
+      </header>
 
-      {/* Tabs */}
-      <div className="inline-flex flex-wrap gap-2 rounded-full border border-[#F5C724]/25 bg-[#081116]/80 p-1.5">
+      <nav className="mt-6 flex gap-7 border-b border-white/10" aria-label="Booking status">
         {(
           [
-            { key: "upcoming", label: "Upcoming Bookings", count: bookings.upcoming.length },
-            { key: "past", label: "Past Bookings", count: bookings.past.length },
-            { key: "cancelled", label: "Cancelled Bookings", count: bookings.cancelled.length },
+            { key: "upcoming", label: "Upcoming", count: bookings.upcoming.length },
+            { key: "past", label: "Past", count: bookings.past.length },
+            { key: "cancelled", label: "Cancelled", count: bookings.cancelled.length },
           ] as { key: BookingTab; label: string; count: number }[]
         ).map((tab) => {
           const isActive = activeTab === tab.key;
@@ -198,178 +215,143 @@ export default function MyBookingsPage() {
             <button
               key={tab.key}
               type="button"
+              aria-current={isActive ? "page" : undefined}
               onClick={() => setActiveTab(tab.key)}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition cursor-pointer ${
-                isActive
-                  ? "bg-[#F5C724] text-[#081116] shadow-md"
-                  : "text-[#B5C7BF] hover:text-white"
+              className={`-mb-px border-b-2 pb-3 text-sm font-semibold transition cursor-pointer ${
+                isActive ? "border-[#F5C724] text-white" : "border-transparent text-[#B5C7BF] hover:text-white"
               }`}
             >
-              <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
-                  isActive ? "bg-[#081116]/20 text-[#081116]" : "bg-white/10 text-[#F5C724]"
-                }`}
-              >
-                {tab.count}
-              </span>
+              {tab.label}
+              <span className="ml-1.5 text-xs font-medium tabular-nums text-[#B5C7BF]">{tab.count}</span>
             </button>
           );
         })}
-      </div>
+      </nav>
 
-      {errorMsg && (
-        <div className="rounded-2xl border border-rose-400/35 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200">
-          {errorMsg}
-        </div>
-      )}
-
-      {actionNotice && (
-        <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-200">
-          {actionNotice}
-        </div>
-      )}
+      {errorMsg && <p className="mt-6 border-l-2 border-rose-400 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200">{errorMsg}</p>}
+      {actionNotice && <p className="mt-6 border-l-2 border-emerald-400 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-200">{actionNotice}</p>}
 
       {fetching && activeList.length === 0 ? (
         <div className="py-16 flex items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-[#F5C724]" />
         </div>
       ) : activeList.length === 0 ? (
-        <div className="rounded-3xl border border-[#F5C724]/20 bg-[#081116]/75 p-10 text-center space-y-4">
-          <QrCode className="mx-auto h-10 w-10 text-[#F5C724]/60" />
-          <div className="space-y-1">
-            <h2 className="text-lg font-bold text-white">
-              No {activeTab} bookings yet
-            </h2>
-            <p className="text-xs text-[#B5C7BF]">
-              Explore Turf, Swimming Pool, Tech Co-Work, Banquet, or Club Cafe to reserve a slot.
-            </p>
-          </div>
+        <div className="py-16">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-white">Nothing {activeTab} yet.</h2>
+          <p className="mt-2 max-w-md text-sm text-[#B5C7BF]">Turf, pool, coworking and cafe slots you book will show up here with their entry pass.</p>
           <button
             type="button"
             onClick={() => openBooking()}
-            className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-5 py-2.5 text-xs font-bold text-[#081116] transition cursor-pointer"
+            className="mt-6 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-6 py-2.5 text-sm font-bold text-[#081116] transition cursor-pointer"
           >
-            Book a Slot
+            Book a slot
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="mt-8 space-y-5">
           {activeList.map((b) => {
-            const dateLabel = String(b.booking_date).slice(0, 10);
-            const hasActiveQr =
-              Boolean(b.qr_token) &&
-              b.qr_status === "ACTIVE" &&
-              b.booking_status === "CONFIRMED";
+            const hasActiveQr = Boolean(b.qr_token) && b.qr_status === "ACTIVE" && b.booking_status === "CONFIRMED";
+            const when = new Date(`${String(b.booking_date).slice(0, 10)}T12:00:00Z`);
+            const status =
+              b.booking_status === "CONFIRMED" ? "text-emerald-300" : b.booking_status === "CANCELLED" ? "text-rose-300" : "text-amber-300";
 
             return (
-              <motion.div
+              <motion.article
                 key={b.id}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-3xl border border-[#F5C724]/25 bg-gradient-to-br from-[#122B21]/90 via-[#0b1b14]/95 to-[#081116] p-5 sm:p-6 flex flex-col sm:flex-row items-stretch justify-between gap-5 shadow-xl"
+                className="grid border border-white/10 bg-[#0c1a14] sm:grid-cols-[1fr_auto]"
               >
-                <div className="flex-1 space-y-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#F5C724]">
-                      {b.booking_reference}
-                    </span>
-                    {b.source && (
-                      <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-bold uppercase text-[#B5C7BF]">
-                        {b.source}
-                      </span>
-                    )}
-                    {b.external_booking_id && (
-                      <span className="font-mono text-[11px] text-[#FED93C]">
-                        PlaySpots #{b.external_booking_id}
-                      </span>
-                    )}
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
-                        b.booking_status === "CONFIRMED"
-                          ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
-                          : b.booking_status === "CANCELLED"
-                          ? "bg-rose-500/15 text-rose-300 border border-rose-400/30"
-                          : "bg-amber-500/15 text-amber-300 border border-amber-400/30"
-                      }`}
-                    >
-                      {b.booking_status === "CONFIRMED" ? (
-                        <CheckCircle2 className="h-3 w-3" />
-                      ) : (
-                        <XCircle className="h-3 w-3" />
-                      )}
-                      {b.booking_status}
-                    </span>
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
+                    <span className={status}>{b.booking_status.replace("_", " ")}</span>
+                    <span className="text-[#B5C7BF]">{b.booking_reference}</span>
+                    {b.external_booking_id && <span className="text-[#B5C7BF]">PlaySpots #{b.external_booking_id}</span>}
                   </div>
 
-                  <div>
-                    <h3 className="text-lg font-bold text-white capitalize">
-                      {b.service_slug === "turf"
-                        ? `Porunai Turf${b.sport_slug ? ` · ${b.sport_slug}` : ""}`
-                        : `${b.service_slug}${b.resource_name ? ` · ${b.resource_name}` : ""}`}
-                    </h3>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#B5C7BF]">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5 text-[#F5C724]" />
-                        {dateLabel}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-[#F5C724]" />
-                        {b.start_time} – {b.end_time}
-                      </span>
-                    </div>
+                  <h3 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold capitalize leading-tight text-white">
+                    {b.service_slug === "turf"
+                      ? `Turf${b.sport_slug ? `, ${b.sport_slug}` : ""}`
+                      : `${b.service_slug}${b.resource_name ? `, ${b.resource_name}` : ""}`}
+                  </h3>
+
+                  <p className="mt-2 text-base text-white">
+                    {when.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+                  </p>
+                  <p className="text-sm text-[#B5C7BF]">
+                    {b.start_time} to {b.end_time}
+                    {b.guest_count > 1 ? `, ${b.guest_count} guests` : ""}
+                  </p>
+                  {b.booking_status === "CANCELLED" && Number(b.refund_amount || 0) > 0 && (
+                    <p className="mt-1 text-xs text-emerald-300">
+                      Refund ₹{Number(b.refund_amount).toLocaleString("en-IN")} ({b.refund_status})
+                    </p>
+                  )}
+
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4">
+                    <span className="mr-auto text-lg font-semibold tabular-nums text-[#F5C724]">₹{Number(b.total_amount).toLocaleString("en-IN")}</span>
+                    {(b.booking_status === "CONFIRMED" || b.booking_status === "CHECKED_IN") && (
+                      <button
+                        type="button"
+                        onClick={() => void openInvoice(b.id)}
+                        className="min-h-11 rounded-md border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-[#F5C724] hover:text-[#F5C724] cursor-pointer"
+                      >
+                        Invoice
+                      </button>
+                    )}
+                    {activeTab === "upcoming" && (b.booking_status === "CONFIRMED" || b.booking_status === "PENDING") && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmId(b.id)}
+                        className="min-h-11 rounded-md border border-rose-400/50 px-5 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/10 cursor-pointer"
+                      >
+                        Cancel booking
+                      </button>
+                    )}
                   </div>
 
-                  <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-[#B5C7BF]">
-                      Guests: <strong className="text-white">{b.guest_count}</strong>
-                      {b.booking_status === "CANCELLED" && Number(b.refund_amount || 0) > 0 && (
-                        <span className="ml-2 text-emerald-300">
-                          · Refund ₹{Number(b.refund_amount).toLocaleString("en-IN")} ({b.refund_status})
-                        </span>
-                      )}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      {activeTab === "upcoming" &&
-                        (b.booking_status === "CONFIRMED" || b.booking_status === "PENDING") && (
-                          <button
-                            type="button"
-                            disabled={cancellingId === b.id}
-                            onClick={() => void handleCancelBooking(b)}
-                            className="rounded-full border border-rose-400/35 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1 text-[11px] font-bold text-rose-200 transition cursor-pointer disabled:opacity-50"
-                          >
-                            {cancellingId === b.id ? "Cancelling..." : "Cancel Booking"}
-                          </button>
-                        )}
-                      <span className="text-sm font-extrabold text-[#F5C724] tabular-nums">
-                        ₹{Number(b.total_amount).toLocaleString("en-IN")}
-                      </span>
+                  {confirmId === b.id && (
+                    <div role="alertdialog" aria-label="Confirm cancellation" className="mt-4 border-l-2 border-rose-400 bg-rose-500/10 p-4">
+                      <p className="text-sm font-semibold text-white">Cancel this booking?</p>
+                      <p className="mt-1 text-xs text-[#B5C7BF]">
+                        {b.booking_reference} will be released and its QR pass stops working. This can&apos;t be undone.
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          disabled={cancellingId === b.id}
+                          onClick={() => void handleCancelBooking(b).then(() => setConfirmId(null))}
+                          className="min-h-11 rounded-md bg-rose-500 px-5 text-sm font-bold text-white transition hover:bg-rose-400 cursor-pointer disabled:opacity-50"
+                        >
+                          {cancellingId === b.id ? "Cancelling…" : "Yes, cancel it"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={cancellingId === b.id}
+                          onClick={() => setConfirmId(null)}
+                          className="min-h-11 rounded-md border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-[#F5C724] cursor-pointer disabled:opacity-50"
+                        >
+                          Keep booking
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {b.qr_token && (
-                  <div className="sm:w-40 shrink-0 rounded-2xl border border-[#F5C724]/30 bg-[#081116] p-3 flex flex-col items-center justify-center text-center gap-2">
-                    <div className="rounded-xl bg-white p-2">
-                      <QRCodeSVG
-                        value={b.qr_token}
-                        size={92}
-                        level="M"
-                        bgColor="#ffffff"
-                        fgColor="#081116"
-                      />
+                  <div className="flex flex-col items-center justify-center gap-3 border-t border-dashed border-white/20 p-5 sm:w-52 sm:border-l sm:border-t-0">
+                    <div className={`bg-white p-2 ${hasActiveQr ? "" : "opacity-40"}`}>
+                      <QRCodeSVG value={b.qr_token} size={104} level="M" bgColor="#ffffff" fgColor="#081116" />
                     </div>
-                    <div className="space-y-0.5">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#F5C724]">
-                        {hasActiveQr ? "One-Time QR Pass" : b.qr_status || "QR Pass"}
+                    <div className="text-center">
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F5C724]">
+                        {hasActiveQr ? "Entry pass" : (b.qr_status || "QR pass").toString().toLowerCase()}
                       </div>
-                      <div className="font-mono text-[11px] text-[#B5C7BF] break-all">
-                        {b.qr_token}
-                      </div>
+                      <div className="mt-1 break-all font-mono text-[10px] text-[#B5C7BF]">{b.qr_token}</div>
                     </div>
                   </div>
                 )}
-              </motion.div>
+              </motion.article>
             );
           })}
         </div>

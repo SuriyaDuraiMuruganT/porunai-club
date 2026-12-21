@@ -24,6 +24,7 @@ import {
   toDateIso,
 } from "../services/bookingHelpers";
 import { getTurfConfig } from "../services/turfEngine";
+import { buildInvoicePdf, loadInvoiceData } from "../services/invoice";
 
 export const bookingEngineRouter = Router();
 
@@ -1249,6 +1250,23 @@ bookingEngineRouter.post("/gate/check-in", async (req: Request, res: Response) =
       return;
     }
 
+    // Allow entry from 30 min before start until the booking ends (only when exact times are stored).
+    const GATE_EARLY_MS = 30 * 60 * 1000;
+    if (b.start_at && b.end_at) {
+      const now = Date.now();
+      const opens = new Date(b.start_at).getTime() - GATE_EARLY_MS;
+      const closes = new Date(b.end_at).getTime();
+      if (now < opens || now > closes) {
+        await client.query("ROLLBACK");
+        const fmt = (d: Date) =>
+          d.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
+        res.status(409).json({
+          error: `Outside booking time. Slot is ${fmt(new Date(b.start_at))}–${fmt(new Date(b.end_at))} (entry opens 30 min early).`,
+        });
+        return;
+      }
+    }
+
     const { rows: updated } = await client.query(
       `UPDATE service_bookings
        SET booking_status = 'CHECKED_IN', checked_in_at = NOW(), checked_in_by = $2
@@ -1486,6 +1504,58 @@ bookingEngineRouter.post("/admin/slots/unblock", async (req: Request, res: Respo
 });
 
 // 11. Cancellation + Refund Policy + Razorpay Refund + PlaySpots Unblock Push
+// Invoice PDF: the booking's owner, or staff allowed to manage that service.
+bookingEngineRouter.get("/bookings/:id/invoice", async (req: Request, res: Response) => {
+  try {
+    const staff = getStaffFromRequest(req);
+    const authUserId = getAuthenticatedUserId(req);
+    if (!staff && !authUserId) {
+      res.status(401).json({ error: "Sign in to download the invoice." });
+      return;
+    }
+    const id = String(req.params.id);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) {
+      res.status(404).json({ error: "Booking not found." });
+      return;
+    }
+    const { rows } = await query(
+      `SELECT booking_reference, user_id, service_slug, booking_status FROM service_bookings WHERE id = $1::uuid`,
+      [id]
+    );
+    const b = rows[0];
+    if (!b) {
+      res.status(404).json({ error: "Booking not found." });
+      return;
+    }
+    if (staff) {
+      const check = await checkStaffAccess(staff, moduleForService(b.service_slug));
+      if (!check.ok) {
+        res.status(check.status).json({ error: check.error });
+        return;
+      }
+    } else if (!b.user_id || b.user_id !== authUserId) {
+      res.status(403).json({ error: "You are not authorized to view this invoice." });
+      return;
+    }
+    if (!["CONFIRMED", "CHECKED_IN", "COMPLETED"].includes(b.booking_status)) {
+      res.status(409).json({ error: "An invoice is available once the booking is confirmed." });
+      return;
+    }
+    const data = await loadInvoiceData(b.booking_reference);
+    if (!data) {
+      res.status(404).json({ error: "Booking not found." });
+      return;
+    }
+    const pdf = await buildInvoicePdf(data);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="Invoice-${data.bookingRef}.pdf"`);
+    res.send(pdf);
+  } catch (err) {
+    console.error("GET /api/bookings/:id/invoice failed:", err);
+    res.status(500).json({ error: "Could not generate the invoice." });
+  }
+});
+
 bookingEngineRouter.post("/bookings/:id/cancel", async (req: Request, res: Response) => {
   // Who is asking is decided by the server (staff token or customer session), never by a
   // flag in the request body.

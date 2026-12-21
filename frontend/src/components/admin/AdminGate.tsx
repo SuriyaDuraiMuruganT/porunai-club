@@ -10,6 +10,7 @@ import {
   setStaffSession,
 } from "@/lib/api";
 import AdminCommandStudio from "./AdminCommandStudio";
+import StaffScanner from "./StaffScanner";
 import type { StaffUser } from "./AdminTypes";
 
 /** Only renders the admin studio for a verified, signed-in staff member. */
@@ -55,5 +56,10 @@ export default function AdminGate() {
       </main>
     );
   }
-  return <AdminCommandStudio sessionUser={user as StaffUser} onSignOut={signOut} />;
+  return (
+    <>
+      <AdminCommandStudio sessionUser={user as StaffUser} onSignOut={signOut} />
+      <StaffScanner staffName={user.full_name} />
+    </>
+  );
 }

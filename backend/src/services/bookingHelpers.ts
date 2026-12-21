@@ -1543,6 +1543,15 @@ export async function dispatchWhatsAppConfirmation(params: {
   if (!to) return { dispatched: false, mode: "INVALID_PHONE" };
 
   try {
+    const { sendBookingDocuments } = await import("./whatsappBooking.js");
+    await sendBookingDocuments(token, phoneNumberId, to, params.booking_reference);
+    return { dispatched: true, mode: "META_CLOUD_API_DOCS" };
+  } catch (err) {
+    // Fall back to the plain text message below (e.g. outside the 24h window with no template).
+    console.error("WhatsApp QR/invoice send failed, falling back to text:", err);
+  }
+
+  try {
     const bodyText = `Porunai Sports & Recreation Club — Booking Confirmed!\nRef: ${params.booking_reference}\nFacility: ${params.service_slug.toUpperCase()}\nDate: ${params.booking_date} (${formatTime12h(params.start_time)})\nAmount: ₹${params.total_amount}\nOne-Time QR Pass: ${params.qr_token}`;
     const res = await fetch(`https://graph.facebook.com/v19.0/${phoneNumberId}/messages`, {
       method: "POST",

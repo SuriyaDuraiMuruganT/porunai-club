@@ -68,6 +68,7 @@ export const PUBLIC_API_ROUTES: PublicRule[] = [
   ["POST", /^\/auth\/(send-otp|verify-otp|whatsapp\/send-otp|whatsapp\/verify-otp|complete-profile|logout|login|register|google)$/],
   ["GET", /^\/users\/me\/bookings$/],
   ["POST", /^\/bookings\/[^/]+\/cancel$/],
+  ["GET", /^\/bookings\/[^/]+\/invoice$/], // handler allows the booking's owner or permitted staff
   // Staff sign-in itself
   ["POST", /^\/staff\/login$/],
   // Booking and payment flow

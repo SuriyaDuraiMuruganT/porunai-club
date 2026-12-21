@@ -5,11 +5,17 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "check": "node scripts/check.mjs",
-    "install:all": "npm --prefix backend install && npm --prefix frontend install",
-    "dev": "npm --prefix frontend run dev",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "dev": "node scripts/dev.mjs",
+    "db": "node scripts/localdb.mjs",
+    "db:reset": "node -e \"require('node:fs').rmSync('.local-db',{recursive:true,force:true});console.log('Local database deleted. Start again with: npm run dev')\"",
     "build": "npm --prefix frontend run build",
     "start": "npm --prefix frontend run start",
     "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend exec tsc -- --noEmit",
-    "lint": "npm --prefix frontend run lint"
+    "lint": "npm --prefix frontend run lint",
+    "migrate": "npm --prefix backend run migrate"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
   }
 }

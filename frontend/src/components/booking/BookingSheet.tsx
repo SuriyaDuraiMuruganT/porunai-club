@@ -3,18 +3,12 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
-  ChevronRight,
-  Coffee,
   History,
-  Laptop,
   Loader2,
   MessageCircle,
   Minus,
-  PartyPopper,
   Plus,
   Tag,
-  Trophy,
-  Waves,
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
@@ -37,12 +31,12 @@ const MAX_SLOTS = 6; // shortcut: fixed cap per booking, move to a CMS setting i
 const CLUB_WHATSAPP_NUMBER = "916381406998";
 const PERIOD_ORDER = ["Morning", "Afternoon", "Evening", "Late Night", "Full Day"];
 
-const SERVICES: { slug: ServiceSlug; label: string; hint: string; guests: string; Icon: typeof Trophy }[] = [
-  { slug: "turf", label: "Turf", hint: "Football, cricket & more", guests: "Players", Icon: Trophy },
-  { slug: "pool", label: "Swimming Pool", hint: "Lane slots by the hour", guests: "Swimmers", Icon: Waves },
-  { slug: "coworking", label: "Coworking", hint: "Desks & meeting rooms", guests: "People", Icon: Laptop },
-  { slug: "cafe", label: "Cafe", hint: "Reserve a table", guests: "Guests", Icon: Coffee },
-  { slug: "banquet", label: "Banquet", hint: "Events & celebrations", guests: "Guests", Icon: PartyPopper },
+const SERVICES: { slug: ServiceSlug; label: string; hint: string; guests: string }[] = [
+  { slug: "turf", label: "Turf", hint: "Football, cricket & more", guests: "Players" },
+  { slug: "pool", label: "Swimming Pool", hint: "Lane slots by the hour", guests: "Swimmers" },
+  { slug: "coworking", label: "Coworking", hint: "Desks & meeting rooms", guests: "People" },
+  { slug: "cafe", label: "Cafe", hint: "Reserve a table", guests: "Guests" },
+  { slug: "banquet", label: "Banquet", hint: "Events & celebrations", guests: "Guests" },
 ];
 const EVENT_TYPES = ["Wedding", "Reception", "Birthday", "Corporate", "Other"];
 
@@ -87,12 +81,13 @@ interface SavedDraft {
   guests: number;
   couponCode: string;
   savedAt: number;
+  endAt?: number; // when the picked time ends (epoch ms); unset while no end time is chosen
 }
-// A half-finished selection is kept for a day, and dropped once its date has passed.
+// A half-finished selection is kept for a day, and dropped once its date or its picked time has passed.
 function readSaved(): SavedDraft | null {
   try {
     const r = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null") as SavedDraft | null;
-    if (r && Date.now() - r.savedAt < 864e5 && r.dateIso >= getIstTodayIso()) return r;
+    if (r && Date.now() - r.savedAt < 864e5 && r.dateIso >= getIstTodayIso() && !(r.endAt && r.endAt <= Date.now())) return r;
   } catch {
     // unreadable storage: start fresh
   }
@@ -251,15 +246,6 @@ export default function BookingSheet({ initialService, onClose }: { initialServi
   }, [load]);
 
   useEffect(() => {
-    if (!service || confirmed || !(picked.length || flex.start != null || sport)) return;
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ service, dateIso, resourceId, sport, picked, flex, guests, couponCode, savedAt: Date.now() } satisfies SavedDraft));
-    } catch {
-      // storage full or blocked: the selection just is not remembered
-    }
-  }, [service, dateIso, resourceId, sport, picked, flex, guests, couponCode, confirmed]);
-
-  useEffect(() => {
     if (!user) return;
     let off = false;
     (async () => {
@@ -344,6 +330,7 @@ export default function BookingSheet({ initialService, onClose }: { initialServi
   let timeBody: React.ReactNode = null;
   let summary = "";
   let totalMins = 0;
+  let endMin: number | null = null; // minutes after midnight (IST) when the picked time ends
   const offerLines: string[] = [];
   let couponOffer: { code: string; text: string } | null = null;
 
@@ -366,6 +353,7 @@ export default function BookingSheet({ initialService, onClose }: { initialServi
     summary = fixedMode ? rangesLabel(sel.map((s) => ({ s: s.startOffset, e: s.endOffset }))) : endOpt ? `${startOpt!.startLabel} – ${endOpt.endLabel}` : "";
     if (fixedMode) totalMins = sel.reduce((a, s) => a + s.durationMins, 0);
     else if (endOpt) totalMins = endOpt.endOffset - startOpt!.startOffset;
+    endMin = fixedMode ? (sel.length ? Math.max(...sel.map((s) => s.endOffset)) : null) : endOpt ? endOpt.endOffset : null;
     if (rules.offerBadge || rules.offerDescription || rules.holidayName) offerLines.push([rules.offerBadge, rules.offerDescription || rules.holidayName].filter(Boolean).join(" · "));
     if (!sport) missing = "Choose a sport";
     else if (slotCount === 0) missing = fixedMode ? "Pick at least one time slot" : flex.start == null ? "Pick a start time" : "Pick an end time";
@@ -453,6 +441,7 @@ export default function BookingSheet({ initialService, onClose }: { initialServi
     total = generic.pricing?.gst_mode === "EXCLUSIVE" ? subtotal + Math.round((subtotal * gstPct) / 100) : subtotal;
     summary = rangesLabel(sel.map(slotRange));
     totalMins = mergeRanges(sel.map(slotRange)).reduce((a, r) => a + (r.e - r.s), 0);
+    endMin = sel.length ? Math.max(...sel.map((s) => slotRange(s).e)) : null;
     const baseRate = Number(generic.pricing?.base_rate ?? 0);
     const peakRate = Number(generic.pricing?.peak_rate ?? 0);
     if (peakRate > baseRate && baseRate > 0) offerLines.push(`Off-peak ${inr(baseRate)} · Peak hours ${inr(peakRate)}`);
@@ -498,6 +487,16 @@ export default function BookingSheet({ initialService, onClose }: { initialServi
     );
   }
 
+  useEffect(() => {
+    if (!service || confirmed || !(picked.length || flex.start != null || sport)) return;
+    const endAt = endMin != null ? Date.parse(`${dateIso}T00:00:00+05:30`) + endMin * 60000 : undefined;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ service, dateIso, resourceId, sport, picked, flex, guests, couponCode, savedAt: Date.now(), endAt } satisfies SavedDraft));
+    } catch {
+      // storage full or blocked: the selection just is not remembered
+    }
+  }, [service, dateIso, resourceId, sport, picked, flex, guests, couponCode, confirmed, endMin]);
+
   const guestValue = Math.min(guests, maxGuests);
   const goPay = () => {
     if (!draft) return;
@@ -535,26 +534,25 @@ export default function BookingSheet({ initialService, onClose }: { initialServi
 
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
           {!service ? (
-            <div className="grid gap-3">
+            <div className="grid">
               {saved && (
-                <button type="button" onClick={resume} className="flex items-center gap-3 rounded-2xl border border-[#F5C724]/60 bg-[#F5C724]/10 p-4 text-left cursor-pointer">
-                  <History className="h-5 w-5 shrink-0 text-[#F5C724]" />
-                  <span className="flex-1 text-xs">
-                    <span className="block text-sm font-bold">Continue where you left off</span>
-                    <span className="text-[#B5C7BF]">{SERVICES.find((x) => x.slug === saved.service)?.label} · {shortDate(saved.dateIso)}{saved.picked.length ? ` · ${saved.picked.length} slot${saved.picked.length > 1 ? "s" : ""}` : ""}</span>
+                <button type="button" onClick={resume} className="group mb-3 flex items-baseline gap-4 border-l-2 border-[#F5C724] bg-white/[0.03] py-3 pl-4 pr-3 text-left cursor-pointer">
+                  <span className="flex-1">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F5C724]">Pick up where you left off</span>
+                    <span className="mt-1 block text-sm text-[#F4F6F5]">{SERVICES.find((x) => x.slug === saved.service)?.label}, {shortDate(saved.dateIso)}{saved.picked.length ? `, ${saved.picked.length} slot${saved.picked.length > 1 ? "s" : ""}` : ""}</span>
                   </span>
-                  <ChevronRight className="h-4 w-4 text-[#B5C7BF]" />
+                  <span aria-hidden className="text-[#B5C7BF] transition group-hover:translate-x-1 group-hover:text-[#F5C724]">→</span>
                 </button>
               )}
               {recent.length > 0 && <RecentRow items={recent} onPick={bookAgain} />}
-              {SERVICES.map(({ slug, label: l, hint, Icon }) => (
-                <button key={slug} type="button" onClick={() => chooseService(slug)} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0f1e26] p-4 text-left transition hover:border-[#F5C724]/60 cursor-pointer">
-                  <span className="rounded-xl bg-[#F5C724]/15 p-2.5 text-[#F5C724]"><Icon className="h-5 w-5" /></span>
+              {SERVICES.map(({ slug, label: l, hint }, i) => (
+                <button key={slug} type="button" onClick={() => chooseService(slug)} className="group flex items-baseline gap-4 border-b border-white/10 py-4 text-left cursor-pointer">
+                  <span className="w-6 font-[family-name:var(--font-display)] text-base tabular-nums text-[#F5C724]/70">{String(i + 1).padStart(2, "0")}</span>
                   <span className="flex-1">
-                    <span className="block text-sm font-bold">{l}</span>
-                    <span className="block text-xs text-[#B5C7BF]">{hint}</span>
+                    <span className="block font-[family-name:var(--font-display)] text-[26px] font-semibold leading-none">{l}</span>
+                    <span className="mt-1.5 block text-xs text-[#B5C7BF]">{hint}</span>
                   </span>
-                  <ChevronRight className="h-4 w-4 text-[#B5C7BF]" />
+                  <span aria-hidden className="text-[#B5C7BF] transition group-hover:translate-x-1 group-hover:text-[#F5C724]">→</span>
                 </button>
               ))}
             </div>

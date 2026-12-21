@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import {
   API_BASE_URL,
   StaffProfile,
@@ -10,26 +10,43 @@ import {
   setStaffSession,
 } from "@/lib/api";
 
+const LAST_ADMIN_KEY = "porunai_last_admin_id";
+
+// Digits-only input shows as "900 000 0000"; names like PSC-STF-014 are left alone.
+const formatId = (v: string) => {
+  if (!/^[\d\s]*$/.test(v)) return v;
+  const d = v.replace(/\s/g, "").slice(0, 10);
+  return [d.slice(0, 3), d.slice(3, 6), d.slice(6)].filter(Boolean).join(" ");
+};
+
 export default function AdminLoginPage() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   useEffect(() => {
-    if (getStaffSession()) router.replace("/admin");
+    if (getStaffSession()) {
+      router.replace("/admin");
+      return;
+    }
+    // Same-device autofill: username only; the browser's password manager fills the password.
+    const last = localStorage.getItem(LAST_ADMIN_KEY);
+    if (last) setIdentifier(formatId(last));
   }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setBusy(true);
+    const sendId = /^[\d\s]+$/.test(identifier) ? identifier.replace(/\s/g, "") : identifier.trim();
     try {
       const res = await fetch(`${API_BASE_URL}/api/staff/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, password }),
+        body: JSON.stringify({ identifier: sendId, password }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         token?: string;
@@ -44,6 +61,7 @@ export default function AdminLoginPage() {
         );
         return;
       }
+      localStorage.setItem(LAST_ADMIN_KEY, sendId);
       setStaffSession({ token: data.token, user: data.user });
       router.push("/admin");
     } catch {
@@ -85,22 +103,35 @@ export default function AdminLoginPage() {
         <div className="space-y-3">
           <input
             type="text"
+            name="username"
+            inputMode="text"
             required
             autoComplete="username"
             value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="Username or Staff ID (e.g. PSC-STF-014)"
+            onChange={(e) => setIdentifier(formatId(e.target.value))}
+            placeholder="900 000 0000 or Staff ID"
             className="w-full rounded-xl border border-white/15 bg-[#0f1e26] px-4 py-3 text-xs text-white focus:border-[#F5C724] focus:outline-none"
           />
-          <input
-            type="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full rounded-xl border border-white/15 bg-[#0f1e26] px-4 py-3 text-xs text-white focus:border-[#F5C724] focus:outline-none"
-          />
+          <div className="relative">
+            <input
+              type={showPw ? "text" : "password"}
+              name="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full rounded-xl border border-white/15 bg-[#0f1e26] px-4 py-3 pr-11 text-xs text-white focus:border-[#F5C724] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPw((v) => !v)}
+              aria-label={showPw ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-3 flex items-center text-[#B5C7BF] hover:text-[#F5C724] cursor-pointer"
+            >
+              {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
 
         <button

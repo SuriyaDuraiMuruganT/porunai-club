@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
 import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
+import GateScanner from "./GateScanner";
 
 
 const SERVICES = [
@@ -163,6 +164,7 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
 
   // Gate Check-In
   const [gateQuery, setGateQuery] = useState("");
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [gateLoading, setGateLoading] = useState(false);
   const [gateMatches, setGateMatches] = useState<AdminBooking[]>([]);
   const [gateCheckedResult, setGateCheckedResult] = useState<AdminBooking | null>(null);
@@ -354,13 +356,18 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
     }
   };
 
-  const handleGateLookup = async (e: React.FormEvent) => {
+  const handleGateLookup = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!gateQuery.trim()) return;
+    return runGateLookup(gateQuery);
+  };
+
+  const runGateLookup = async (raw: string) => {
+    const q = raw.trim();
+    if (!q) return;
     setGateLoading(true);
     setGateCheckedResult(null);
     try {
-      const res = await apiFetch(`${API_BASE}/api/gate/lookup?q=${encodeURIComponent(gateQuery.trim())}`);
+      const res = await apiFetch(`${API_BASE}/api/gate/lookup?q=${encodeURIComponent(q)}`);
       const data = await res.json();
       if (res.ok) {
         setGateMatches(Array.isArray(data.matches) ? data.matches : []);
@@ -885,7 +892,25 @@ export default function UnifiedDeskPanel({ staffName = "Front Desk" }: { staffNa
             >
               {gateLoading ? "Searching..." : "Lookup Pass"}
             </button>
+            <button
+              type="button"
+              onClick={() => setScannerOpen((v) => !v)}
+              className="rounded-xl border border-[#F5C724] px-5 py-2.5 text-xs font-extrabold text-[#F5C724] cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <ScanLine className="h-4 w-4" /> {scannerOpen ? "Hide camera" : "Scan QR"}
+            </button>
           </form>
+
+          {scannerOpen && (
+            <GateScanner
+              onClose={() => setScannerOpen(false)}
+              onScan={(text) => {
+                setScannerOpen(false);
+                setGateQuery(text);
+                runGateLookup(text);
+              }}
+            />
+          )}
 
           {gateCheckedResult && (
             <div className="rounded-2xl border border-emerald-400/45 bg-emerald-500/15 p-4 flex flex-wrap items-center justify-between gap-3">

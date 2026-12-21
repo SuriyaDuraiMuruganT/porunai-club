@@ -44,3 +44,6 @@ Thumbs.db
 .agents/
 .impeccable/
 skills-lock.json
+
+# Local PostgreSQL data (npm run dev / npm run db)
+.local-db/

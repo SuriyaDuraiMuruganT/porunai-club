@@ -122,7 +122,7 @@ export default function ClubFooter() {
             <div className="md:col-span-4 space-y-4">
               <Link href="/" className="inline-block" aria-label="Porunai Sports & Recreation Club">
                 <img loading="lazy" decoding="async"
-                  src="/images/porunai-logo-en.png"
+                  src={footer.logoUrl || "/images/porunai-logo-en.png"}
                   alt="Porunai Sports and Recreation Club"
                   className="w-[125px] sm:w-[160px] h-auto object-contain"
                 />

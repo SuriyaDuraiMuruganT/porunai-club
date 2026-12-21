@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import ClubFooter from "@/components/home/ClubFooter";
+import ConditionalFooter from "@/components/home/ConditionalFooter";
 import { TrayProvider } from "@/components/booking/TrayContext";
 import TrayDrawer from "@/components/booking/TrayDrawer";
 import { BookingSheetProvider } from "@/components/booking/BookingSheetContext";
@@ -18,7 +18,7 @@ export default function PublicLayout({
         <BookingSheetProvider>
           <PublicLayoutShell>
             <Suspense fallback={<div className="min-h-[60vh]" />}>{children}</Suspense>
-            <ClubFooter />
+            <ConditionalFooter />
           </PublicLayoutShell>
           <TrayDrawer />
           <AuthModal />

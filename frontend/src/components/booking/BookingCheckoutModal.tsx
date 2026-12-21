@@ -5,15 +5,8 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
   AlertTriangle,
-  Calendar,
-  CheckCircle2,
-  Clock,
   CreditCard,
-  Download,
-  ExternalLink,
   Loader2,
-  MessageCircle,
-  QrCode,
   RefreshCw,
   ShieldCheck,
   Tag,
@@ -23,7 +16,6 @@ import {
 import { useAuth } from "@/components/auth/AuthContext";
 import { useToast } from "@/components/ui/ToastContext";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
-import { downloadCalendar, type CalSlot } from "./bookingTime";
 
 const RAZORPAY_KEY_ID = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
 
@@ -83,8 +75,8 @@ export default function BookingCheckoutModal({
 }) {
   const { user: authUser, openAuthModal } = useAuth();
   const { showToast } = useToast();
-  const [phase, setPhase] = useState<"login" | "payment" | "confirmed">(() =>
-    authUser ? "payment" : "login"
+  const [phase, setPhase] = useState<"login" | "review" | "payment" | "confirmed">(() =>
+    authUser ? "review" : "login"
   );
   const [processing, setProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -120,7 +112,7 @@ export default function BookingCheckoutModal({
       setPendingBookingId(undefined);
       setConfirmedResult(null);
       setHoldSecondsLeft(600);
-      setPhase(authUser ? "payment" : "login");
+      setPhase(authUser ? "review" : "login");
       return;
     }
     if (draft?.couponCode && !appliedCoupon) {
@@ -130,7 +122,7 @@ export default function BookingCheckoutModal({
       setHoldSecondsLeft(draft.holdDurationMins * 60);
     }
     if (authUser && phase === "login") {
-      setPhase("payment");
+      setPhase("review");
     }
   }, [open, authUser, phase, draft, appliedCoupon]);
 
@@ -445,8 +437,14 @@ export default function BookingCheckoutModal({
     onClose();
   };
 
+  const holderName = user?.full_name || draft.customerName || "";
+  const holderPhone = user?.whatsapp_phone || user?.phone || draft.customerPhone || "";
+  const QR_NOTE = "Show this QR at the venue entry. It is valid only for the booking above, works once per slot, and must not be shared or copied.";
+
   const handleDownloadPass = () => {
     if (!confirmedResult) return;
+    const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const logoUrl = `${window.location.origin}/images/porunai-logo-en.png`;
     const svgEl = document.getElementById("porunai-confirm-qr-svg");
     const svgXml = svgEl ? new XMLSerializer().serializeToString(svgEl) : "";
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Porunai Booking Pass - ${confirmedResult.refCode}</title>
@@ -456,9 +454,13 @@ export default function BookingCheckoutModal({
     h1{margin:6px 0 18px;font-size:24px}
     .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
     .qr{background:#fff;padding:16px;border-radius:16px;width:fit-content;margin:20px auto;text-align:center}
-    .tok{font-family:monospace;color:#FED93C;font-size:12px;text-align:center}</style></head>
-    <body><div class="card"><div class="tag">Porunai Sports & Recreation Club</div><h1>Booking Pass</h1>
+    .tok{font-family:monospace;color:#FED93C;font-size:12px;text-align:center}
+    .logo{display:block;height:56px;margin:0 auto 14px}.note{font-size:11px;color:#ADC6BC;text-align:center;margin-top:12px;line-height:1.5}</style></head>
+    <body><div class="card"><img class="logo" src="${logoUrl}" alt="Porunai"><div class="tag">Porunai Sports & Recreation Club</div><h1>Booking Pass</h1>
     <div class="row"><span>Booking ID</span><strong>${confirmedResult.refCode}</strong></div>
+    <div class="row"><span>Name</span><strong>${esc(holderName)}</strong></div>
+    <div class="row"><span>Mobile</span><strong>${esc(holderPhone)}</strong></div>
+    <div class="row"><span>Members</span><strong>${draft.guestCount}</strong></div>
     <div class="row"><span>Facility / Sport</span><strong>${confirmedResult.sportLabel}</strong></div>
     <div class="row"><span>Date</span><strong>${confirmedResult.bookingDate}</strong></div>
     <div class="row"><span>Timing</span><strong>${draft.slotLabel}</strong></div>
@@ -467,7 +469,7 @@ export default function BookingCheckoutModal({
     <div class="row"><span>Balance</span><strong>₹${confirmedResult.balanceAmount.toLocaleString("en-IN")}</strong></div>
     <div class="row"><span>Payment Status</span><strong>${confirmedResult.paymentStatus}</strong></div>
     <div class="qr">${svgXml}</div>
-    <div class="tok">${confirmedResult.qrToken}</div></div></body></html>`;
+    <div class="tok">${confirmedResult.qrToken}</div><div class="note">${QR_NOTE}</div></div></body></html>`;
 
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
@@ -476,32 +478,6 @@ export default function BookingCheckoutModal({
     a.download = `Porunai-Pass-${confirmedResult.refCode}.html`;
     a.click();
     URL.revokeObjectURL(url);
-  };
-
-  const whatsappText = confirmedResult
-    ? [
-        "Porunai Sports & Recreation Club — Booking Confirmed",
-        `Ref: ${confirmedResult.refCode}`,
-        `Booking: ${draft.title} (${draft.subtitle})`,
-        `Date: ${draft.dateLabel}`,
-        `Slot: ${draft.slotLabel}`,
-        `Amount Paid: ₹${confirmedResult.amountPaid} (Balance: ₹${confirmedResult.balanceAmount})`,
-        `Entry QR Token: ${confirmedResult.qrToken}`,
-      ].join("\n")
-    : "";
-
-  // Opens WhatsApp on the customer's own number so the confirmation lands in their chat (no number: they pick a contact).
-  const ownDigits = (user?.whatsapp_phone || user?.phone || draft.customerPhone || "").replace(/\D/g, "").slice(-10);
-  const whatsappUrl = `https://wa.me/${ownDigits.length === 10 ? `91${ownDigits}` : ""}?text=${encodeURIComponent(whatsappText)}`;
-
-  const handleAddToCalendar = () => {
-    const slots: CalSlot[] = draft.slots?.length
-      ? draft.slots
-      : draft.bookingDate && draft.startTime
-      ? [{ booking_date: draft.bookingDate, start_time: draft.startTime, end_time: draft.endTime }]
-      : [];
-    const ok = confirmedResult && downloadCalendar({ ref: confirmedResult.refCode, title: draft.title, details: `${draft.subtitle}\n${draft.slotLabel}`, slots });
-    if (!ok) showToast("Could not build a calendar entry for this booking.", "error");
   };
 
   return (
@@ -531,13 +507,60 @@ export default function BookingCheckoutModal({
               onClick={() =>
                 openAuthModal({
                   ctaLabel: "Proceed to Checkout",
-                  onSuccess: () => setPhase("payment"),
+                  onSuccess: () => setPhase("review"),
                 })
               }
               className="w-full rounded-full bg-[#FED93C] hover:brightness-105 px-6 py-3.5 text-sm font-black text-[#142D27] shadow-lg transition cursor-pointer"
             >
               Continue with Mobile OTP →
             </button>
+          </div>
+        )}
+
+        {phase === "review" && (
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FED93C]">Step 1 of 2 · Review</p>
+            <h3 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-semibold leading-none text-white">Confirm your booking</h3>
+            <dl className="mt-6 divide-y divide-white/10 border-y border-white/10 text-sm">
+              {(
+                [
+                  ["Booking", draft.title],
+                  ["Details", draft.subtitle],
+                  ["Date", draft.dateLabel],
+                  ["Time", draft.slotLabel],
+                  ["Name", user?.full_name || draft.customerName || ""],
+                  ["Mobile", user?.whatsapp_phone || user?.phone || draft.customerPhone || ""],
+                ] as [string, string][]
+              )
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 py-2.5">
+                    <dt className="text-[#ADC6BC]">{k}</dt>
+                    <dd className="text-right font-semibold text-white">{v}</dd>
+                  </div>
+                ))}
+              <div className="flex justify-between gap-4 py-3 text-base">
+                <dt className="text-[#ADC6BC]">Total</dt>
+                <dd className="font-semibold tabular-nums text-[#FED93C]">₹{payablePreview.toLocaleString("en-IN")}</dd>
+              </div>
+            </dl>
+            <p className="mt-4 text-xs text-[#ADC6BC]">Nothing is charged yet. Your slot is held for {draft.holdDurationMins || 10} minutes once you move to payment.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setPhase("payment")}
+                className="min-h-11 rounded-full bg-[#FED93C] px-8 text-sm font-bold text-[#142D27] transition hover:brightness-105 cursor-pointer"
+              >
+                Confirm &amp; continue to payment
+              </button>
+              <button
+                type="button"
+                onClick={handleCloseModal}
+                className="min-h-11 rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition hover:border-[#FED93C] hover:text-[#FED93C] cursor-pointer"
+              >
+                Change details
+              </button>
+            </div>
           </div>
         )}
 
@@ -676,111 +699,61 @@ export default function BookingCheckoutModal({
         )}
 
         {phase === "confirmed" && confirmedResult && (
-          <div className="space-y-4 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FED93C]">Booking confirmed</p>
+            <h3 className="mt-2 font-[family-name:var(--font-display)] text-5xl font-semibold leading-none text-white">You&apos;re booked.</h3>
+            <p className="mt-3 font-mono text-xs text-[#ADC6BC]">{confirmedResult.refCode}</p>
 
-            <div className="space-y-1">
-              <h3 className="text-xl font-black text-white">Booking Confirmed!</h3>
-              <p className="text-xs text-[#ADC6BC]">
-                Booking ID <span className="font-mono font-bold text-[#FED93C]">{confirmedResult.refCode}</span>
-              </p>
-            </div>
+            <div className="mt-6 grid items-start gap-6 sm:grid-cols-[1fr_auto]">
+              <dl className="divide-y divide-white/10 border-y border-white/10 text-sm">
+                {(
+                  [
+                    ["Sport", confirmedResult.sportLabel],
+                    ["Date", confirmedResult.bookingDate],
+                    ["Time", draft.slotLabel],
+                    ["Duration", confirmedResult.durationLabel],
+                    ["Players", String(draft.guestCount)],
+                    [
+                      "Paid",
+                      `₹${confirmedResult.amountPaid.toLocaleString("en-IN")}${confirmedResult.balanceAmount > 0 ? ` · ₹${confirmedResult.balanceAmount.toLocaleString("en-IN")} due` : ""}`,
+                    ],
+                  ] as [string, string][]
+                ).map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 py-2.5">
+                    <dt className="text-[#ADC6BC]">{k}</dt>
+                    <dd className="text-right font-semibold text-white">{v}</dd>
+                  </div>
+                ))}
+              </dl>
 
-            {/* Structured Booking Summary */}
-            <div className="rounded-2xl border border-white/12 bg-[#0B1F19]/85 p-3.5 text-xs space-y-1.5 text-left">
-              <div className="flex justify-between">
-                <span className="text-[#ADC6BC]">Sport</span>
-                <span className="font-bold text-white">{confirmedResult.sportLabel}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#ADC6BC] inline-flex items-center gap-1">
-                  <Calendar className="h-3 w-3 text-[#FED93C]" /> Date
-                </span>
-                <span className="font-semibold text-white">{confirmedResult.bookingDate}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#ADC6BC] inline-flex items-center gap-1">
-                  <Clock className="h-3 w-3 text-[#FED93C]" /> Timing
-                </span>
-                <span className="font-semibold text-[#FED93C]">{draft.slotLabel}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#ADC6BC]">Duration</span>
-                <span className="font-semibold text-white">{confirmedResult.durationLabel}</span>
-              </div>
-              <div className="flex justify-between border-t border-white/10 pt-1.5">
-                <span className="text-[#ADC6BC]">Amount Paid / Balance</span>
-                <span className="font-bold text-emerald-300 tabular-nums">
-                  ₹{confirmedResult.amountPaid.toLocaleString("en-IN")} · Bal ₹
-                  {confirmedResult.balanceAmount.toLocaleString("en-IN")} ({confirmedResult.paymentStatus})
-                </span>
+              <div className="mx-auto w-[156px] sm:mx-0">
+                <div className="bg-white p-3">
+                  <QRCodeSVG id="porunai-confirm-qr-svg" value={confirmedResult.qrToken} size={132} level="M" bgColor="#ffffff" fgColor="#142D27" />
+                </div>
+                <p className="mt-2 break-all text-center font-mono text-[10px] text-[#FED93C]">{confirmedResult.qrToken}</p>
               </div>
             </div>
 
-            {/* Local Offline-Safe Functional QR Code */}
-            <div className="mx-auto w-fit rounded-2xl border-2 border-[#FED93C]/50 bg-white p-3.5 shadow-lg">
-              <QRCodeSVG
-                id="porunai-confirm-qr-svg"
-                value={confirmedResult.qrToken}
-                size={156}
-                level="M"
-                bgColor="#ffffff"
-                fgColor="#142D27"
-              />
-            </div>
+            <p className="mt-5 text-xs leading-relaxed text-[#ADC6BC]">{QR_NOTE}</p>
 
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0B1F19] px-4 py-2 font-mono text-xs text-[#FED93C]">
-              <QrCode className="h-4 w-4" />
-              <span>{confirmedResult.qrToken}</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={handleDownloadPass}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FED93C]/45 bg-[#142D27] px-4 py-3 text-xs font-extrabold text-[#FED93C] hover:bg-[#1c3e36] cursor-pointer"
-              >
-                <Download className="h-4 w-4" />
-                <span>Download Booking Pass</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleAddToCalendar}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FED93C]/45 bg-[#142D27] px-4 py-3 text-xs font-extrabold text-[#FED93C] hover:bg-[#1c3e36] cursor-pointer"
-              >
-                <Calendar className="h-4 w-4" />
-                <span>Add to Calendar</span>
-              </button>
-
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FED93C] px-4 py-3 text-xs font-black text-[#142D27] hover:brightness-105 transition sm:col-span-2"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>Send to my WhatsApp</span>
-              </a>
-            </div>
-
-            <div className="flex items-center justify-between pt-2 text-xs">
-              <Link
-                href="/my-bookings"
-                className="inline-flex items-center gap-1 font-bold text-[#FED93C] hover:underline"
-              >
-                <span>View My Bookings</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="font-semibold text-[#ADC6BC] hover:text-white cursor-pointer"
+                className="min-h-11 rounded-full bg-[#FED93C] px-8 text-sm font-bold text-[#142D27] transition hover:brightness-105 cursor-pointer"
               >
                 Done
               </button>
+              <button
+                type="button"
+                onClick={handleDownloadPass}
+                className="min-h-11 rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition hover:border-[#FED93C] hover:text-[#FED93C] cursor-pointer"
+              >
+                Download pass
+              </button>
+              <Link href="/my-bookings" className="ml-auto text-sm font-semibold text-[#FED93C] underline-offset-4 hover:underline">
+                My bookings
+              </Link>
             </div>
           </div>
         )}
