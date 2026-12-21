@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Check, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
 import type { AuthUser } from "./AuthContext";
-import GoogleSignInButton from "./GoogleSignInButton";
+import GoogleSignInButton, { LAST_LOGIN_KEY, readLastLogin } from "./GoogleSignInButton";
 
 export interface PasswordAuthResult {
   user: AuthUser;
@@ -47,6 +47,7 @@ export default function PasswordAuthForm({ onDone }: { onDone: (r: PasswordAuthR
   const [capsOn, setCapsOn] = useState(false);
   const [nameTouched, setNameTouched] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [usedBefore] = useState(() => typeof window !== "undefined" && readLastLogin() === "password");
 
   // Prefill the number saved on this device (never the password: that is the browser/password manager's job).
   useEffect(() => {
@@ -98,6 +99,7 @@ export default function PasswordAuthForm({ onDone }: { onDone: (r: PasswordAuthR
       try {
         if (remember) localStorage.setItem(REMEMBER_KEY, digits);
         else localStorage.removeItem(REMEMBER_KEY);
+        localStorage.setItem(LAST_LOGIN_KEY, "password");
       } catch {
         /* ignore */
       }
@@ -260,6 +262,10 @@ export default function PasswordAuthForm({ onDone }: { onDone: (r: PasswordAuthR
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "login" ? "Log in" : "Create account"}
       </button>
+
+      {usedBefore && mode === "login" && (
+        <p className="-mt-2 text-center text-[11px] text-emerald-300">✓ You used mobile and password last time</p>
+      )}
 
       <GoogleSignInButton onDone={onDone} />
 
