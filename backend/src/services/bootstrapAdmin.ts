@@ -28,17 +28,25 @@ export async function ensureBootstrapAdmin(): Promise<void> {
     overview: true, activity: true, cms: true, turf: true, pool: true,
     cowork: true, banquet: true, cafe: true, passes: true, finance: true, staff: true,
   };
-  await query(
+  // The staff code must be unique: when another account already has it, take the next free number.
+  let staffCode = process.env.ADMIN_BOOTSTRAP_STAFF_CODE?.trim() || "PSC-ADM-001";
+  const taken = await query(`SELECT 1 FROM staff_users WHERE staff_code = $1`, [staffCode]);
+  if (taken.rows.length > 0) {
+    const next = await query<{ n: number }>(`SELECT COALESCE(MAX(id), 0) + 1 AS n FROM staff_users`);
+    staffCode = `PSC-ADM-${String(next.rows[0].n).padStart(3, "0")}`;
+  }
+  const inserted = await query(
     `INSERT INTO staff_users (staff_code, full_name, username, password_hash, role, status, permissions_json)
      VALUES ($1, $2, $3, $4, 'Super Admin', 'Active', $5::jsonb)
      ON CONFLICT DO NOTHING`,
     [
-      process.env.ADMIN_BOOTSTRAP_STAFF_CODE?.trim() || "PSC-ADM-001",
+      staffCode,
       process.env.ADMIN_BOOTSTRAP_NAME?.trim() || "Super Admin",
       username,
       hashPassword(password),
       JSON.stringify(permissions),
     ]
   );
-  console.log(`[bootstrap-admin] created Super Admin "${username}".`);
+  if (inserted.rowCount) console.log(`[bootstrap-admin] created Super Admin "${username}".`);
+  else console.warn(`[bootstrap-admin] could not create "${username}" (conflict).`);
 }
