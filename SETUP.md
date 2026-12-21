@@ -67,7 +67,8 @@ or deploy the `frontend` folder to Vercel with "Include source files outside of 
 | `WHATSAPP_TEMPLATE_QR`, `WHATSAPP_TEMPLATE_INVOICE`, `WHATSAPP_TEMPLATE_LANG` | Approved WhatsApp templates for sending the QR image and invoice PDF to any customer (see below) |
 | `PLAYSPOTS_*`, `GBP_ACCESS_TOKEN` | PlaySpots sync and Google Business reviews |
 | `NEXT_PUBLIC_SITE_URL` | The live address, used in the sitemap and share links |
-| `TRUST_PROXY`, `AUTO_MIGRATE`, `STRICT_PERMISSIONS`, `UPLOADS_DIR` | Optional server behaviour (see `backend/.env.example`) |
+| `AUTO_MIGRATE=false` | On Vercel set this once the database has been set up (after the first successful deploy). Otherwise every cold start re-runs the whole schema and the admin screens take minutes. After that, apply new migrations yourself with `npm --prefix backend run migrate` (with the live `DATABASE_URL`). |
+| `TRUST_PROXY`, `STRICT_PERMISSIONS`, `UPLOADS_DIR` | Optional server behaviour (see `backend/.env.example`) |
 
 Keep this table up to date: whenever a new setting is added to `backend/.env.example`, add it here too.
 
