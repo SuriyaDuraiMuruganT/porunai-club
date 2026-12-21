@@ -28,6 +28,7 @@ import { poolRouter } from "./routes/pool";
 import { UPLOADS_DIR } from "./paths";
 
 export const app = express();
+export default app; // Vercel picks src/app.ts as the entry file and needs a default export
 app.disable("x-powered-by");
 
 // Behind nginx / a load balancer the visitor's real address comes from X-Forwarded-For.
