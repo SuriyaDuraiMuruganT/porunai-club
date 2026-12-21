@@ -63,10 +63,9 @@ export const PUBLIC_API_ROUTES: PublicRule[] = [
   ["GET", /^\/services\/[^/]+\/slots$/],
   ["GET", /^\/integrations\/playspots\/availability$/],
   ["GET", /^\/(coworking|banquet)\/availability$/],
-  ["GET", /^\/open-spots$/],
   // Customer sign-in and own data (the handler checks the customer session)
   ["GET", /^\/auth\/(me|check-handle)$/],
-  ["POST", /^\/auth\/(send-otp|verify-otp|whatsapp\/send-otp|whatsapp\/verify-otp|complete-profile|logout|login|register)$/],
+  ["POST", /^\/auth\/(send-otp|verify-otp|whatsapp\/send-otp|whatsapp\/verify-otp|complete-profile|logout|login|register|google)$/],
   ["GET", /^\/users\/me\/bookings$/],
   ["POST", /^\/bookings\/[^/]+\/cancel$/],
   // Staff sign-in itself
@@ -81,9 +80,6 @@ export const PUBLIC_API_ROUTES: PublicRule[] = [
   // Public forms and community features
   ["POST", /^\/club-updates\/subscribe$/],
   ["POST", /^\/(coworking|banquet)\/enquiry$/],
-  ["POST", /^\/splits$/],
-  ["POST", /^\/open-spots$/],
-  ["POST", /^\/open-spots\/[^/]+\/join$/],
 ];
 
 app.use("/api", (req, res, next) => {
@@ -216,6 +212,7 @@ app.post(
   rateLimit({ name: "register-ip", limit: 10, windowSec: HOUR, key: byIp }),
   rateLimit({ name: "register-phone", limit: 5, windowSec: HOUR, key: phoneKey })
 );
+app.post("/api/auth/google", rateLimit({ name: "google-ip", limit: 40, windowSec: 15 * 60, key: byIp }));
 app.post(
   "/api/staff/login",
   validateBody(staffLoginBody),
@@ -237,7 +234,6 @@ app.post(
 app.post("/api/bookings/:id/cancel", rateLimit({ name: "cancel-ip", limit: 20, windowSec: 600, key: byIp }));
 app.post("/api/club-updates/subscribe", validateBody(subscribeBody), rateLimit({ name: "subscribe-ip", limit: 10, windowSec: HOUR, key: byIp }));
 app.post(["/api/coworking/enquiry", "/api/banquet/enquiry"], rateLimit({ name: "enquiry-ip", limit: 10, windowSec: HOUR, key: byIp }));
-app.post(["/api/splits", "/api/open-spots", "/api/open-spots/:id/join"], rateLimit({ name: "community-ip", limit: 30, windowSec: 600, key: byIp }));
 app.put("/api/pool/pricing", validateBody(poolPricingBody));
 app.post("/api/pool/academy-blocks", validateBody(academyBlockBody));
 
