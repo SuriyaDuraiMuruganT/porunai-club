@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { dayFromToday } from "./helpers";
 import { TEST_ACCOUNT } from "./testAccount";
@@ -49,13 +50,16 @@ test("profile window, service card booking, and customer invoice work together",
     const entry = page.getByRole("article").filter({ hasText: booking.booking_reference });
     const invoiceRoute = `/api/bookings/${booking.id}/invoice`;
     const invoiceResponse = page.waitForResponse((response) => response.url().endsWith(invoiceRoute));
-    const invoiceTab = page.waitForEvent("popup");
-    await entry.getByRole("button", { name: "Invoice", exact: true }).click();
+    const invoiceDownload = page.waitForEvent("download");
+    await entry.getByRole("button", { name: "Download invoice", exact: true }).click();
     const invoice = await invoiceResponse;
     expect(invoice.status()).toBe(200);
     expect(invoice.headers()["content-type"]).toContain("application/pdf");
-    expect((await invoice.body()).subarray(0, 4).toString()).toBe("%PDF");
-    await (await invoiceTab).close();
+    expect(invoice.headers()["content-disposition"]).toMatch(/^attachment;/);
+    const download = await invoiceDownload;
+    expect(download.suggestedFilename()).toBe(`Invoice-${booking.booking_reference}.pdf`);
+    expect((await readFile(await download.path())).subarray(0, 5).toString()).toBe("%PDF-");
+    await expect(page).toHaveURL("/my-bookings");
   } finally {
     const cleanup = await page.request.post(`/api/bookings/${booking.id}/cancel`, {
       data: { reason: "Local invoice test cleanup" },

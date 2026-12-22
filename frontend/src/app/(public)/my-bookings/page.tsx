@@ -88,8 +88,7 @@ export default function MyBookingsPage() {
     }
   }, [user, loadBookings]);
 
-  // The invoice needs the sign-in header, so fetch it and open the PDF from a blob.
-  const openInvoice = async (bookingId: string) => {
+  const downloadInvoice = async (bookingId: string, bookingReference: string) => {
     setErrorMsg(null);
     try {
       const storedToken =
@@ -101,10 +100,22 @@ export default function MyBookingsPage() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setErrorMsg(data.error || "Unable to open the invoice.");
+        setErrorMsg(data.error || "Unable to download the invoice.");
         return;
       }
-      window.open(URL.createObjectURL(await res.blob()), "_blank");
+      const pdf = await res.blob();
+      if (pdf.type !== "application/pdf" || pdf.size === 0) {
+        setErrorMsg("The server did not return an invoice PDF.");
+        return;
+      }
+      const url = URL.createObjectURL(pdf);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Invoice-${bookingReference}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch {
       setErrorMsg("Could not connect to booking service.");
     }
@@ -293,10 +304,10 @@ export default function MyBookingsPage() {
                     {(b.booking_status === "CONFIRMED" || b.booking_status === "CHECKED_IN") && (
                       <button
                         type="button"
-                        onClick={() => void openInvoice(b.id)}
+                        onClick={() => void downloadInvoice(b.id, b.booking_reference)}
                         className="min-h-11 rounded-md border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-[#F5C724] hover:text-[#F5C724] cursor-pointer"
                       >
-                        Invoice
+                        Download invoice
                       </button>
                     )}
                     {activeTab === "upcoming" && (b.booking_status === "CONFIRMED" || b.booking_status === "PENDING") && (

@@ -1563,8 +1563,8 @@ bookingEngineRouter.get("/bookings/:id/invoice", async (req: Request, res: Respo
       return;
     }
     const pdf = await buildInvoicePdf(data);
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `inline; filename="Invoice-${data.bookingRef}.pdf"`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.attachment(`Invoice-${data.bookingRef}.pdf`);
     res.send(pdf);
   } catch (err) {
     console.error("GET /api/bookings/:id/invoice failed:", err);
