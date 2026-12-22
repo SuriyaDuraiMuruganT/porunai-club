@@ -29,7 +29,7 @@ export const DEFAULT_NAVBAR: NavbarCmsData = {
   links: [
     { label: "Home", href: "/" },
     { label: "Membership", href: "/passes" },
-    { label: "Events", href: "/banquet" },
+    { label: "Events", href: "/events" },
     { label: "About Us", href: "/about" },
   ],
 };
@@ -76,7 +76,12 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
         setNav({
           ...merged,
           facilities: merged.facilities.map((f) => ({ ...f, href: safeHref(f.href) })),
-          links: merged.links.map((l) => ({ ...l, href: safeHref(l.href) })),
+          links: merged.links.map((link) => ({
+            ...link,
+            href: link.label.trim().toLowerCase() === "events" && link.href === "/banquet"
+              ? "/events"
+              : safeHref(link.href),
+          })),
         });
       })
       .catch(() => {});
@@ -140,6 +145,8 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
       ? "facilities"
       : pathname === "/passes"
       ? "membership"
+      : pathname === "/events"
+      ? "events"
       : pathname === "/about"
       ? "about"
       : "home";

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { CheckCircle2, Eye, EyeOff, Save, Sparkles } from "lucide-react";
 import { CmsSectionItem } from "./AdminTypes";
 import { API_BASE_URL as API_BASE, apiFetch } from "@/lib/api";
+import EventStudio from "./EventStudio";
 
 
 export default function CmsStudioPanel({
@@ -113,6 +114,11 @@ export default function CmsStudioPanel({
           </div>
         )}
       </div>
+
+      <details className="rounded-2xl border border-[#F5C724]/25 bg-[#122B21]/60 p-4">
+        <summary className="cursor-pointer font-semibold text-[#F4F6F5]">Event announcements</summary>
+        <EventStudio />
+      </details>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Pages & Sections List */}

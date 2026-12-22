@@ -1,6 +1,7 @@
 "use client";
 
 import { useBookingSheet } from "@/components/booking/BookingSheetContext";
+import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -135,13 +136,16 @@ export default function TurfHeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
       >
-        <img
-          src={encodeURI("/images/turf bg.webp")}
+        <Image
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          src="/images/turf-golden-hour.webp"
           alt=""
-          className="h-full w-full object-cover object-center opacity-70 contrast-115"
+          className="object-cover object-[54%_center] opacity-70 lg:object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#091711]/90 via-[#122B21]/72 to-[#091711]/65" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_50%,rgba(245,199,36,0.22),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,23,16,.72),rgba(5,23,16,.52)_42%,rgba(5,23,16,.16)_80%)] lg:bg-[linear-gradient(90deg,rgba(5,23,16,.78),rgba(5,23,16,.58)_35%,rgba(5,23,16,.12)_70%)]" />
       </div>
 
       {/* Main Split Container */}

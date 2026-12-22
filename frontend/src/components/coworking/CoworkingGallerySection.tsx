@@ -88,33 +88,35 @@ export default function CoworkingGallerySection({
             }
           />
 
-          <div className="flex items-center gap-3 self-start lg:self-end">
-            <span className="text-xs font-bold tracking-wider text-[#F5C724] tabular-nums">
-              {String(safeIdx + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
-            </span>
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label="Previous photograph"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0B1B14]/70 text-white hover:border-[#F5C724] hover:text-[#F5C724] transition cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => step(1)}
-              aria-label="Next photograph"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0B1B14]/70 text-white hover:border-[#F5C724] hover:text-[#F5C724] transition cursor-pointer"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+          {items.length > 1 && (
+            <div className="flex items-center gap-3 self-start lg:self-end">
+              <span className="text-xs font-bold tracking-wider text-[#F5C724] tabular-nums">
+                {String(safeIdx + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label="Previous photograph"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0B1B14]/70 text-white hover:border-[#F5C724] hover:text-[#F5C724] transition cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label="Next photograph"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0B1B14]/70 text-white hover:border-[#F5C724] hover:text-[#F5C724] transition cursor-pointer"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Asymmetric Editorial Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Featured Large Architectural Frame */}
-          <div className="lg:col-span-8">
+          <div className={items.length > 1 ? "lg:col-span-8" : "lg:col-span-12"}>
             <button
               ref={triggerRef}
               type="button"
@@ -180,45 +182,46 @@ export default function CoworkingGallerySection({
             </button>
           </div>
 
-          {/* Supporting Asymmetric Editorial Strip */}
-          <div className="lg:col-span-4 flex lg:flex-col gap-3.5 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[500px] pb-2 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {items.map((item, idx) => {
-              const isSelected = idx === safeIdx;
-              const isWide = idx % 3 === 0;
-              return (
-                <button
-                  key={`thumb-${item.id}`}
-                  type="button"
-                  onClick={() => setSelectedIdx(idx)}
-                  className={`group shrink-0 w-[210px] lg:w-full flex items-center gap-3.5 rounded-2xl border p-2.5 text-left transition cursor-pointer ${
-                    isSelected
-                      ? "border-[#F5C724] bg-[#0B1B14]"
-                      : "border-white/10 bg-[#0B1B14]/55 hover:border-white/25 hover:bg-[#0B1B14]/85"
-                  }`}
-                >
-                  <div
-                    className={`relative shrink-0 overflow-hidden rounded-xl bg-[#122B21] ${
-                      isWide ? "w-24 h-16" : "w-20 h-16"
+          {items.length > 1 && (
+            <div className="lg:col-span-4 flex lg:flex-col gap-3.5 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[500px] pb-2 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {items.map((item, idx) => {
+                const isSelected = idx === safeIdx;
+                const isWide = idx % 3 === 0;
+                return (
+                  <button
+                    key={`thumb-${item.id}`}
+                    type="button"
+                    onClick={() => setSelectedIdx(idx)}
+                    className={`group shrink-0 w-[210px] lg:w-full flex items-center gap-3.5 rounded-2xl border p-2.5 text-left transition cursor-pointer ${
+                      isSelected
+                        ? "border-[#F5C724] bg-[#0B1B14]"
+                        : "border-white/10 bg-[#0B1B14]/55 hover:border-white/25 hover:bg-[#0B1B14]/85"
                     }`}
                   >
-                    <img
-                      src={item.imageUrl}
-                      alt={item.alt || item.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[11px] font-bold text-[#F5C724] tabular-nums">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <h4 className="text-sm font-bold text-white truncate">{item.title}</h4>
-                    <p className="text-xs text-white/65 line-clamp-1 mt-0.5">{item.caption}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                    <div
+                      className={`relative shrink-0 overflow-hidden rounded-xl bg-[#122B21] ${
+                        isWide ? "w-24 h-16" : "w-20 h-16"
+                      }`}
+                    >
+                      <img
+                        src={item.imageUrl}
+                        alt={item.alt || item.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="text-[11px] font-bold text-[#F5C724] tabular-nums">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <h4 className="text-sm font-bold text-white truncate">{item.title}</h4>
+                      <p className="text-xs text-white/65 line-clamp-1 mt-0.5">{item.caption}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/pool", 0.9],
     ["/coworking", 0.8],
     ["/banquet", 0.8],
+    ["/events", 0.7],
     ["/cafe", 0.7],
     ["/passes", 0.8],
     ["/about", 0.5],
