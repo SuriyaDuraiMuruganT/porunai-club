@@ -1,8 +1,12 @@
 "use client";
 
 import { useBookingSheet } from "@/components/booking/BookingSheetContext";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { ArrowDownRight, CheckCircle2, Coffee, UtensilsCrossed } from "lucide-react";
+import { CheckCircle2, Coffee, UtensilsCrossed } from "lucide-react";
+import CafeHeroSection from "@/components/client/cafe/CafeHeroSection";
+import type { CafeGalleryCms, CafeGalleryItem } from "@/types/cafeCms";
+import CafeGallerySection from "@/components/client/cafe/CafeGallerySection";
 import SplitBookingPanel, {
   BookingOption,
   BookingSlot,
@@ -61,13 +65,18 @@ const CAFE_SLOTS: BookingSlot[] = [
   { id: "cf-dinner", label: "Evening Supper", time: "07:45 PM – 10:30 PM", period: "Evening" },
 ];
 
+export type CafeGalleryContent = CafeGalleryCms & { items: CafeGalleryItem[] };
+
 export default function CafeExperience({
   hero,
   overview,
+  gallery,
 }: {
   hero: CafeHeroData;
   overview: CafeOverviewData;
+  gallery: CafeGalleryContent | null;
 }) {
+  const router = useRouter();
   const { openBooking } = useBookingSheet();
   const [mode, setMode] = useState<"booking" | "catering">("booking");
   const [selectedOptionId, setSelectedOptionId] = useState("team-booth");
@@ -85,47 +94,21 @@ export default function CafeExperience({
 
   return (
     <div className="porunai-bg-shine">
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-[#F5C724]/15 py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6F5] leading-[1.1]">
-              {hero.title}
-            </h1>
-            <p className="text-base sm:text-lg text-[#B5C7BF] max-w-2xl leading-relaxed">
-              {hero.subtitle}
-            </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => openBooking("cafe")}
-                className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-6 py-3 text-sm font-bold text-[#081116] transition cursor-pointer"
-              >
-                <span>Reserve Table or Platter</span>
-                <ArrowDownRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="relative mx-auto max-w-md rounded-3xl border border-[#F5C724]/30 bg-[#081116]/80 p-3 shadow-2xl">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-                <img loading="lazy" decoding="async"
-                  src="/images/cafe.jpg"
-                  alt="Porunai Club Cafe"
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#081116]/80 via-transparent to-transparent" />
-                <img loading="lazy" decoding="async"
-                  src="/images/mascot-cafe.webp"
-                  alt="Porunai Cafe Mascot"
-                  className="absolute bottom-2 right-2 h-24 w-24 sm:h-28 sm:w-28 object-contain drop-shadow-xl"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CafeHeroSection
+        data={{
+          heading: hero.title,
+          description: hero.subtitle,
+          exploreLabel: "Reserve table or platter",
+          visitLabel: "Plan your visit",
+          desktopImageUrl: "/images/cafe.webp",
+          mobileImageUrl: "/images/cafe.webp",
+          heroDrinks: [],
+        }}
+        menuItems={[]}
+        motionPreset="subtle"
+        onExploreMenu={() => openBooking("cafe")}
+        onVisitUs={() => router.push("/visit")}
+      />
 
       {/* Seating / Experience Cards */}
       <section className="py-12 sm:py-14">
@@ -243,6 +226,14 @@ export default function CafeExperience({
         }
         extraNotesPlaceholder="e.g. Dietary preferences, allergies, or match-day timing..."
       />
+      {gallery && Array.isArray(gallery.items) && (
+        <CafeGallerySection
+          data={gallery}
+          items={gallery.items.filter(item => item.is_visible !== false && !item.is_archived)
+            .sort((a, b) => a.sort_order - b.sort_order)}
+          motionPreset="subtle"
+        />
+      )}
     </div>
   );
 }

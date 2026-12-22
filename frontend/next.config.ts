@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // on Vercel includes backend dependencies and the database schema file.
   outputFileTracingRoot: path.join(__dirname, ".."),
   outputFileTracingIncludes: {
-    "/api/[...path]": ["../backend/src/db/schema.sql"],
+    "/api/**": ["../backend/src/db/schema.sql", "../backend/src/db/migrations/*.sql"],
   },
   cacheComponents: true,
   // Development only: let phones and other computers on the same Wi-Fi/LAN open the dev server (live reload

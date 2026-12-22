@@ -153,6 +153,13 @@ export interface FooterCmsData {
   inputPlaceholder: string;
   noSpamCaption: string;
   logoUrl?: string;
+  mascotUrl?: string;
+  mascotVisible?: boolean;
+  showMap?: boolean;
+  mapTitle?: string;
+  addressText?: string;
+  mapEmbedUrl?: string;
+  mapDirectionsUrl?: string;
   columns: FooterColumn[];
   socialLinks: FooterSocialLink[];
 }
@@ -185,7 +192,40 @@ export interface TestimonialsCmsData {
   photos: Record<string, string>;
 }
 
+export type HomeMotionIntensity = "off" | "subtle" | "standard";
+
+export interface HomeMotionSettings {
+  firstVisitIntro: boolean;
+  intensity: HomeMotionIntensity;
+  heroMotion: boolean;
+  servicesMotion: boolean;
+  reelsMotion: boolean;
+  reelsAutoplay: boolean;
+  membershipMotion: boolean;
+  membershipReflections: boolean;
+  founderMotion: boolean;
+  testimonialsMotion: boolean;
+  testimonialSpeed: "slow" | "normal" | "brisk";
+  footerMotion: boolean;
+}
+
+export const DEFAULT_HOME_MOTION_SETTINGS: HomeMotionSettings = {
+  firstVisitIntro: true,
+  intensity: "standard",
+  heroMotion: true,
+  servicesMotion: true,
+  reelsMotion: true,
+  reelsAutoplay: true,
+  membershipMotion: true,
+  membershipReflections: true,
+  founderMotion: true,
+  testimonialsMotion: true,
+  testimonialSpeed: "normal",
+  footerMotion: true,
+};
+
 export interface GlobalHomeCmsBundle {
+  motion_settings?: HomeMotionSettings;
   testimonials_section?: TestimonialsCmsData;
   navbar?: NavbarCmsData;
   hero?: HeroCmsData;

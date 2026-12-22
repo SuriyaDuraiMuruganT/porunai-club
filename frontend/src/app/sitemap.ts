@@ -7,6 +7,7 @@ const siteUrl =
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Array<[string, number]> = [
     ["/", 1],
+    ["/book-now", 0.9],
     ["/turf", 0.9],
     ["/pool", 0.9],
     ["/coworking", 0.8],
@@ -14,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/events", 0.7],
     ["/cafe", 0.7],
     ["/passes", 0.8],
+    ["/visit", 0.7],
     ["/about", 0.5],
   ];
   return pages.map(([path, priority]) => ({ url: `${siteUrl}${path}`, changeFrequency: "weekly", priority }));

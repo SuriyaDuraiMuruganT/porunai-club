@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import {channels,readBoard,schedule,todayIST,type Notice} from "@/lib/eventBoard";
+import {artwork,channels,readBoard,schedule,todayIST,type Notice} from "@/lib/eventBoard";
 import styles from "./events.module.css";
 
 const venues=[
@@ -14,12 +14,13 @@ const venues=[
 ];
 type Channel=typeof channels[number];
 function Photo({ src, eager = false }: { src: string; eager?: boolean }) {
-  return <Image src={src} alt="" fill loading={eager ? "eager" : "lazy"}
+  return <Image src={src} alt="" fill unoptimized={/^https?:/.test(src)} loading={eager ? "eager" : "lazy"}
     sizes="(max-width: 700px) 92vw, (max-width: 1200px) 45vw, 650px" />;
 }
 
 export default function Events() {
   const root = useRef<HTMLDivElement>(null);
+  const openedLink = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState("turf");
   const [selection, select] = useState<{channel:Channel; notice?:Notice}>();
@@ -33,6 +34,15 @@ export default function Events() {
         const rows=await readBoard();
         if(!alive)return;
         const today=todayIST();
+        const eventId = new URLSearchParams(window.location.search).get("event");
+        const linked = rows.find(notice => notice.id === eventId && (!notice.date || notice.date >= today));
+        if (linked && !openedLink.current) {
+          const channel = channels.find(([name]) => name === linked.channel);
+          if (channel) {
+            openedLink.current = true;
+            select({channel, notice:linked});
+          }
+        }
         setItems(rows.filter(n=>!n.date||n.date>=today).sort((a,b)=>
           ((a.date||"9999")+a.time).localeCompare((b.date||"9999")+b.time)));
         setStatus("");
@@ -98,7 +108,7 @@ export default function Events() {
           const notices=items.filter(n=>n.channel===channel[0]);
           const list:(Notice|undefined)[]=notices.length?notices:[undefined];
           return list.map(n=><button key={n?.id||channel[0]} className={styles.card} onClick={()=>select({channel,notice:n})} aria-haspopup="dialog">
-            {id!=="coworking"&&id!=="cafe"&&<span className={styles.visual}><Photo src={channel[2]}/></span>}
+            {id!=="coworking"&&id!=="cafe"&&<span className={styles.visual}><Photo src={n ? artwork(n) : channel[2]}/></span>}
             <span className={styles.caption}>
               <span>{n?channel[0]+" · "+n.status:status||"No dates announced"}</span>
               <strong>{n?.title||channel[0]}</strong>

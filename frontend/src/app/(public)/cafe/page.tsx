@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import CafeExperience, {
   CafeHeroData,
+  CafeGalleryContent,
   CafeOverviewData,
 } from "@/components/facilities/CafeExperience";
-import { fetchCmsSection } from "@/lib/cms";
+import { fetchCmsSection, fetchPublishedCmsSection } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "Refuel Cafe",
@@ -26,10 +27,11 @@ const DEFAULT_OVERVIEW: CafeOverviewData = {
 };
 
 export default async function CafePage() {
-  const [hero, overview] = await Promise.all([
+  const [hero, overview, gallery] = await Promise.all([
     fetchCmsSection("cafe", "hero", DEFAULT_HERO),
     fetchCmsSection("cafe", "overview", DEFAULT_OVERVIEW),
+    fetchPublishedCmsSection<CafeGalleryContent>("cafe", "gallery"),
   ]);
 
-  return <CafeExperience hero={hero} overview={overview} />;
+  return <CafeExperience hero={hero} overview={overview} gallery={gallery} />;
 }

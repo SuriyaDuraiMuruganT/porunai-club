@@ -1,68 +1,88 @@
-import Link from "next/link";
+import AboutExperience from "@/components/client/about/AboutExperience";
+import type { AboutBundle } from "@/types/aboutCms";
+import { clubPolicies } from "@/lib/clubPolicies";
+import { fallbackImageFor } from "@/lib/imageFallback";
 import BookButton from "@/components/booking/BookButton";
 import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import { FounderCmsData, GlobalHomeCmsBundle } from "@/types/homeCms";
-import { fetchGlobalCms } from "@/lib/cms";
+import { fetchGlobalCms, fetchPublishedCmsSection } from "@/lib/cms";
+
+interface AboutContent {
+  sections: AboutBundle["sections"];
+  storyTitle: string;
+  storyTab: string;
+  storyImage: string;
+  storyImageAlt: string;
+}
 
 export default async function AboutPage() {
-  const bundle = await fetchGlobalCms<GlobalHomeCmsBundle>();
+  const [bundle, content] = await Promise.all([
+    fetchGlobalCms<GlobalHomeCmsBundle>(),
+    fetchPublishedCmsSection<AboutContent>("about", "content"),
+  ]);
+  if (!content?.sections?.hero) {
+    return <h1 className="p-8 text-2xl">Club information is currently unavailable.</h1>;
+  }
   const founder: FounderCmsData | null = bundle.founder_section ?? null;
 
+  const campusImage = content.storyImage;
+  const facilities = (bundle.services?.items || []).filter(service => service.isVisible !== false);
+  const gallery = facilities.flatMap((service, index) => {
+    const imageUrl = service.imageUrl || fallbackImageFor(service.title);
+    return imageUrl ? [{
+      id: service.id, slug: service.id, title: service.title, caption: service.bannerText,
+      category: service.title, imageUrl, imageAlt: service.title, sortOrder: index, isVisible: true,
+    }] : [];
+  });
+  const about: AboutBundle = {
+    sections: content.sections,
+    stories: founder?.bio ? [{
+      id: "club", slug: "club", tabLabel: content.storyTab, title: content.storyTitle, body: founder.bio,
+      imageUrl: campusImage, imageAlt: content.storyImageAlt, caption: founder?.locationText,
+      sortOrder: 0, isVisible: true,
+    }] : [],
+    benefits: facilities.map((service, index) => ({
+      id: service.id, slug: service.id, title: service.title, side: index % 2 === 0 ? "left" : "right",
+      shortDesc: service.bannerText, revealImageUrl: service.imageUrl || fallbackImageFor(service.title) || campusImage,
+      revealImageAlt: service.title, sortOrder: index, isVisible: true,
+    })),
+    leaders: founder?.founderName ? [{
+      id: "founder", slug: "founder", sharedFounderRef: null, name: founder.founderName,
+      roleTitle: founder.founderRole, quote: founder.founderQuote || "", bio: founder.bio,
+      portraitUrl: founder.portraitUrl, portraitAlt: founder.founderName,
+      locationText: founder.locationText, isPrimary: true, sortOrder: 0, isVisible: true,
+    }] : [],
+    gallery,
+    sharedFounder: null,
+  };
+
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-12 sm:py-20 space-y-12">
-      <div className="space-y-4">
-        <h1 className="font-editorial text-4xl sm:text-6xl font-semibold tracking-tight text-white">
-          About <span className="italic text-[#F5C724]">Porunai Sports &amp; Recreation Club</span>
-        </h1>
-        <p className="text-sm sm:text-base text-[#B5C7BF] max-w-3xl leading-relaxed">
-          {founder?.bio ||
-            "Located along the Porunai Riverfront in Tirunelveli, Porunai Club brings together FIFA-grade floodlit turf, a 25m saltwater 6-lane swimming pool, 1 Gbps executive co-working pods, a 250-guest banquet hall, and an artisan refuel cafe on one campus."}
-        </p>
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#F5C724]">
-          <MapPin className="h-4 w-4" />
-          <span>{founder?.locationText || "Porunai Riverfront, Tirunelveli, Tamil Nadu"}</span>
+    <>
+      <AboutExperience bundle={about} />
+      <div className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6">
+        {founder?.locationText && (
+          <div className="inline-flex items-center gap-2 text-sm text-[#F5C724]">
+            <MapPin className="h-4 w-4" />
+            {founder.locationText}
+          </div>
+        )}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {clubPolicies(founder).map(policy => (
+            <section key={policy.id} id={policy.id} className="scroll-mt-32 space-y-2.5 rounded-3xl border border-[#F5C724]/25 bg-[#081116]/90 p-6">
+              {policy.id === "safety" && <ShieldCheck className="h-5 w-5 text-[#F5C724]" aria-hidden="true" />}
+              <h2 className="text-base font-bold text-white">{policy.title}</h2>
+              <p className="text-xs leading-relaxed text-[#B5C7BF]">{policy.description}</p>
+            </section>
+          ))}
+        </div>
+
+        <div>
+          <BookButton className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-7 py-3.5 text-xs font-bold text-[#081116] transition">
+            <span>Explore Facilities &amp; Book</span>
+            <ArrowRight className="h-4 w-4" />
+          </BookButton>
         </div>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div id="safety" className="rounded-3xl border border-[#F5C724]/25 bg-[#081116]/90 p-6 space-y-2.5">
-          <ShieldCheck className="h-5 w-5 text-[#F5C724]" />
-          <h2 className="text-base font-bold text-white">
-            {founder?.safetyTitle || "Club Etiquette & Safety"}
-          </h2>
-          <p className="text-xs text-[#B5C7BF] leading-relaxed">
-            {founder?.safetyDesc ||
-              "Certified lifeguards on deck during all pool hours, non-marking turf footwear, and live digital water quality monitoring."}
-          </p>
-        </div>
-
-        <div id="refunds" className="rounded-3xl border border-[#F5C724]/25 bg-[#081116]/90 p-6 space-y-2.5">
-          <h2 className="text-base font-bold text-white">
-            {founder?.refundTitle || "Cancellation & Refund"}
-          </h2>
-          <p className="text-xs text-[#B5C7BF] leading-relaxed">
-            {founder?.refundDesc ||
-              "Reschedule or cancel eligible turf and pool slots up to 4 hours prior to kickoff from your My Bookings passbook."}
-          </p>
-        </div>
-
-        <div id="privacy" className="rounded-3xl border border-[#F5C724]/25 bg-[#081116]/90 p-6 space-y-2.5">
-          <h2 className="text-base font-bold text-white">
-            {founder?.privacyTitle || "Privacy Policy"}
-          </h2>
-          <p className="text-xs text-[#B5C7BF] leading-relaxed">
-            {founder?.privacyDesc ||
-              "Mobile OTP authentication and One-Time QR passes are encrypted and used strictly for club check-ins and booking notifications."}
-          </p>
-        </div>
-      </div>
-
-      <div>
-        <BookButton className="inline-flex items-center gap-2 rounded-full bg-[#F5C724] hover:bg-[#ffd644] px-7 py-3.5 text-xs font-bold text-[#081116] transition">
-          <span>Explore Facilities &amp; Book</span>
-          <ArrowRight className="h-4 w-4" />
-        </BookButton>
-      </div>
-    </div>
+    </>
   );
 }

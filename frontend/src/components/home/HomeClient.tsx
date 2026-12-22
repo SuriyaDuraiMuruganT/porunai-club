@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import GoldenSignatureIntro from "@/components/home/GoldenSignatureIntro";
+import Announcements from "@/components/client/Announcements";
+import { DEFAULT_HOME_MOTION_SETTINGS } from "@/types/homeCms";
 import HeroSection from "@/components/home/HeroSection";
 import ServicesSection from "@/components/home/ServicesSection";
 import ReelsGridSection from "@/components/home/ReelsGridSection";
@@ -36,13 +39,17 @@ export default function HomeClient() {
     };
   }, []);
 
+  const motionSettings = { ...DEFAULT_HOME_MOTION_SETTINGS, ...bundle.motion_settings };
+
   return (
     <>
-      <HeroSection data={bundle.hero} loading={loading} />
-      <ServicesSection data={bundle.services} loading={loading} />
-      <ReelsGridSection data={bundle.reels_grid} loading={loading} />
-      <MembershipSection data={bundle.membership_section} loading={loading} />
-      <FounderSection data={bundle.founder_section} loading={loading} />
+      <GoldenSignatureIntro enabled={motionSettings.firstVisitIntro && motionSettings.intensity !== "off"} loading={loading} />
+      <HeroSection data={bundle.hero} loading={loading} motionSettings={motionSettings} />
+      <ServicesSection data={bundle.services} loading={loading} motionSettings={motionSettings} />
+      <Announcements placement="home" />
+      <ReelsGridSection data={bundle.reels_grid} loading={loading} motionSettings={motionSettings} />
+      <MembershipSection data={bundle.membership_section} loading={loading} motionSettings={motionSettings} />
+      <FounderSection data={bundle.founder_section} loading={loading} motionSettings={motionSettings} />
       <TestimonialsSection />
     </>
   );

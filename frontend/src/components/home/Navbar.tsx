@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./Navbar.module.css";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -34,7 +35,7 @@ export const DEFAULT_NAVBAR: NavbarCmsData = {
   ],
 };
 
-type NavKey = "home" | "facilities" | "membership" | "events" | "about";
+type NavKey = "home" | "facilities" | "membership" | "events" | "about" | "visit";
 
 function getInitials(name?: string | null): string {
   if (!name) return "PC";
@@ -147,6 +148,8 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
       ? "membership"
       : pathname === "/events"
       ? "events"
+      : pathname === "/visit"
+      ? "visit"
       : pathname === "/about"
       ? "about"
       : "home";
@@ -165,7 +168,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
             ref={navRef}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
-            className={`h-[72px] sm:h-[84px] flex items-center justify-between gap-3 sm:gap-5 transition-all duration-300 ${
+            className={`${styles.bar} h-[72px] sm:h-[84px] flex items-center justify-between gap-3 sm:gap-5 transition-all duration-300 ${
               isMergedHeroTop
                 ? "rounded-full px-3 sm:px-5 bg-transparent border border-transparent"
                 : "porunai-liquid-nav rounded-full px-4 sm:px-7"
@@ -178,6 +181,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
               className="relative z-10 flex items-center shrink-0 group py-1"
             >
               <img
+                data-home-logo
                 src={nav.logoUrl || DEFAULT_NAVBAR.logoUrl}
                 alt="Porunai Sports & Recreation Club"
                 className="h-14 sm:h-16 md:h-[68px] w-auto max-w-[185px] sm:max-w-[225px] object-contain transition-transform duration-300 group-hover:scale-[1.03]"
@@ -201,6 +205,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                   { key: "membership", label: L(1).label, href: L(1).href },
                   { key: "events", label: L(2).label, href: L(2).href },
                   { key: "about", label: L(3).label, href: L(3).href },
+                  { key: "visit", label: "Visit", href: "/visit" },
                 ] as Array<{ key: NavKey; label: string; href?: string; isDropdown?: boolean }>
               ).map((item) => {
                 const isPillActive = pillTarget === item.key;
@@ -258,7 +263,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
             </nav>
 
             {/* Right Actions: Login (no icon) & Book Now (no icon) */}
-            <div className="relative z-10 flex items-center gap-2.5 shrink-0">
+            <div className={`${styles.actions} relative z-10 flex items-center gap-2.5 shrink-0`}>
               {!loading && user ? (
                 <button
                   type="button"
@@ -302,6 +307,8 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                 onClick={() => setMobileOpen((v) => !v)}
                 className="lg:hidden inline-flex items-center justify-center rounded-full border border-[#F5C724]/30 bg-[#122B21]/80 p-2.5 text-[#F4F6F5] hover:text-[#F5C724] cursor-pointer"
                 aria-label="Toggle Menu"
+                aria-expanded={mobileOpen}
+                aria-controls="phone-navigation"
               >
                 {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
@@ -349,7 +356,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden mx-auto mt-2 max-w-7xl rounded-3xl border border-[#F5C724]/30 bg-[#081116]/95 p-4 shadow-2xl space-y-2.5">
+          <nav id="phone-navigation" aria-label="Mobile navigation" className={`${styles.drawer} lg:hidden rounded-3xl border border-[#F5C724]/30 bg-[#081116]/95 p-4 shadow-2xl space-y-2.5`}>
             <Link
               href={L(0).href}
               onClick={() => setMobileOpen(false)}
@@ -395,7 +402,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
               )}
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Link
                 href={L(1).href}
                 onClick={() => setMobileOpen(false)}
@@ -416,6 +423,13 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                 className="rounded-2xl bg-[#0f1e26] px-3 py-2.5 text-center text-xs font-semibold text-[#F4F6F5] hover:text-[#F5C724]"
               >
                 {L(3).label}
+              </Link>
+              <Link
+                href="/visit"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-2xl bg-[#0f1e26] px-3 py-2.5 text-center text-xs font-semibold text-[#F4F6F5] hover:text-[#F5C724]"
+              >
+                Plan your visit
               </Link>
             </div>
 
@@ -444,7 +458,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
                 <BookNowMenu inline label={nav.bookNowLabel} onPick={() => setMobileOpen(false)} />
               )}
             </div>
-          </div>
+          </nav>
         )}
       </header>
 

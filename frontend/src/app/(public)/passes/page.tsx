@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import PassesExperience, {
   PassesHeroData,
+  PassesPricing,
 } from "@/components/facilities/PassesExperience";
-import { fetchCmsSection } from "@/lib/cms";
+import { fetchCmsSection, fetchPublishedCmsSection } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "Club Passes & Memberships",
@@ -15,11 +16,18 @@ const DEFAULT_HERO: PassesHeroData = {
   tamilTag: "உறுப்பினர் சலுகைகள்",
   title: "One Club Pass. Every Porunai Privilege.",
   subtitle:
-    "Choose an all-inclusive club tier, a dedicated service pass, or build your own bespoke bundle with instant digital QR access.",
+    "Compare club memberships, facility passes and custom bundles, then ask the club about availability and how to join.",
 };
 
 export default async function PassesPage() {
-  const hero = await fetchCmsSection("passes", "hero", DEFAULT_HERO);
+  const [hero, pricing] = await Promise.all([
+    fetchCmsSection("passes", "hero", DEFAULT_HERO),
+    fetchPublishedCmsSection<PassesPricing>("passes", "pricing"),
+  ]);
+  if (!pricing?.tiers?.length || !Array.isArray(pricing.servicePasses) || !Array.isArray(pricing.bundleFacilities) || !Array.isArray(pricing.defaultBundle) ||
+      ![pricing.annualDiscount, pricing.bundleDiscountTwo, pricing.bundleDiscountThree].every(rate => Number.isFinite(rate) && rate >= 0 && rate <= 100)) {
+    return <h1 className="p-8 text-2xl">Membership prices are currently unavailable.</h1>;
+  }
 
-  return <PassesExperience hero={hero} />;
+  return <PassesExperience hero={hero} pricing={pricing} />;
 }

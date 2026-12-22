@@ -1,15 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
-import {
-  Check,
-  CheckCircle2,
-  Crown,
-  QrCode,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { useState } from "react";
+import { Check, MessageCircle, Sparkles } from "lucide-react";
+import { clubWhatsAppHref } from "@/lib/clubContact";
 
 export interface PassesHeroData {
   eyebrow: string;
@@ -18,125 +11,36 @@ export interface PassesHeroData {
   subtitle: string;
 }
 
-const ALL_INCLUSIVE_TIERS = [
-  {
-    id: "silver",
-    name: "Silver Club Pass",
-    monthly: 3500,
-    badge: "Starter",
-    desc: "Essential access to Saltwater Pool & Co-Work Lounge.",
-    features: [
-      "12 Saltwater Pool sessions / month",
-      "6 Co-Work Day Passes / month",
-      "5% Club Cafe privilege",
-      "₹0.00 direct booking fee",
-    ],
-  },
-  {
-    id: "gold",
-    name: "Gold Club Pass",
-    monthly: 6500,
-    badge: "Most Popular Choice",
-    highlight: true,
-    desc: "Unlimited Pool & Co-Work with Banquet & Cafe perks.",
-    features: [
-      "Unlimited Saltwater Pool lap sessions",
-      "Unlimited Co-Work Flexi-Desk access",
-      "15% Club Cafe & Banquet discount",
-      "2 Guest Passes / month",
-    ],
-  },
-  {
-    id: "platinum",
-    name: "Platinum Elite Pass",
-    monthly: 11500,
-    badge: "All-Access VIP",
-    desc: "Dedicated desk, private coaching & priority banquet holds.",
-    features: [
-      "Dedicated Co-Work Desk + 4K Pod hours",
-      "Unlimited Pool + 2 Swim Coaching sessions",
-      "25% Club Cafe & Priority Banquet Hold",
-      "6 Guest Passes / month",
-    ],
-  },
-  {
-    id: "quad",
-    name: "Corporate & Family Quad Pass",
-    monthly: 19500,
-    badge: "4 Members",
-    desc: "Unified club privileges for 4 family members or executives.",
-    features: [
-      "4 linked Digital Member QR Passes",
-      "Unlimited Pool & Co-Work for all 4",
-      "20% Banquet & Catering privilege",
-      "Dedicated concierge WhatsApp line",
-    ],
-  },
-];
+interface PassPrice {
+  id: string;
+  name: string;
+  monthly: number;
+  desc: string;
+}
 
-const SERVICE_PASSES = [
-  {
-    id: "pool-monthly",
-    name: "Saltwater Pool Monthly Pass",
-    monthly: 2400,
-    desc: "Unlimited 25m 6-lane saltwater lap sessions (Morning & Evening).",
-  },
-  {
-    id: "cowork-monthly",
-    name: "Co-Working Monthly Pass",
-    monthly: 5500,
-    desc: "Unlimited 1 Gbps fiber lounge access + 4 hrs 4K Meeting Pod.",
-  },
-  {
-    id: "cafe-refuel",
-    name: "Club Cafe Refuel Pass",
-    monthly: 1800,
-    desc: "20 artisan coffees or recovery bowls redeemable all month.",
-  },
-  {
-    id: "banquet-priority",
-    name: "Banquet Priority Patron",
-    monthly: 4000,
-    desc: "Priority date holds & 15% off Grand Reception / Summit packages.",
-  },
-];
+export interface PassesPricing {
+  tiers: (PassPrice & { badge: string; highlight?: boolean; features: string[] })[];
+  servicePasses: PassPrice[];
+  bundleFacilities: { id: string; label: string; price: number }[];
+  annualDiscount: number;
+  bundleDiscountTwo: number;
+  bundleDiscountThree: number;
+  defaultBundle: string[];
+}
 
-const BUNDLE_FACILITIES = [
-  { id: "pool", label: "Saltwater Pool (Unlimited Laps)", price: 2400 },
-  { id: "cowork", label: "Co-Work Flexi-Desk", price: 4500 },
-  { id: "pod", label: "4K Meeting Pod (6 hrs/mo)", price: 1800 },
-  { id: "cafe", label: "Club Cafe Daily Brew Perk", price: 1500 },
-  { id: "banquet", label: "Banquet Priority & 15% Off", price: 2000 },
-];
-
-export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
+export default function PassesExperience({ hero, pricing }: { hero: PassesHeroData; pricing: PassesPricing }) {
   const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
   const [tab, setTab] = useState<"tiers" | "service" | "bundle">("tiers");
-  const [selectedBundle, setSelectedBundle] = useState<string[]>([
-    "pool",
-    "cowork",
-  ]);
-  const [joinedRef, setJoinedRef] = useState<string | null>(null);
-  const [activePassName, setActivePassName] = useState("Gold Club Pass");
-
+  const [selectedBundle, setSelectedBundle] = useState(pricing.defaultBundle);
   const calcPrice = (monthly: number) => {
     if (billing === "monthly") return monthly;
-    return Math.round(monthly * 0.8);
+    return Math.round(monthly * (100 - pricing.annualDiscount) / 100);
   };
 
-  const bundleStats = useMemo(() => {
-    const raw = BUNDLE_FACILITIES.filter((f) =>
-      selectedBundle.includes(f.id)
-    ).reduce((sum, f) => sum + calcPrice(f.price), 0);
-    const discountRate = selectedBundle.length >= 3 ? 0.15 : selectedBundle.length === 2 ? 0.1 : 0;
-    const discount = Math.round(raw * discountRate);
-    return {
-      raw,
-      discountRate: Math.round(discountRate * 100),
-      discount,
-      final: raw - discount,
-    };
-  }, [selectedBundle, billing]);
+  const bundleItems = pricing.bundleFacilities.filter((item) => selectedBundle.includes(item.id));
+  const bundleSubtotal = bundleItems.reduce((sum, item) => sum + calcPrice(item.price), 0);
+  const bundleDiscountRate = bundleItems.length >= 3 ? pricing.bundleDiscountThree : bundleItems.length === 2 ? pricing.bundleDiscountTwo : 0;
+  const bundleDiscount = Math.round(bundleSubtotal * bundleDiscountRate / 100);
 
   const toggleBundleItem = (id: string) => {
     setSelectedBundle((prev) =>
@@ -144,12 +48,12 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
     );
   };
 
-  const handleJoin = (name: string) => {
-    setActivePassName(name);
-    // Pass reference shown to the visitor (cryptographic random: also keeps the render pure).
-    const n = 100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
-    setJoinedRef(`POR-PASS-${n}`);
-  };
+  const enquireAbout = (pass: string) =>
+    clubWhatsAppHref(`Hi Porunai Club, I’d like to enquire about the ${pass} with ${billing} billing. Could you confirm availability and the current price?`);
+
+  const bundleEnquiryHref = clubWhatsAppHref(
+    `Hi Porunai Club, I’d like to enquire about a custom pass with ${billing} billing for ${bundleItems.map((item) => item.label).join(", ")}. Could you confirm availability and the current price?`
+  );
 
   return (
     <div className="porunai-bg-shine">
@@ -188,7 +92,7 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
               >
                 <span>Annual Billing</span>
                 <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-300">
-                  Save 20%
+                  Save {pricing.annualDiscount}%
                 </span>
               </button>
             </div>
@@ -221,25 +125,9 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
       {/* Main Tab Content */}
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          {joinedRef && (
-            <div className="mb-8 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-200">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                <span>
-                  Instant Pass Activated for{" "}
-                  <strong className="text-white">{activePassName}</strong> •
-                  Reference: <strong className="text-white">{joinedRef}</strong>
-                </span>
-              </div>
-              <span className="text-emerald-300 font-semibold">
-                ₹0.00 Convenience Fee
-              </span>
-            </div>
-          )}
-
           {tab === "tiers" && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {ALL_INCLUSIVE_TIERS.map((tier) => (
+              {pricing.tiers.map((tier) => (
                 <div
                   key={tier.id}
                   className={`porunai-card-shine rounded-3xl p-6 flex flex-col justify-between ${
@@ -273,17 +161,19 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
                     </ul>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleJoin(tier.name)}
-                    className={`mt-6 w-full rounded-full py-3 text-xs font-bold transition cursor-pointer ${
+                  <a
+                    href={enquireAbout(tier.name)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Enquire about ${tier.name} on WhatsApp`}
+                    className={`mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-3 py-2.5 text-center text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5C724] ${
                       tier.highlight
                         ? "bg-[#F5C724] hover:bg-[#ffd644] text-[#081116]"
                         : "border border-[#F5C724]/40 bg-[#081116] hover:bg-[#17362A] text-[#F5C724]"
                     }`}
                   >
-                    Join {tier.name.split(" ")[0]}
-                  </button>
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" /> Enquire on WhatsApp
+                  </a>
                 </div>
               ))}
             </div>
@@ -291,7 +181,7 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
 
           {tab === "service" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {SERVICE_PASSES.map((sp) => (
+              {pricing.servicePasses.map((sp) => (
                 <div
                   key={sp.id}
                   className="porunai-card-shine rounded-3xl p-6 flex flex-col justify-between"
@@ -314,13 +204,15 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
                       </span>
                       <span className="text-xs text-[#B5C7BF]">/ month</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleJoin(sp.name)}
-                      className="w-full rounded-full bg-[#F5C724] hover:bg-[#ffd644] py-2.5 text-xs font-bold text-[#081116] transition cursor-pointer"
+                    <a
+                      href={enquireAbout(sp.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Enquire about ${sp.name} on WhatsApp`}
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#F5C724] px-3 py-2.5 text-center text-xs font-bold text-[#081116] transition-colors hover:bg-[#ffd644] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5C724]"
                     >
-                      Activate Pass
-                    </button>
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" /> Enquire on WhatsApp
+                    </a>
                   </div>
                 </div>
               ))}
@@ -334,10 +226,10 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
                   Select Facilities for Your Custom Bundle
                 </h3>
                 <p className="text-xs text-[#B5C7BF] pb-2">
-                  Pick 2 facilities for 10% off, or 3+ facilities for 15% bundle
+                  Pick 2 facilities for {pricing.bundleDiscountTwo}% off, or 3+ facilities for {pricing.bundleDiscountThree}% bundle
                   savings.
                 </p>
-                {BUNDLE_FACILITIES.map((item) => {
+                {pricing.bundleFacilities.map((item) => {
                   const checked = selectedBundle.includes(item.id);
                   return (
                     <button
@@ -391,11 +283,11 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between text-[#B5C7BF]">
                     <span>Subtotal</span>
-                    <span>₹{bundleStats.raw.toLocaleString("en-IN")}</span>
+                    <span>₹{bundleSubtotal.toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex justify-between text-emerald-300">
-                    <span>Bundle Discount ({bundleStats.discountRate}%)</span>
-                    <span>-₹{bundleStats.discount.toLocaleString("en-IN")}</span>
+                    <span>Bundle Discount ({bundleDiscountRate}%)</span>
+                    <span>-₹{bundleDiscount.toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex justify-between text-emerald-300">
                     <span>Direct Convenience Fee</span>
@@ -406,19 +298,23 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
                       Monthly Quote
                     </span>
                     <span className="text-2xl font-extrabold text-[#F5C724]">
-                      ₹{bundleStats.final.toLocaleString("en-IN")}
+                      ₹{(bundleSubtotal - bundleDiscount).toLocaleString("en-IN")}
                     </span>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={selectedBundle.length === 0}
-                  onClick={() => handleJoin("Custom Bespoke Bundle")}
-                  className="w-full rounded-full bg-[#F5C724] hover:bg-[#ffd644] disabled:opacity-40 py-3.5 text-sm font-bold text-[#081116] transition cursor-pointer"
-                >
-                  Confirm Bespoke Pass
-                </button>
+                {bundleItems.length ? (
+                  <a
+                    href={bundleEnquiryHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#F5C724] px-4 py-3 text-center text-sm font-bold text-[#081116] transition-colors hover:bg-[#ffd644] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5C724]"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" /> Enquire about this bundle
+                  </a>
+                ) : (
+                  <p className="text-sm text-[#B5C7BF]">Select a facility to enquire about a bundle.</p>
+                )}
               </aside>
             </div>
           )}
@@ -470,52 +366,20 @@ export default function PassesExperience({ hero }: { hero: PassesHeroData }) {
         </div>
       </section>
 
-      {/* Interactive Digital Member Pass Preview */}
-      <section id="digital-pass" className="border-t border-white/10 py-12 sm:py-16">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="rounded-3xl border border-[#F5C724]/35 bg-gradient-to-br from-[#17362A] via-[#0f1e26] to-[#081116] p-6 sm:p-8 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-            <div className="md:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#F5C724]/15 border border-[#F5C724]/40 px-3 py-1 text-[11px] font-bold text-[#F5C724]">
-                <QrCode className="h-3.5 w-3.5" />
-                <span>DIGITAL MEMBER PASS PREVIEW</span>
-              </div>
-              <h3 className="text-2xl font-extrabold text-[#F4F6F5]">
-                {activePassName}
-              </h3>
-              <p className="text-xs text-[#B5C7BF]">
-                Tap at Pool turnstiles, Co-Work biometric gates, and Club Cafe
-                POS for instant member verification.
-              </p>
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                <div className="rounded-2xl bg-[#081116]/70 border border-white/10 p-3">
-                  <div className="text-[10px] text-[#B5C7BF]">Pool Laps</div>
-                  <div className="text-base font-bold text-cyan-300">14 / mo</div>
-                </div>
-                <div className="rounded-2xl bg-[#081116]/70 border border-white/10 p-3">
-                  <div className="text-[10px] text-[#B5C7BF]">Co-Work</div>
-                  <div className="text-base font-bold text-[#F5C724]">42 hrs</div>
-                </div>
-                <div className="rounded-2xl bg-[#081116]/70 border border-white/10 p-3">
-                  <div className="text-[10px] text-[#B5C7BF]">Status</div>
-                  <div className="text-base font-bold text-emerald-300 flex items-center gap-1">
-                    <ShieldCheck className="h-4 w-4" /> Active
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="md:col-span-4 flex flex-col items-center justify-center rounded-2xl bg-white p-4 text-[#081116]">
-              <QRCodeSVG
-                value={`PORUNAI-MEMBER:${activePassName}:${joinedRef || "DEMO-2026"}`}
-                size={136}
-                bgColor="#ffffff"
-                fgColor="#081116"
-              />
-              <span className="mt-2 text-[10px] font-bold tracking-widest uppercase">
-                {joinedRef || "POR-GOLD-2026"}
-              </span>
-            </div>
+      <section id="digital-pass" className="border-t border-white/10 px-5 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-5">
+          <div>
+            <h2 className="font-editorial text-3xl font-semibold text-[#F4F6F5]">Questions about memberships?</h2>
+            <p className="mt-2 text-sm text-[#D5E1DA]">Ask the club about availability, what’s included and how to join.</p>
           </div>
+          <a
+            href={clubWhatsAppHref("Hi Porunai Club, I’d like to learn more about club memberships.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#F5C724]/55 px-5 py-2.5 text-sm font-bold text-[#F5C724] hover:bg-[#17362A] focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" /> Ask about memberships
+          </a>
         </div>
       </section>
     </div>

@@ -1,3 +1,6 @@
+import GoldenSignatureIntro from "@/components/home/GoldenSignatureIntro";
+import Announcements from "@/components/client/Announcements";
+import { DEFAULT_HOME_MOTION_SETTINGS } from "@/types/homeCms";
 import HeroSection from "@/components/home/HeroSection";
 import ServicesSection from "@/components/home/ServicesSection";
 import ReelsGridSection from "@/components/home/ReelsGridSection";
@@ -14,13 +17,17 @@ export default async function HomePage() {
   // Server could not load the content (API unreachable): let the browser load it instead.
   if (!bundle.hero) return <HomeClient />;
 
+  const motionSettings = { ...DEFAULT_HOME_MOTION_SETTINGS, ...bundle.motion_settings };
+
   return (
     <>
-      <HeroSection data={bundle.hero} loading={false} />
-      <ServicesSection data={bundle.services} loading={false} />
-      <ReelsGridSection data={bundle.reels_grid} loading={false} />
-      <MembershipSection data={bundle.membership_section} loading={false} />
-      <FounderSection data={bundle.founder_section} loading={false} />
+      <GoldenSignatureIntro enabled={motionSettings.firstVisitIntro && motionSettings.intensity !== "off"} loading={false} />
+      <HeroSection data={bundle.hero} loading={false} motionSettings={motionSettings} />
+      <ServicesSection data={bundle.services} loading={false} motionSettings={motionSettings} />
+      <Announcements placement="home" />
+      <ReelsGridSection data={bundle.reels_grid} loading={false} motionSettings={motionSettings} />
+      <MembershipSection data={bundle.membership_section} loading={false} motionSettings={motionSettings} />
+      <FounderSection data={bundle.founder_section} loading={false} motionSettings={motionSettings} />
       <TestimonialsSection />
     </>
   );

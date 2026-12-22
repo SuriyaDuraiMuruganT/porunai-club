@@ -17,18 +17,18 @@ export interface CmsSectionData {
  * Fetches CMS content for a pageKey and section ("overview" | "hero")
  * from the backend PostgreSQL CMS API, falling back gracefully to defaults.
  */
-export async function fetchCmsSection<T extends object>(
-  pageKey: string,
-  section: "overview" | "hero",
-  fallback: T
-): Promise<T> {
+export async function fetchCmsSection<T extends object>(pageKey: string, section: string, fallback: T): Promise<T> {
+  return { ...fallback, ...await fetchPublishedCmsSection<T>(pageKey, section) };
+}
+
+export async function fetchPublishedCmsSection<T extends object>(pageKey: string, section: string): Promise<T | null> {
   "use cache";
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 1800);
 
     const res = await fetch(
-      `${API_BASE_URL}/api/cms/${encodeURIComponent(pageKey)}/${section}`,
+      `${API_BASE_URL}/api/cms/${encodeURIComponent(pageKey)}/${encodeURIComponent(section)}`,
       {
         signal: controller.signal,
         next: { revalidate: 60 },
@@ -36,17 +36,12 @@ export async function fetchCmsSection<T extends object>(
     );
     clearTimeout(timeout);
 
-    if (!res.ok) return fallback;
-    const json = await res.json();
-    const data = json?.data ?? json;
-    if (!data || typeof data !== "object") return fallback;
-
-    return {
-      ...fallback,
-      ...data,
-    };
+    if (!res.ok) return null;
+    const { data, is_visible } = await res.json();
+    if (is_visible === false || !data || typeof data !== "object" || Array.isArray(data)) return null;
+    return data as T;
   } catch {
-    return fallback;
+    return null;
   }
 }
 
