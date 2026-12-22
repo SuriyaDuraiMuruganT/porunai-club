@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import {
   API_BASE_URL,
@@ -21,6 +23,7 @@ const formatId = (v: string) => {
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const reduced = useReducedMotion();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -72,17 +75,30 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-[#0b1b14] via-[#122B21] to-[#081116] flex items-center justify-center p-4">
-      <form
+    <main className="relative min-h-screen overflow-hidden bg-[#07130E] flex items-center justify-center p-4">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-28 -left-24 h-96 w-96 rounded-full bg-[#1a4937]/60 blur-3xl motion-safe:animate-pulse" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-[26rem] w-[26rem] rounded-full bg-[#F5C724]/20 blur-3xl motion-safe:animate-pulse" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage: "linear-gradient(to right, #F5C724 1px, transparent 1px), linear-gradient(to bottom, #F5C724 1px, transparent 1px)",
+          backgroundSize: "44px 44px",
+        }}
+      />
+      <motion.form
         onSubmit={handleLogin}
-        className="w-full max-w-md rounded-3xl border border-[#F5C724]/30 bg-[#081116]/85 backdrop-blur-2xl p-8 space-y-5 shadow-2xl"
+        initial={reduced ? false : { opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 w-full max-w-md rounded-3xl border border-[#F5C724]/35 bg-[#0C1E17]/90 backdrop-blur-2xl p-6 sm:p-8 space-y-5 shadow-[0_30px_80px_rgba(0,0,0,0.65)]"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#17362A] text-[#F5C724]">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-[#F4F6F5]">
+            <h1 className="font-editorial text-2xl font-semibold text-white leading-tight">
               Porunai Command Studio
             </h1>
             <p className="text-xs text-[#B5C7BF]">
@@ -141,7 +157,10 @@ export default function AdminLoginPage() {
         >
           {busy ? "Signing in…" : "Sign In to Command Studio"}
         </button>
-      </form>
+        <div className="text-right text-xs">
+          <Link href="/" className="text-[#B5C7BF] hover:text-white transition">Back to Website</Link>
+        </div>
+      </motion.form>
     </main>
   );
 }

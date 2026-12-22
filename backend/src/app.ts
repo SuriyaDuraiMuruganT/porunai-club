@@ -20,6 +20,7 @@ import { turfAdminRouter } from "./routes/turfAdmin";
 import { coworkingCmsRouter } from "./routes/coworkingCms";
 import { banquetCmsRouter } from "./routes/banquetCms";
 import { cmsRouter } from "./routes/cms";
+import { tvRouter } from "./routes/tv";
 import { facilitiesRouter } from "./routes/facilities";
 import { staffRouter } from "./routes/staff";
 import { financeRouter } from "./routes/finance";
@@ -58,6 +59,7 @@ export const PUBLIC_API_ROUTES: PublicRule[] = [
   // Public website content
   ["GET", /^\/cms(\/[^/]+(\/[^/]+)?)?$/],
   ["GET", /^\/facilities$/],
+  ["GET", /^\/tv$/], // lobby screen: availability only, no customer details
   ["GET", /^\/testimonials$/],
   ["GET", /^\/pool\/(cms|slots|pricing)$/],
   ["GET", /^\/turf\/(availability|calendar|cms)$/],
@@ -259,6 +261,7 @@ app.use("/api", turfAdminRouter);
 app.use("/api", coworkingCmsRouter);
 app.use("/api", banquetCmsRouter);
 app.use(cmsRouter);
+app.use("/api", tvRouter);
 app.use(facilitiesRouter);
 app.use(staffRouter);
 app.use(financeRouter);

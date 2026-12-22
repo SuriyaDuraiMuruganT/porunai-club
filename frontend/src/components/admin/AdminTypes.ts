@@ -30,6 +30,7 @@ export type AdminModuleId =
   | "passes"
   | "finance"
   | "home-settings"
+  | "tv"
   | "integrations"
   | "staff";
 

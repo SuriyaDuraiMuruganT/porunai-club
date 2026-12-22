@@ -48,7 +48,7 @@ export function moduleForRequest(method: string, rawPath: string): string | null
   if (/^\/admin\/(cms\/)?banquet(\/|$)/.test(path)) return "banquet";
   if (/^\/pool(\/|$)/.test(path)) return "pool";
   if (/^\/finance(\/|$)/.test(path)) return "finance";
-  if (/^\/admin\/(testimonials|subscribers)(\/|$)/.test(path)) return "cms";
+  if (/^\/admin\/(testimonials|subscribers|tv)(\/|$)/.test(path)) return "cms";
   if (method.toUpperCase() !== "GET" && (/^\/cms(\/|$)/.test(path) || /^\/facilities(\/|$)/.test(path))) return "cms";
   return null;
 }

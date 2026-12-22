@@ -48,6 +48,10 @@ router.get("/api/cms/:pageKey/:sectionKey", async (req, res) => {
 router.put("/api/cms/:pageKey/:sectionKey", async (req, res) => {
   try {
     const { pageKey, sectionKey } = req.params;
+    if (pageKey.toLowerCase() === "tv_display") {
+      res.status(403).json({ error: "Use the Lobby TV settings." });
+      return;
+    }
     const { content_json, is_visible = true } = req.body ?? {};
 
     if (!content_json || typeof content_json !== "object" || Array.isArray(content_json)) {
@@ -78,6 +82,10 @@ router.put("/api/cms/:pageKey/:sectionKey", async (req, res) => {
 router.patch("/api/cms/:pageKey/:sectionKey/visibility", async (req, res) => {
   try {
     const { pageKey, sectionKey } = req.params;
+    if (pageKey.toLowerCase() === "tv_display") {
+      res.status(403).json({ error: "Use the Lobby TV settings." });
+      return;
+    }
     const { is_visible } = req.body ?? {};
     const { rows } = await query(
       `INSERT INTO cms_sections (page_key, section_key, content_json, is_visible, updated_at)

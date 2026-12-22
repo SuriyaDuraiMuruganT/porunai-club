@@ -31,6 +31,7 @@ import PoolCustomersWaQrPanel from "./PoolCustomersWaQrPanel";
 import IntegrationsMembersPanel from "./IntegrationsMembersPanel";
 import HomePageSettingsPanel from "./HomePageSettingsPanel";
 import UnifiedDeskPanel from "./UnifiedDeskPanel";
+import TvDisplayAdminPanel from "./TvDisplayAdminPanel";
 import { useToast } from "@/components/ui/ToastContext";
 import { API_BASE_URL, apiFetch } from "@/lib/api";
 import {
@@ -77,6 +78,7 @@ const PAGE_TITLES: Partial<Record<AdminModuleId, string>> = {
   passes: "Club passes",
   finance: "Money & GST",
   "home-settings": "Home page",
+  tv: "Lobby TV",
   integrations: "Members & OTP",
   staff: "Staff & access",
   "turf-slots": "Turf · Booking rules",
@@ -407,6 +409,8 @@ export default function AdminCommandStudio({
               {activeModule === "finance" && <FinanceGstPanel />}
 
               {activeModule === "home-settings" && <HomePageSettingsPanel />}
+
+              {activeModule === "tv" && <TvDisplayAdminPanel />}
 
               {activeModule === "integrations" && <IntegrationsMembersPanel />}
 

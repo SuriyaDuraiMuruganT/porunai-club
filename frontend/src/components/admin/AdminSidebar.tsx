@@ -19,6 +19,7 @@ import {
   Users,
   Waves,
   X,
+  Monitor,
 } from "lucide-react";
 import { AdminModuleId } from "./AdminTypes";
 
@@ -71,6 +72,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "passes", label: "Club passes", hint: "Plans and passes", icon: Crown, group: "Facilities", permKey: "passes" },
 
   { id: "home-settings", label: "Home page", hint: "What visitors see first", icon: FileText, group: "Website", permKey: "cms" },
+  { id: "tv", label: "Lobby TV", hint: "Screen at the club", icon: Monitor, group: "Website", permKey: "cms" },
   { id: "cms", label: "Site content", hint: "Text & sections", icon: Layers, group: "Website", permKey: "cms" },
 
   { id: "finance", label: "Money & GST", hint: "Ledger & tax", icon: IndianRupee, group: "Admin", permKey: "finance" },
