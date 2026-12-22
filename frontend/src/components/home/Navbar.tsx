@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
+import ProfilePanel from "@/components/auth/ProfilePanel";
 import BookNowMenu from "./BookNowMenu";
 import { API_BASE_URL as API_BASE } from "@/lib/api";
 import type { NavbarCmsData } from "@/types/homeCms";
@@ -55,6 +56,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileFacilitiesOpen, setMobileFacilitiesOpen] = useState(true);
   const [facilitiesOpen, setFacilitiesOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<NavKey | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -123,7 +125,7 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
   const handleConfirmLogout = async () => {
     await logout();
     setLogoutConfirmOpen(false);
-    if (pathname === "/my-bookings") {
+    if (pathname === "/my-bookings" || pathname === "/profile") {
       router.push("/");
     }
   };
@@ -253,8 +255,10 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
               {!loading && user ? (
                 <button
                   type="button"
-                  onClick={() => router.push("/profile")}
+                  onClick={() => setProfileOpen(true)}
                   aria-label="Open my profile"
+                  aria-haspopup="dialog"
+                  aria-expanded={profileOpen}
                   className="inline-flex items-center gap-2 rounded-full border border-[#F5C724]/45 bg-[#081116]/85 hover:bg-[#0b1b14] pl-1.5 pr-3.5 py-1.5 text-xs font-semibold text-[#F4F6F5] shadow-[0_6px_20px_rgba(0,0,0,0.35)] transition cursor-pointer"
                 >
                   <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#F5C724] to-[#d9a811] text-[11px] font-extrabold text-[#081116] shadow-inner">
@@ -436,6 +440,16 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
           </div>
         )}
       </header>
+
+      {profileOpen && user && (
+        <ProfilePanel
+          onClose={() => setProfileOpen(false)}
+          onLogout={() => {
+            setProfileOpen(false);
+            setLogoutConfirmOpen(true);
+          }}
+        />
+      )}
 
       {/* Centered Crystal-Glass Logout Confirmation Modal */}
       <AnimatePresence>

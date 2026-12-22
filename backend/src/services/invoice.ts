@@ -209,13 +209,15 @@ export function buildInvoicePdf(d: InvoiceData): Promise<Buffer> {
 
     // Last row: grand total
     const totalH = 30;
+    const totalAmountX = xs[6];
+    const totalAmount = rs(d.total);
     doc.rect(X0, y, BW, totalH).fill(GOLDSOFT);
-    doc.font("Helvetica-Bold").fontSize(11).fillColor(INK)
-      .text("Total Amount", xs[1] + 6, y + 10, { width: xs[7] - xs[1] - 12, align: "right" })
-      .text(rs(d.total), xs[7] + 2, y + 10, { width: cols[7] - 8, align: "right" });
+    doc.font("Helvetica-Bold").fontSize(11).fillColor(INK);
+    doc.text("Total Amount", xs[1] + 6, y + 10, { width: totalAmountX - xs[1] - 12, align: "right" });
+    doc.text(totalAmount, X1 - 6 - doc.widthOfString(totalAmount), y + 10, { lineBreak: false });
     y += totalH;
     hline(y);
-    xs.slice(1, 8).forEach((xx, i) => vline(xx, tableTop + 26, i === 0 || i === 6 ? y : y - totalH));
+    xs.slice(1, 8).forEach((xx) => vline(xx, tableTop + 26, xx === xs[1] || xx === totalAmountX ? y : y - totalH));
 
     // Entry pass (QR), centred
     y += 14;

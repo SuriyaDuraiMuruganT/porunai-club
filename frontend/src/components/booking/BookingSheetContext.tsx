@@ -13,8 +13,12 @@ export const useBookingSheet = () => useContext(Ctx);
 
 /** Turns a CMS link like "/pool" or "/turf#book-slots" into a service, or undefined when it is not one. */
 export function serviceFromHref(href?: string): ServiceSlug | undefined {
-  const m = /^\/(turf|pool|coworking|banquet|cafe)(?:[/#?]|$)/.exec(href || "");
-  return m ? (m[1] as ServiceSlug) : undefined;
+  const match = /^\/(turf|pool|swimming-pool|cowork(?:ing)?|co-working|banquet(?:-hall)?|cafe)(?:[/#?]|$)/.exec(href || "");
+  const service = match?.[1];
+  if (service === "cowork" || service === "co-working") return "coworking";
+  if (service === "swimming-pool") return "pool";
+  if (service === "banquet-hall") return "banquet";
+  return service as ServiceSlug | undefined;
 }
 
 export function BookingSheetProvider({ children }: { children: React.ReactNode }) {

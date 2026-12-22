@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import Link from "next/link";
 import {
   motion,
   MotionValue,
@@ -70,7 +69,7 @@ function ScrollServiceCard({
   progress: MotionValue<number>;
 }) {
   const { openBooking } = useBookingSheet();
-  const cardRef = useRef<HTMLAnchorElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState({ x: 50, y: 50 });
   const [active, setActive] = useState(false);
 
@@ -95,7 +94,7 @@ function ScrollServiceCard({
   const entryScale = useTransform(progress, [sliceStart, sliceEnd], [0.88, 1]);
   const entryOpacity = useTransform(progress, [sliceStart, sliceEnd], [0.15, 1]);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -115,9 +114,8 @@ function ScrollServiceCard({
       }}
       className={`relative will-change-transform ${staggerClass}`}
     >
-      <Link
+      <div
         ref={cardRef}
-        href={service.href || "/turf"}
         onPointerEnter={() => setActive(true)}
         onPointerLeave={() => setActive(false)}
         onPointerMove={handlePointerMove}
@@ -197,27 +195,16 @@ function ScrollServiceCard({
           })}
         </div>
 
-        {/* 6. One clear action (the whole card is also a link) */}
-        <span
-          role="button"
-          tabIndex={0}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openBooking(serviceFromHref(service.href));
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              e.stopPropagation();
-              openBooking(serviceFromHref(service.href));
-            }
-          }}
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#F5C724] group-hover:bg-[#ffd644] px-4 py-2.5 text-sm font-bold text-[#081116] transition-colors">
+        <button
+          type="button"
+          aria-label={`${service.actionLabel || "Book"} ${service.title}`}
+          onClick={() => openBooking(serviceFromHref(service.href))}
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#F5C724] group-hover:bg-[#ffd644] px-4 py-2.5 text-sm font-bold text-[#081116] transition-colors after:absolute after:inset-0 after:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
           {service.actionLabel || "Book"}
           <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-        </span>
-      </Link>
+        </button>
+      </div>
     </motion.div>
   );
 }
